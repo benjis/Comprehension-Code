@@ -11,26 +11,30 @@ module ComprehensionCode
     end
 
     def build_all(raw_rules)
-      validate_non_empty_array(value: raw_rules, context: "top-level 'rules'", error_class: @error_class)
-      seen_ids = []
-      raw_rules.each_with_index.map do |raw_rule, index|
-        build_rule(raw_rule: raw_rule, index: index, seen_ids: seen_ids)
-      end.freeze
+      validate_rules(raw_rules)
+
+      raw_rules.map { |raw_rule| build_rule(raw_rule) }.freeze
     end
 
     private
 
-    def build_rule(raw_rule:, index:, seen_ids:)
+    def validate_rules(raw_rules)
+      validate_non_empty_array(value: raw_rules, context: "top-level 'rules'", error_class: @error_class)
+      seen_ids = []
+      raw_rules.each_with_index do |raw_rule, index|
+        validate_rule(raw_rule: raw_rule, index: index, seen_ids: seen_ids)
+        seen_ids << raw_rule["rule_id"]
+      end
+    end
+
+    def validate_rule(raw_rule:, index:, seen_ids:)
       context = "rules[#{index}]"
       validate_hash(value: raw_rule, context: context, error_class: @error_class)
       rule_id = validate_rule_id(raw_rule: raw_rule, seen_ids: seen_ids, context: context)
-      seen_ids << rule_id
       rule_context = "rule '#{rule_id}' (#{context})"
-      category = validate_rule_category(raw_category: raw_rule["category"], context: rule_context)
-      title = validate_non_blank_string(value: raw_rule["title"], context: "#{rule_context}.title",
-                                        error_class: @error_class)
-      options = @option_builder.build_all(raw_options: raw_rule["options"], rule_context: rule_context)
-      Rule.new(rule_id: rule_id.freeze, category: category.freeze, title: title.freeze, options: options)
+      validate_rule_category(raw_category: raw_rule["category"], context: rule_context)
+      validate_non_blank_string(value: raw_rule["title"], context: "#{rule_context}.title", error_class: @error_class)
+      @option_builder.validate_all(raw_options: raw_rule["options"], rule_context: rule_context)
     end
 
     def validate_rule_id(raw_rule:, seen_ids:, context:)
@@ -47,6 +51,15 @@ module ComprehensionCode
       else
         raise @error_class, "#{context}.category '#{category}' is not declared in top-level categories"
       end
+    end
+
+    def build_rule(raw_rule)
+      Rule.new(
+        rule_id: raw_rule["rule_id"].freeze,
+        category: raw_rule["category"].freeze,
+        title: raw_rule["title"].freeze,
+        options: @option_builder.build_all(raw_options: raw_rule["options"])
+      )
     end
   end
 end

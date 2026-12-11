@@ -11,12 +11,18 @@ module ComprehensionCode
       @error_class = error_class
     end
 
-    def build_all(raw_options:, rule_context:)
+    def validate_all(raw_options:, rule_context:)
       validate_hash(value: raw_options, context: "#{rule_context}.options", error_class: @error_class)
       validate_option_keys(raw_options: raw_options, rule_context: rule_context)
+      VALID_OPTION_KEYS.each do |key|
+        validate_option(key: key, raw_option: raw_options[key], rule_context: rule_context)
+      end
+    end
+
+    def build_all(raw_options:)
       built = {}
       VALID_OPTION_KEYS.each do |key|
-        built[key] = build_option(key: key, raw_option: raw_options[key], rule_context: rule_context)
+        built[key] = build_option(key: key, raw_option: raw_options[key])
       end
       built.freeze
     end
@@ -32,25 +38,20 @@ module ComprehensionCode
       end
     end
 
-    def build_option(key:, raw_option:, rule_context:)
+    def validate_option(key:, raw_option:, rule_context:)
       context = "#{rule_context} option '#{key}'"
       validate_hash(value: raw_option, context: context, error_class: @error_class)
-      label = validate_non_blank_string(value: raw_option["label"], context: "#{context}.label",
-                                        error_class: @error_class)
-      policy = validate_non_blank_string(value: raw_option["policy"], context: "#{context}.policy",
-                                         error_class: @error_class)
-      code = validate_non_blank_string(value: raw_option["code"], context: "#{context}.code",
-                                       error_class: @error_class)
-      rubocop = build_rubocop(raw_rubocop: raw_option["rubocop"], context: context)
-      RuleOption.new(key: key.freeze, label: label.freeze, policy: policy.freeze, code: code.freeze, rubocop: rubocop)
+      validate_non_blank_string(value: raw_option["label"], context: "#{context}.label", error_class: @error_class)
+      validate_non_blank_string(value: raw_option["policy"], context: "#{context}.policy", error_class: @error_class)
+      validate_non_blank_string(value: raw_option["code"], context: "#{context}.code", error_class: @error_class)
+      validate_rubocop(raw_rubocop: raw_option["rubocop"], context: context)
     end
 
-    def build_rubocop(raw_rubocop:, context:)
+    def validate_rubocop(raw_rubocop:, context:)
       rubocop_context = "#{context}.rubocop"
       validate_hash(value: raw_rubocop, context: rubocop_context, error_class: @error_class)
       mode = validate_rubocop_mode(mode: raw_rubocop["mode"], context: "#{rubocop_context}.mode")
-      cops = validate_rubocop_cops(mode: mode, raw_cops: raw_rubocop["cops"], context: "#{rubocop_context}.cops")
-      RubocopConfig.new(mode: mode.freeze, cops: freeze_nested(cops))
+      validate_rubocop_cops(mode: mode, raw_cops: raw_rubocop["cops"], context: "#{rubocop_context}.cops")
     end
 
     def validate_rubocop_mode(mode:, context:)
@@ -87,7 +88,18 @@ module ComprehensionCode
         validate_non_blank_string(value: cop_name, context: "#{context} cop name", error_class: @error_class)
         validate_hash(value: cop_config, context: "#{context}['#{cop_name}']", error_class: @error_class)
       end
-      raw_cops
+    end
+
+    def build_option(key:, raw_option:)
+      raw_rubocop = raw_option["rubocop"]
+      rubocop = RubocopConfig.new(mode: raw_rubocop["mode"].freeze, cops: freeze_nested(raw_rubocop["cops"]))
+      RuleOption.new(
+        key: key.freeze,
+        label: raw_option["label"].freeze,
+        policy: raw_option["policy"].freeze,
+        code: raw_option["code"].freeze,
+        rubocop: rubocop
+      )
     end
   end
 end
