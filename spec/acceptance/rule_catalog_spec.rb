@@ -5,7 +5,7 @@ require "yaml"
 require "spec_helper"
 
 RSpec.describe ComprehensionCode::RuleCatalog do
-  let(:catalog_path) { File.expand_path("../data/rules/ruby_v1.yml", __dir__) }
+  let(:catalog_path) { File.expand_path("../../data/rules/ruby_v1.yml", __dir__) }
 
   def write_temp_yaml(dir:, content:)
     path = File.join(dir, "catalog.yml")
