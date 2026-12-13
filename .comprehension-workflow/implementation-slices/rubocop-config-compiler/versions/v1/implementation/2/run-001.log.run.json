@@ -1,0 +1,21 @@
+{
+  "command": "/Users/benjis/.rvm/bin/rvm 3.4.13@comprehension-code do bundle exec rspec",
+  "exit_code": 0,
+  "execution_sha256": "b02efde00c73b9931fce8268ca23ee918b64a83138e72d5b551b64eecc1e4d16",
+  "output_sha256": "2141a11e85ce4dc87961faf73430c178da7ebbd93c81ca7583a0c89628db508c",
+  "passed": 120,
+  "failed": 0,
+  "skipped": 0,
+  "id": "RUN-001",
+  "cwd": ".",
+  "output": "versions/v1/implementation/2/run-001.log",
+  "implementation": "versions/v1/implementation/2.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "5f3e28cb770bd59842dadf215a315792b5ee74a2",
+    "scope": [
+      "lib/",
+      "spec/"
+    ]
+  }
+}

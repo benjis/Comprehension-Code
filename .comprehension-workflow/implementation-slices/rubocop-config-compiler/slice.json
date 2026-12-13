@@ -1,0 +1,7 @@
+{
+  "slice_id": "rubocop-config-compiler",
+  "title": "Post-stage RuboCop Config Compiler",
+  "goal": "Implement the Ruby-specific Post-stage RuboCop Config compiler that consumes RuleCatalog and ProfileStore to deterministically generate .rubocop_personal.yml, enforcing active rules and relaxing conflicting community defaults with fail-fast conflict detection.",
+  "scope": "lib/comprehension_code/rubocop_config_compiler.rb (and supporting merger/builder if needed), lib/comprehension_code.rb, spec/acceptance/rubocop_config_compiler_spec.rb, spec/unit/rubocop_config_compiler_spec.rb. Out of scope: Markdown Policy generation (Ticket 03), CLI packaging (Ticket 05), custom AST RuboCop cops, mutating project .rubocop.yml.",
+  "created_at": "2026-12-13T18:42:00+11:00"
+}

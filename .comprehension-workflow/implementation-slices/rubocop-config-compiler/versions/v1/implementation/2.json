@@ -1,0 +1,75 @@
+{
+  "design": {
+    "slice_id": "rubocop-config-compiler",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "9dfdd9e5153dd1dadca89b897cf8c412c434a3d912cc64b7e78df688533e486d"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "status": "ready_for_verification",
+  "recorded_at": "2026-12-13T19:28:30+11:00",
+  "source": {
+    "kind": "git_commit",
+    "commit": "5f3e28cb770bd59842dadf215a315792b5ee74a2",
+    "scope": [
+      "lib/",
+      "spec/"
+    ]
+  },
+  "test_runs": [
+    {
+      "command": "/Users/benjis/.rvm/bin/rvm 3.4.13@comprehension-code do bundle exec rspec",
+      "exit_code": 0,
+      "execution_sha256": "b02efde00c73b9931fce8268ca23ee918b64a83138e72d5b551b64eecc1e4d16",
+      "output_sha256": "2141a11e85ce4dc87961faf73430c178da7ebbd93c81ca7583a0c89628db508c",
+      "passed": 120,
+      "failed": 0,
+      "skipped": 0,
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/implementation/2/run-001.log",
+      "implementation": "versions/v1/implementation/2.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "5f3e28cb770bd59842dadf215a315792b5ee74a2",
+        "scope": [
+          "lib/",
+          "spec/"
+        ]
+      }
+    },
+    {
+      "command": "/Users/benjis/.rvm/bin/rvm 3.4.13@comprehension-code do bundle exec rubocop",
+      "exit_code": 0,
+      "execution_sha256": "b02efde00c73b9931fce8268ca23ee918b64a83138e72d5b551b64eecc1e4d16",
+      "output_sha256": "1a74fec1536011f6014eb4446cd8ae88ab053520dd4bb17d8d39e0fc7f7ab5f4",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/implementation/2/run-002.log",
+      "implementation": "versions/v1/implementation/2.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "5f3e28cb770bd59842dadf215a315792b5ee74a2",
+        "scope": [
+          "lib/",
+          "spec/"
+        ]
+      }
+    }
+  ],
+  "changes": [
+    "lib/comprehension_code.rb",
+    "lib/comprehension_code/rubocop_config_merger.rb",
+    "lib/comprehension_code/rubocop_config_compiler.rb",
+    "spec/acceptance/rubocop_config_compiler_spec.rb",
+    "spec/unit/rubocop_config_merger_spec.rb",
+    "spec/unit/rubocop_config_compiler_spec.rb"
+  ],
+  "summary": "刷新候选提交至当前 HEAD（5f3e28cb770bd59842dadf215a315792b5ee74a2）并重新捕获全量测试与 RuboCop 门禁证据。实现与测试代码与 a036554 一致：RubocopConfigMerger 与 RubocopConfigCompiler 均遵循 TDD、1:1 单元测试（仅测公开接口）与全绿门禁（120 examples, 0 failures；33 files, 0 offenses）。"
+}

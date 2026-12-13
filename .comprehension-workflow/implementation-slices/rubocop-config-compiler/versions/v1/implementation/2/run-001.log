@@ -1,0 +1,10 @@
+Warning! PATH is not properly set up, /Users/benjis/.rvm/gems/ruby-4.0.10/bin is not at first place.
+         <log>Usually this is caused by shell initialization files. Search for <code>PATH=...</code> entries.
+         You can also re-add RVM to your profile by running: <code>rvm get stable --auto-dotfiles</code>
+         To fix it temporarily in this shell session run: <code>rvm use ruby-4.0.10</code>
+         To ignore this error add <code>rvm_silence_path_mismatch_check_flag=1</code> to your <code>~/.rvmrc</code> file.
+........................................................................................................................
+
+Finished in 0.0956 seconds (files took 0.09528 seconds to load)
+120 examples, 0 failures
+

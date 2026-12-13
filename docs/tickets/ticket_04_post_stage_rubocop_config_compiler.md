@@ -1,6 +1,6 @@
 # Ticket 04: Post-stage RuboCop Config Compiler
 
-- **Status**: Pending
+- **Status**: Done (Merged to `main`, scope locked)
 - **Blocked by**: `01: Rule Catalog Loader`, `02: Language-Scoped Profile Store & Incremental Diff`
 - **Reference**: `docs/project_specification.md` (§3, §5.2), `docs/requirement_discovery.md` (ADR-002, ADR-003)
 

@@ -1,0 +1,113 @@
+{
+  "design": {
+    "slice_id": "rubocop-config-compiler",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "9dfdd9e5153dd1dadca89b897cf8c412c434a3d912cc64b7e78df688533e486d"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "intents_recorded_at": "2026-12-13T18:51:00+11:00",
+  "prepared_at": "2026-12-13T18:51:00+11:00",
+  "cases": [
+    {
+      "id": "AT-001",
+      "requirement_ids": [
+        "BR-001"
+      ],
+      "intent": "catalog.language 与 profile.language 不一致时，compile 立即抛出 RubocopCompilationError。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rubocop_config_compiler_spec.rb",
+          "case": "raises RubocopCompilationError when catalog and profile languages do not match"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-002",
+      "requirement_ids": [
+        "BR-002",
+        "BR-005"
+      ],
+      "intent": "收集 builtin 与 partial 规则的 cops 并输出合法 YAML，跳过未作答、no_preference、孤儿 rule_id 与 policy_only 规则。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rubocop_config_compiler_spec.rb",
+          "case": "collects builtin and partial cops while skipping unanswered, no_preference, orphans, and policy_only rules"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-003",
+      "requirement_ids": [
+        "BR-003"
+      ],
+      "intent": "同一 Cop 的无冲突参数（含嵌套 Hash）深度合并共存，且不修改 RuleCatalog 内部冻结的哈希。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rubocop_config_compiler_spec.rb",
+          "case": "deep-merges non-conflicting parameters for the same Cop without mutating frozen catalog hashes"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-004",
+      "requirement_ids": [
+        "BR-004"
+      ],
+      "intent": "同一 Cop 的同一参数路径存在冲突值时，Fail-Fast 抛出 RubocopConfigConflictError 并包含 Cop 名、参数路径与双方 rule_id。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rubocop_config_compiler_spec.rb",
+          "case": "fails fast with RubocopConfigConflictError naming Cop, parameter path, and rule_ids on conflicting values"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-005",
+      "requirement_ids": [
+        "BR-005"
+      ],
+      "intent": "没有任何可导出的 Cop 时，输出仅包含自动生成注释头的合法空 YAML 文件而不报错。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rubocop_config_compiler_spec.rb",
+          "case": "writes a valid empty YAML file with header comment when no cops are exported"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-006",
+      "requirement_ids": [
+        "BR-006"
+      ],
+      "intent": "base_dir 默认回退到 ProfileStore::DEFAULT_BASE_DIR，#render 仅返回字符串而不写盘，compile 返回输出文件路径。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rubocop_config_compiler_spec.rb",
+          "case": "renders without writing on #render and defaults base_dir to ProfileStore::DEFAULT_BASE_DIR"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-007",
+      "requirement_ids": [
+        "BR-007"
+      ],
+      "intent": "自动创建缺失父目录并通过同目录 Tempfile + File.rename 原子写入；IO 异常时清理残留 Tempfile 并抛出 RubocopCompilationError。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rubocop_config_compiler_spec.rb",
+          "case": "creates missing parent directories, writes atomically, and cleans up Tempfile on IO failure"
+        }
+      ],
+      "gap": null
+    }
+  ]
+}
