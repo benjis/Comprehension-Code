@@ -1,0 +1,105 @@
+{
+  "design": {
+    "slice_id": "rule-catalog-loader",
+    "version": "v2",
+    "path": "versions/v2/v2.md",
+    "sha256": "3a96e1f898592e81277b40e25a7ed1b670d07a87a6f09fcbaaa54047d3cce7ff"
+  },
+  "approval": "versions/v2/decision.json",
+  "requirements": "versions/v2/requirements/1.json",
+  "test_plan": "versions/v2/test-plans/1.json",
+  "status": "ready_for_verification",
+  "recorded_at": "2026-12-11T18:22:00+11:00",
+  "changes": [
+    ".ruby-version",
+    ".ruby-gemset",
+    ".rubocop.yml",
+    "Gemfile",
+    "Gemfile.lock",
+    "data/rules/ruby_v1.yml",
+    "lib/comprehension_code.rb",
+    "lib/comprehension_code/category.rb",
+    "lib/comprehension_code/rubocop_config.rb",
+    "lib/comprehension_code/rule_option.rb",
+    "lib/comprehension_code/rule.rb",
+    "lib/comprehension_code/schema_validator.rb",
+    "lib/comprehension_code/rule_option_builder.rb",
+    "lib/comprehension_code/rule_builder.rb",
+    "lib/comprehension_code/rule_catalog_loader.rb",
+    "lib/comprehension_code/rule_catalog.rb",
+    "spec/spec_helper.rb",
+    "spec/rule_catalog_spec.rb"
+  ],
+  "summary": "TDD: (1) RED - 编写了覆盖 30 条真实规则与各类非法输入的 spec/rule_catalog_spec.rb；在实现阶段首次运行发现 Psych::AliasesNotEnabled 需纳入 Psych::Exception 统一捕获为 ValidationError。(2) GREEN - 初始化 Ruby 3.4.13 RVM gemset 与 .rubocop.yml，落地 data/rules/ruby_v1.yml 及 RuleCatalog 领域模型与加载器，20 个 RSpec 用例全部通过。(3) REFACTOR - 将校验与构建职责拆分为 SchemaValidator、RuleCatalogLoader、RuleBuilder、RuleOptionBuilder，确保所有类 < 100 行、所有方法 <= 10 行且 RuboCop 零告警。Unit Testing Assessment: spec/rule_catalog_spec.rb 已同时覆盖端到端加载与各字段边界异常单元测试，无未覆盖单元。",
+  "source": {
+    "kind": "git_commit",
+    "commit": "fa69d1c9ed75e2f38b7ab0778917c6d4a10c422a",
+    "scope": [
+      ".ruby-version",
+      ".ruby-gemset",
+      ".rubocop.yml",
+      "Gemfile",
+      "Gemfile.lock",
+      "data/",
+      "lib/",
+      "spec/"
+    ]
+  },
+  "test_runs": [
+    {
+      "command": "/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/bundle exec rspec spec/rule_catalog_spec.rb",
+      "exit_code": 0,
+      "execution_sha256": "7e9f1744216f218276b97cd4828edfddf4cd582705ba6e4e8cbb7b493a8f2530",
+      "output_sha256": "28b1dd2f21b890ff086fba9a03945318767512d40e22b6bc334752d6abe816e4",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v2/implementation/1/run-001.log",
+      "implementation": "versions/v2/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "fa69d1c9ed75e2f38b7ab0778917c6d4a10c422a",
+        "scope": [
+          ".ruby-version",
+          ".ruby-gemset",
+          ".rubocop.yml",
+          "Gemfile",
+          "Gemfile.lock",
+          "data/",
+          "lib/",
+          "spec/"
+        ]
+      }
+    },
+    {
+      "command": "/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/bundle exec rubocop",
+      "exit_code": 0,
+      "execution_sha256": "7e9f1744216f218276b97cd4828edfddf4cd582705ba6e4e8cbb7b493a8f2530",
+      "output_sha256": "e26e33a9480221c3dc1e17d101ceca49f25f86dd59aa09bee11c1471e98ada9f",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v2/implementation/1/run-002.log",
+      "implementation": "versions/v2/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "fa69d1c9ed75e2f38b7ab0778917c6d4a10c422a",
+        "scope": [
+          ".ruby-version",
+          ".ruby-gemset",
+          ".rubocop.yml",
+          "Gemfile",
+          "Gemfile.lock",
+          "data/",
+          "lib/",
+          "spec/"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "RUN-003",
+  "cwd": ".",
+  "output": "versions/v2/verification/3/run-003.log",
+  "command": "/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/ruby -v",
+  "source": {
+    "kind": "git_commit",
+    "commit": "9f5b55d7fba9da65266b59110d18e36794a97afd",
+    "scope": [
+      ".ruby-version",
+      ".ruby-gemset",
+      ".rubocop.yml",
+      "Gemfile",
+      "Gemfile.lock",
+      "data/",
+      "lib/",
+      "spec/"
+    ]
+  },
+  "implementation": "versions/v2/implementation/3.json",
+  "execution_sha256": "3b527055d59b73c1932abc6f9bcb0d24ee64ad3d082bea672fc9e198339d44b7",
+  "exit_code": 0,
+  "output_sha256": "ea6aa5b7030fd70cbf183b13f1a578e2a338f4583677eb367421b6b876c62e9e",
+  "passed": null,
+  "failed": null,
+  "skipped": null,
+  "counts_note": "No RSpec summary was recognized. Consult the saved output."
+}

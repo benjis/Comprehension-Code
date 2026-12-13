@@ -1,0 +1,234 @@
+{
+  "design": {
+    "slice_id": "rule-catalog-loader",
+    "version": "v2",
+    "path": "versions/v2/v2.md",
+    "sha256": "3a96e1f898592e81277b40e25a7ed1b670d07a87a6f09fcbaaa54047d3cce7ff"
+  },
+  "approval": "versions/v2/decision.json",
+  "requirements": "versions/v2/requirements/1.json",
+  "test_plan": "versions/v2/test-plans/1.json",
+  "implementation": "versions/v2/implementation/3.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "9f5b55d7fba9da65266b59110d18e36794a97afd",
+    "scope": [
+      ".ruby-version",
+      ".ruby-gemset",
+      ".rubocop.yml",
+      "Gemfile",
+      "Gemfile.lock",
+      "data/",
+      "lib/",
+      "spec/"
+    ]
+  },
+  "verifier": "independent-verifier-subagent (0ad1728f-611e-4d9a-8b1c-5307f4ddd9f6)",
+  "recorded_at": "2026-12-12T17:04:17+11:00",
+  "environment": "macOS arm64-darwin25; ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [arm64-darwin25]; RVM gemset comprehension-code (/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/bundle)",
+  "design_review": "已直接核对批准设计 versions/v2/v2.md（SHA-256: 3a96e1f898592e81277b40e25a7ed1b670d07a87a6f09fcbaaa54047d3cce7ff）与精炼候选提交 9f5b55d7fba9da65266b59110d18e36794a97afd（精炼自基线 versions/v2/verification/2.json）。候选实现记录中的 structural_decisions（拆分 RuleCatalogLoader、RuleBuilder、RuleOptionBuilder 与 SchemaValidator）与批准设计兼容，未引入设计未授权的可观测行为或设计漂移。测试分层清晰：spec/acceptance/rule_catalog_spec.rb 独立承载覆盖 BR-001 至 BR-010 的端到端验收测试；spec/unit/ 为 lib/comprehension_code/ 下全部 5 个带行为的类与模块（RuleCatalog、RuleCatalogLoader、RuleBuilder、RuleOptionBuilder、SchemaValidator）分别提供独立单元测试，仅通过 public 方法覆盖正常路径、边界条件与内部异常分支，未使用 send/__send__/public_send（其余 Category、Rule、RuleOption、RubocopConfig 为纯 Data.define 值对象）。独立执行的 RSpec 全量测试（69 examples, 0 failures, 0 skipped）与 RuboCop 检查（18 files inspected, 0 offenses）均通过，需求 BR-001 至 BR-010 全部保持 verified。",
+  "test_runs": [
+    {
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v2/verification/3/run-001.log",
+      "command": "/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/bundle exec rspec",
+      "source": {
+        "kind": "git_commit",
+        "commit": "9f5b55d7fba9da65266b59110d18e36794a97afd",
+        "scope": [
+          ".ruby-version",
+          ".ruby-gemset",
+          ".rubocop.yml",
+          "Gemfile",
+          "Gemfile.lock",
+          "data/",
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v2/implementation/3.json",
+      "execution_sha256": "07ea1ac356bcef87959ad7c12657228f8768d0ecfe6b3a45c39eb4a863354db0",
+      "exit_code": 0,
+      "output_sha256": "9aedab45cc16efe545e8b1f6a394e2cec39c0ef7e80be73fe93e1e57bbe464c8",
+      "passed": 69,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v2/verification/3/run-002.log",
+      "command": "/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/bundle exec rubocop",
+      "source": {
+        "kind": "git_commit",
+        "commit": "9f5b55d7fba9da65266b59110d18e36794a97afd",
+        "scope": [
+          ".ruby-version",
+          ".ruby-gemset",
+          ".rubocop.yml",
+          "Gemfile",
+          "Gemfile.lock",
+          "data/",
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v2/implementation/3.json",
+      "execution_sha256": "8f05da582048cefa972ba14d026133b0f49020e4cbab3b699f656cd4510491d4",
+      "exit_code": 0,
+      "output_sha256": "65fe91968057cdcb4042a0e3ba07a0d5df159059a9693f1c10d0e63c1519163e",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    },
+    {
+      "id": "RUN-003",
+      "cwd": ".",
+      "output": "versions/v2/verification/3/run-003.log",
+      "command": "/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/ruby -v",
+      "source": {
+        "kind": "git_commit",
+        "commit": "9f5b55d7fba9da65266b59110d18e36794a97afd",
+        "scope": [
+          ".ruby-version",
+          ".ruby-gemset",
+          ".rubocop.yml",
+          "Gemfile",
+          "Gemfile.lock",
+          "data/",
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v2/implementation/3.json",
+      "execution_sha256": "3b527055d59b73c1932abc6f9bcb0d24ee64ad3d082bea672fc9e198339d44b7",
+      "exit_code": 0,
+      "output_sha256": "ea6aa5b7030fd70cbf183b13f1a578e2a338f4583677eb367421b6b876c62e9e",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHK-001",
+      "description": "核对验收测试（spec/acceptance/rule_catalog_spec.rb）与单元测试（spec/unit/*_spec.rb）职责分离，并确认 lib/comprehension_code/ 下全部 5 个行为类/模块（RuleCatalog、RuleCatalogLoader、RuleBuilder、RuleOptionBuilder、SchemaValidator）均有独立单元测试覆盖 public 接口、正常路径、边界与异常分支，且未使用 send。",
+      "result": "passed",
+      "source_location": {
+        "path": "spec/unit/rule_catalog_loader_spec.rb",
+        "line": 1
+      }
+    },
+    {
+      "id": "CHK-002",
+      "description": "核对 versions/v2/implementation/3.json 中记录的 structural_decisions 与批准设计 versions/v2/v2.md 一致，未引入设计未授权的可观测行为，且源码与测试均符合低认知负荷编码规范。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/rule_catalog.rb",
+        "line": 1
+      }
+    }
+  ],
+  "requirements_results": [
+    {
+      "requirement_id": "BR-001",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-003",
+        "RUN-002",
+        "RUN-001"
+      ],
+      "summary": "Ruby 3.4.13、Bundler、RSpec 与 RuboCop 在当前候选提交下均正常执行且零告警。"
+    },
+    {
+      "requirement_id": "BR-002",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001"
+      ],
+      "summary": "data/rules/ruby_v1.yml 包含 5 个分类与 30 道规则，经验收测试完整加载且零报错。"
+    },
+    {
+      "requirement_id": "BR-003",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "RuleCatalog.load 及 RuleCatalogLoader#load 在文件缺失、YAML 语法错误、系统读取错误或顶层非 Hash 时均抛出附带路径与原因的 ValidationError，并已通过验收与单元测试。"
+    },
+    {
+      "requirement_id": "BR-004",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "RuleCatalogLoader 完整校验顶层 version（正整数）与 language（非空非纯空白字符串），并覆盖边界值单元测试。"
+    },
+    {
+      "requirement_id": "BR-005",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "RuleCatalogLoader 保持 categories 校验规则、顺序与不可变 Category 值对象构建，并通过验收与单元测试。"
+    },
+    {
+      "requirement_id": "BR-006",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "RuleBuilder#build_all 与 RuleOptionBuilder#validate_all 完整校验 rule_id 唯一性、category 引用完整性、title 非空与 options 精确键集合 [\"a\", \"b\"]。"
+    },
+    {
+      "requirement_id": "BR-007",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "RuleOptionBuilder 完整校验选项字段与 rubocop mode/cops 约束，构建深冻结的 RuleOption、RubocopConfig 与 Rule 值对象，并通过独立单元测试。"
+    },
+    {
+      "requirement_id": "BR-008",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "所有 ValidationError 错误消息均包含清晰上下文定位，并由验收测试与单元测试断言覆盖。"
+    },
+    {
+      "requirement_id": "BR-009",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "RuleCatalog 查询接口（find_rule、find_rules_by_category、rule_ids）、声明顺序与递归冻结（含 SchemaValidator#freeze_nested）均通过验收与单元测试。"
+    },
+    {
+      "requirement_id": "BR-010",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-002",
+        "CHK-002"
+      ],
+      "summary": "全部 18 个 Ruby 文件（含新增单元测试文件）通过 bundle exec rubocop（0 offenses），且符合低认知负荷编码规范。"
+    }
+  ],
+  "findings": [
+
+  ],
+  "follow_up": [
+
+  ],
+  "result": "conformant"
+}

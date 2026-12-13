@@ -1,0 +1,189 @@
+{
+  "design": {
+    "slice_id": "rule-catalog-loader",
+    "version": "v2",
+    "path": "versions/v2/v2.md",
+    "sha256": "3a96e1f898592e81277b40e25a7ed1b670d07a87a6f09fcbaaa54047d3cce7ff"
+  },
+  "approval": "versions/v2/decision.json",
+  "requirements": "versions/v2/requirements/1.json",
+  "intents_recorded_at": "2026-12-11T18:16:00+11:00",
+  "prepared_at": "2026-12-11T18:16:00+11:00",
+  "cases": [
+    {
+      "id": "AT-001",
+      "requirement_ids": [
+        "BR-001"
+      ],
+      "intent": "RVM Ruby 3.4.13 与 comprehension-code gemset 可通过 .ruby-version、.ruby-gemset、Gemfile 与 .rubocop.yml 正常运行 rspec 与 rubocop。",
+      "tests": [],
+      "gap": {
+        "reason": "环境与 Gemfile/.rubocop.yml 有效性通过 Bundler 与 RuboCop 命令执行验证，不适合由单个 RSpec 示例自证。",
+        "planned_check": "ruby -v && bundle exec rubocop"
+      }
+    },
+    {
+      "id": "AT-002",
+      "requirement_ids": [
+        "BR-002"
+      ],
+      "intent": "加载 data/rules/ruby_v1.yml 时零报错，且包含 5 个分类与 30 条规则。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "loads all 5 categories and 30 rules without validation errors"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-003",
+      "requirement_ids": [
+        "BR-003"
+      ],
+      "intent": "文件缺失、YAML 语法错误或顶层非 Hash 时均抛出 ComprehensionCode::RuleCatalog::ValidationError。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "raises ValidationError when file does not exist"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "raises ValidationError when YAML syntax is invalid"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "raises ValidationError when top-level YAML node is not a Hash"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-004",
+      "requirement_ids": [
+        "BR-004"
+      ],
+      "intent": "非法 version 或空白 language 时抛出包含字段定位的 ValidationError。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects non-positive or non-integer version"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects blank language"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-005",
+      "requirement_ids": [
+        "BR-005"
+      ],
+      "intent": "categories 为空、id 重复或缺少 name 时抛出带定位信息的 ValidationError。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects missing or empty categories"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects duplicate category id"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects category missing name"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-006",
+      "requirement_ids": [
+        "BR-006"
+      ],
+      "intent": "rules 存在重复 rule_id、未声明 category、空 title 或 options 非精确 {a, b} 时抛出 ValidationError。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects missing or duplicate rule_id"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects rule referencing undeclared category"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects rule with blank title"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects rule missing option b or having extra option c"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-007",
+      "requirement_ids": [
+        "BR-007",
+        "BR-008"
+      ],
+      "intent": "选项缺少必填字段、rubocop.mode 非法或 mode 与 cops 约束不匹配时抛出带定位信息的 ValidationError；合法输入构建不可变领域对象。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "builds immutable domain objects with expected attributes"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects option with blank label, policy, or code"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects invalid rubocop.mode"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects empty cops when rubocop.mode is builtin or partial"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "rejects non-empty cops when rubocop.mode is policy_only"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-008",
+      "requirement_ids": [
+        "BR-009"
+      ],
+      "intent": "find_rule、find_rules_by_category、rule_ids 保持声明顺序，且返回集合及嵌套 Hash 均已冻结。",
+      "tests": [
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "supports find_rule, find_rules_by_category, and rule_ids in declaration order"
+        },
+        {
+          "path": "spec/acceptance/rule_catalog_spec.rb",
+          "case": "freezes returned collections and nested RuboCop hashes"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-009",
+      "requirement_ids": [
+        "BR-010"
+      ],
+      "intent": "所有源码与测试通过基于 .rubocop.yml 的 RuboCop 检查，并符合低认知负荷编码要求。",
+      "tests": [],
+      "gap": {
+        "reason": "代码风格与方法长度由 RuboCop 静态检查及源码审查验证。",
+        "planned_check": "bundle exec rubocop"
+      }
+    }
+  ]
+}

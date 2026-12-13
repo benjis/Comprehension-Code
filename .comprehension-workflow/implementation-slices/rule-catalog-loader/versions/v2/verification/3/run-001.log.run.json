@@ -1,0 +1,27 @@
+{
+  "id": "RUN-001",
+  "cwd": ".",
+  "output": "versions/v2/verification/3/run-001.log",
+  "command": "/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/bundle exec rspec",
+  "source": {
+    "kind": "git_commit",
+    "commit": "9f5b55d7fba9da65266b59110d18e36794a97afd",
+    "scope": [
+      ".ruby-version",
+      ".ruby-gemset",
+      ".rubocop.yml",
+      "Gemfile",
+      "Gemfile.lock",
+      "data/",
+      "lib/",
+      "spec/"
+    ]
+  },
+  "implementation": "versions/v2/implementation/3.json",
+  "execution_sha256": "07ea1ac356bcef87959ad7c12657228f8768d0ecfe6b3a45c39eb4a863354db0",
+  "exit_code": 0,
+  "output_sha256": "9aedab45cc16efe545e8b1f6a394e2cec39c0ef7e80be73fe93e1e57bbe464c8",
+  "passed": 69,
+  "failed": 0,
+  "skipped": 0
+}

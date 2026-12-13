@@ -1,0 +1,12 @@
+{
+  "design": {
+    "slice_id": "rule-catalog-loader",
+    "version": "v2",
+    "path": "versions/v2/v2.md",
+    "sha256": "3a96e1f898592e81277b40e25a7ed1b670d07a87a6f09fcbaaa54047d3cce7ff"
+  },
+  "decision": "approve",
+  "human_response": "Approve",
+  "recorded_at": "2026-12-11T07:13:39Z",
+  "supersedes": "versions/v1/decision.json"
+}

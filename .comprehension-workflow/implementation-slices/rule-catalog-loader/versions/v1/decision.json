@@ -1,0 +1,12 @@
+{
+  "design": {
+    "slice_id": "rule-catalog-loader",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "c4bb9d506dc09fcd6ad23e94153fdf1fc1656954796550e25cfa5114fb49d610"
+  },
+  "decision": "feedback",
+  "human_response": "Feedback on v1.md",
+  "overall_feedback": "1. Add a minimal YAML input schema skeleton for a single rule in Sketch & Data to contrast input data structure with Ruby models. 2. Add a minimal .rubocop.yml in the file layout (disabling Style/GuardClause, Style/SymbolProc, Style/IfUnlessModifier, etc. and setting Metrics/MethodLength Max: 10) so RuboCop aligns with the low-cognitive-load style before Ticket 3 generates .rubocop_personal.yml.",
+  "recorded_at": "2026-12-11T07:10:33Z"
+}

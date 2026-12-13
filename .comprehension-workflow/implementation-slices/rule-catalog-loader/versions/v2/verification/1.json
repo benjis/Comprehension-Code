@@ -1,0 +1,224 @@
+{
+  "design": {
+    "slice_id": "rule-catalog-loader",
+    "version": "v2",
+    "path": "versions/v2/v2.md",
+    "sha256": "3a96e1f898592e81277b40e25a7ed1b670d07a87a6f09fcbaaa54047d3cce7ff"
+  },
+  "approval": "versions/v2/decision.json",
+  "requirements": "versions/v2/requirements/1.json",
+  "test_plan": "versions/v2/test-plans/1.json",
+  "implementation": "versions/v2/implementation/1.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "fa69d1c9ed75e2f38b7ab0778917c6d4a10c422a",
+    "scope": [
+      ".ruby-version",
+      ".ruby-gemset",
+      ".rubocop.yml",
+      "Gemfile",
+      "Gemfile.lock",
+      "data/",
+      "lib/",
+      "spec/"
+    ]
+  },
+  "verifier": "independent-verifier-subagent (d066aa5b-75fe-4a94-ac8e-13ed99528043)",
+  "recorded_at": "2026-12-11T18:25:00+11:00",
+  "environment": "macOS arm64-darwin25; ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [arm64-darwin25]; RVM gemset comprehension-code (/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/bundle)",
+  "design_review": "已直接核对批准设计 versions/v2/v2.md（SHA-256: 3a96e1f898592e81277b40e25a7ed1b670d07a87a6f09fcbaaa54047d3cce7ff）与候选提交 fa69d1c9ed75e2f38b7ab0778917c6d4a10c422a。需求 BR-001 至 BR-010 完整覆盖设计中的目标范围、领域模型、Schema 校验规则、错误信息定位、只读冻结及低认知负荷编码约束，无遗漏或设计漂移。实现将校验与构建职责合理拆分为 SchemaValidator、RuleCatalogLoader、RuleBuilder 与 RuleOptionBuilder，未引入设计未授权的可观测行为。Acceptance Tests（AT-001 至 AT-009）及单元测试均已通过，包括文件/YAML 异常、顶层元数据、分类与规则唯一性/引用完整性、选项与 RuboCop 模式约束及深层冻结等边界与负向路径；AT-001 与 AT-009 的环境及风格缺口已由独立执行的 RUN-002 与 RUN-003 补齐验证。",
+  "test_runs": [
+    {
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v2/verification/1/run-001.log",
+      "command": "/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/bundle exec rspec spec/rule_catalog_spec.rb",
+      "source": {
+        "kind": "git_commit",
+        "commit": "fa69d1c9ed75e2f38b7ab0778917c6d4a10c422a",
+        "scope": [
+          ".ruby-version",
+          ".ruby-gemset",
+          ".rubocop.yml",
+          "Gemfile",
+          "Gemfile.lock",
+          "data/",
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v2/implementation/1.json",
+      "execution_sha256": "7f2e17618b66300cbed6506e466440960a8156e980700a05706bc33048ddf991",
+      "exit_code": 0,
+      "output_sha256": "dc5a264215fd0ce768b0a4debf1a6f2e2f5fee4c770a671295e6be1b65df0805",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v2/verification/1/run-002.log",
+      "command": "/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/bundle exec rubocop",
+      "source": {
+        "kind": "git_commit",
+        "commit": "fa69d1c9ed75e2f38b7ab0778917c6d4a10c422a",
+        "scope": [
+          ".ruby-version",
+          ".ruby-gemset",
+          ".rubocop.yml",
+          "Gemfile",
+          "Gemfile.lock",
+          "data/",
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v2/implementation/1.json",
+      "execution_sha256": "729377cff055a2b6c66dcf8b47c0157d1d847f90ce5809bff7ad0ee305d4d296",
+      "exit_code": 0,
+      "output_sha256": "e26e33a9480221c3dc1e17d101ceca49f25f86dd59aa09bee11c1471e98ada9f",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    },
+    {
+      "id": "RUN-003",
+      "cwd": ".",
+      "output": "versions/v2/verification/1/run-003.log",
+      "command": "/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/ruby -v",
+      "source": {
+        "kind": "git_commit",
+        "commit": "fa69d1c9ed75e2f38b7ab0778917c6d4a10c422a",
+        "scope": [
+          ".ruby-version",
+          ".ruby-gemset",
+          ".rubocop.yml",
+          "Gemfile",
+          "Gemfile.lock",
+          "data/",
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v2/implementation/1.json",
+      "execution_sha256": "ae462a1b47e120ae18f6735c9c8fb863497bf0328b2625ec681af1f91a1590bf",
+      "exit_code": 0,
+      "output_sha256": "ea6aa5b7030fd70cbf183b13f1a578e2a338f4583677eb367421b6b876c62e9e",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHK-001",
+      "description": "核对 .ruby-version (3.4.13)、.ruby-gemset (comprehension-code)、Gemfile (rspec, rubocop) 与 .rubocop.yml（Metrics/MethodLength Max: 10、group private、禁用冲突 Cop）。",
+      "result": "passed",
+      "source_location": {
+        "path": ".rubocop.yml",
+        "line": 1
+      }
+    },
+    {
+      "id": "CHK-002",
+      "description": "审查 lib/comprehension_code/ 下所有类与模块的低认知负荷编码规范：显式 if/else、正向谓词无双重否定、显式布尔判断、方法 <= 10 行、块级 private 置于类底部、2+ 参数使用关键字参数。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/rule_catalog_loader.rb",
+        "line": 1
+      }
+    }
+  ],
+  "requirements_results": [
+    {
+      "requirement_id": "BR-001",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-003",
+        "RUN-002",
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": ".ruby-version、.ruby-gemset、Gemfile 与 .rubocop.yml 均符合设计要求，Ruby 3.4.13、RSpec 与 RuboCop 均正常执行且零告警。"
+    },
+    {
+      "requirement_id": "BR-002",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001"
+      ],
+      "summary": "data/rules/ruby_v1.yml 包含 5 个分类与 30 道规则，可通过 RuleCatalog.load 完整加载且零校验错误。"
+    },
+    {
+      "requirement_id": "BR-003",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001"
+      ],
+      "summary": "RuleCatalogLoader 使用 YAML.safe_load_file 解析，文件缺失、YAML 语法错误或顶层非 Hash 时均抛出附带路径与原因的 ValidationError。"
+    },
+    {
+      "requirement_id": "BR-004",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001"
+      ],
+      "summary": "顶层 version 正整数校验与 language 非空非纯空白字符串校验均已实现并通过测试。"
+    },
+    {
+      "requirement_id": "BR-005",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001"
+      ],
+      "summary": "categories 非空数组、非空字符串 id/name 及 id 唯一性校验已实现，并构建保持声明顺序的 Category 值对象。"
+    },
+    {
+      "requirement_id": "BR-006",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001"
+      ],
+      "summary": "rules 非空数组、rule_id 唯一性、category 已声明校验、title 非空校验及 options 精确键集合 [\"a\", \"b\"] 校验均已实现并通过测试。"
+    },
+    {
+      "requirement_id": "BR-007",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001"
+      ],
+      "summary": "选项 label/policy/code 校验与 rubocop mode/cops 约束（builtin/partial 非空、policy_only 为空）均已实现，并构建不可变 RuleOption、RubocopConfig 与 Rule。"
+    },
+    {
+      "requirement_id": "BR-008",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001"
+      ],
+      "summary": "所有 ValidationError 均包含清晰定位上下文（索引、rule_id、选项键及具体字段名），并经单元测试验证。"
+    },
+    {
+      "requirement_id": "BR-009",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001"
+      ],
+      "summary": "RuleCatalog 提供只读属性及 find_rule、find_rules_by_category、rule_ids 方法，保持声明顺序并递归冻结集合与嵌套 Hash。"
+    },
+    {
+      "requirement_id": "BR-010",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-002",
+        "CHK-002"
+      ],
+      "summary": "全部 13 个 Ruby 文件通过 bundle exec rubocop（0 offenses），且人工源码审查确认符合全部低认知负荷编码约束。"
+    }
+  ],
+  "findings": [],
+  "follow_up": [],
+  "result": "conformant"
+}

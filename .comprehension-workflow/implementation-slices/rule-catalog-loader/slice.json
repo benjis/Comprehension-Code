@@ -1,0 +1,7 @@
+{
+  "slice_id": "rule-catalog-loader",
+  "title": "Rule Catalog Schema Validator and Loader",
+  "goal": "Provide the v1 Ruby style rule catalog YAML (30 binary-choice rules across 5 categories) and a strongly validated, read-only ComprehensionCode::RuleCatalog loader with domain models and RSpec coverage.",
+  "scope": "Initialize Ruby 3.4.13 RVM gemset (comprehension-code) with RSpec and RuboCop, add data/rules/ruby_v1.yml (5 categories, 30 rules), implement ComprehensionCode::RuleCatalog and domain models (Category, Rule, RuleOption, RubocopConfig, ValidationError), and add unit tests. Excludes profile persistence, Markdown/RuboCop export, and Thor CLI.",
+  "created_at": "2026-12-11T17:15:00+11:00"
+}

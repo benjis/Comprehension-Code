@@ -1,0 +1,27 @@
+{
+  "id": "RUN-001",
+  "cwd": ".",
+  "output": "versions/v2/verification/1/run-001.log",
+  "command": "/Users/benjis/.rvm/gems/ruby-3.4.13@comprehension-code/wrappers/bundle exec rspec spec/rule_catalog_spec.rb",
+  "source": {
+    "kind": "git_commit",
+    "commit": "fa69d1c9ed75e2f38b7ab0778917c6d4a10c422a",
+    "scope": [
+      ".ruby-version",
+      ".ruby-gemset",
+      ".rubocop.yml",
+      "Gemfile",
+      "Gemfile.lock",
+      "data/",
+      "lib/",
+      "spec/"
+    ]
+  },
+  "implementation": "versions/v2/implementation/1.json",
+  "execution_sha256": "7f2e17618b66300cbed6506e466440960a8156e980700a05706bc33048ddf991",
+  "exit_code": 0,
+  "output_sha256": "dc5a264215fd0ce768b0a4debf1a6f2e2f5fee4c770a671295e6be1b65df0805",
+  "passed": 20,
+  "failed": 0,
+  "skipped": 0
+}

@@ -1,0 +1,62 @@
+{
+  "design": {
+    "slice_id": "rule-catalog-loader",
+    "version": "v2",
+    "path": "versions/v2/v2.md",
+    "sha256": "3a96e1f898592e81277b40e25a7ed1b670d07a87a6f09fcbaaa54047d3cce7ff"
+  },
+  "approval": "versions/v2/decision.json",
+  "recorded_at": "2026-12-11T18:14:00+11:00",
+  "requirements": [
+    {
+      "id": "BR-001",
+      "description": "项目基础环境配置：提供 .ruby-version (3.4.13)、.ruby-gemset (comprehension-code)、包含 rspec 与 rubocop 的 Gemfile，以及关闭与低认知负荷风格冲突 Cop 并设置 Metrics/MethodLength Max: 10 的最小过渡 .rubocop.yml。",
+      "design_location": "Sketch & Data — 主要文件布局："
+    },
+    {
+      "id": "BR-002",
+      "description": "标准规则库 data/rules/ruby_v1.yml 包含 5 个正交分类（categories）与 30 道 Ruby 风格二选题（rules），内容与已确认的附录草案一致且能被 RuleCatalog.load 完整加载。",
+      "design_location": "Goal & Scope — 落地包含 5 个分类、30 道 Ruby 风格二选题的标准规则库文件 data/rules/ruby_v1.yml"
+    },
+    {
+      "id": "BR-003",
+      "description": "RuleCatalog.load(path) 使用 YAML.safe_load_file 解析规则库文件；当文件不存在、不可读、YAML 语法错误或顶层节点不是 Hash 时，统一抛出附带路径与原因的 ComprehensionCode::RuleCatalog::ValidationError。",
+      "design_location": "Rules & Edge Cases — 文件与 YAML 解析"
+    },
+    {
+      "id": "BR-004",
+      "description": "顶层元数据校验：version 必须为正整数（Integer 且 > 0），language 必须为非空非纯空白字符串，不满足时抛出附带定位信息的 ValidationError。",
+      "design_location": "Rules & Edge Cases — 顶层元数据"
+    },
+    {
+      "id": "BR-005",
+      "description": "分类校验与构建：categories 必须为非空数组，每项为 Hash 且包含非空非纯空白字符串 id 与 name，id 不得重复；构建不可变 ComprehensionCode::Category 值对象并保持声明顺序。",
+      "design_location": "Rules & Edge Cases — 分类校验（categories）"
+    },
+    {
+      "id": "BR-006",
+      "description": "规则基础字段校验：rules 必须为非空数组，每条规则为 Hash，包含全局唯一且非空非纯空白的 rule_id、已在顶层 categories 中声明的非空 category、非空非纯空白的 title，以及键集合精确等于 [\"a\", \"b\"] 的 options Hash。",
+      "design_location": "Rules & Edge Cases — 规则校验（rules）"
+    },
+    {
+      "id": "BR-007",
+      "description": "选项与 RuboCop 校验与构建：options['a'] 与 options['b'] 均须为 Hash 且含非空非纯空白字符串 label、policy、code；rubocop 须为 Hash，mode 为 builtin/partial/policy_only 之一；builtin 或 partial 时 cops 须为非空 Hash（Cop 名为非空字符串且配置为 Hash）；policy_only 时 cops 须为空 Hash（{}）；构建 RuleOption、RubocopConfig、Rule 不可变值对象。",
+      "design_location": "Rules & Edge Cases — 选项与 RuboCop 校验（options.a / options.b）"
+    },
+    {
+      "id": "BR-008",
+      "description": "错误信息定位：所有 ValidationError 错误消息必须包含清晰定位上下文（如分类索引/ID、规则索引/rule_id、选项键 a/b 及具体字段名）。",
+      "design_location": "Rules & Edge Cases — 错误信息定位"
+    },
+    {
+      "id": "BR-009",
+      "description": "只读查询接口与不可变性：RuleCatalog 提供 version、language、categories、rules、find_rule(rule_id)、find_rules_by_category(category_id)、rule_ids，保持 YAML 声明顺序，并对返回数组及 Rule#options、RubocopConfig#cops 递归冻结。",
+      "design_location": "Rules & Edge Cases — 只读性与顺序保证"
+    },
+    {
+      "id": "BR-010",
+      "description": "低认知负荷编码规范与 RuboCop 合规：源码与测试遵守显式 if/else、正向谓词无双重否定、显式布尔判断、方法长度 <= 10 行、块级 private 置于类底部、2 个及以上参数优先关键字参数，并通过 bundle exec rubocop 检查。",
+      "design_location": "Rules & Edge Cases — 编码与结构约束"
+    }
+  ]
+}
