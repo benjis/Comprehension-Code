@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "design": {
+    "slice_id": "rubocop-config-compiler",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "9dfdd9e5153dd1dadca89b897cf8c412c434a3d912cc64b7e78df688533e486d"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/3.json",
+  "verification": "versions/v1/verification/2.json",
+  "completed_at": "2026-12-13T19:33:30+11:00"
+}

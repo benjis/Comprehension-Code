@@ -1,0 +1,22 @@
+{
+  "command": "/Users/benjis/.rvm/bin/rvm 3.4.13@comprehension-code do bundle exec rubocop",
+  "exit_code": 0,
+  "execution_sha256": "6c612096e1a95253ecf362da1af08c110918eb9b3d1f333e117662e8de983628",
+  "output_sha256": "1a74fec1536011f6014eb4446cd8ae88ab053520dd4bb17d8d39e0fc7f7ab5f4",
+  "passed": null,
+  "failed": null,
+  "skipped": null,
+  "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+  "id": "RUN-002",
+  "cwd": ".",
+  "output": "versions/v1/implementation/3/run-002.log",
+  "implementation": "versions/v1/implementation/3.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "2b8db23367f1edbf1dd99ee4769bae36f6b6304f",
+    "scope": [
+      "lib/",
+      "spec/"
+    ]
+  }
+}
