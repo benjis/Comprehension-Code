@@ -1,0 +1,21 @@
+{
+  "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rspec",
+  "exit_code": 0,
+  "execution_sha256": "a02134c057702f986b91a796ab8878f79376116147fe88d695fa04f7f281459b",
+  "output_sha256": "40a6ce0e30059d838fa95940b07b96dc829a9fe6c82ba3c3a1dfdd53760e68f6",
+  "passed": 101,
+  "failed": 0,
+  "skipped": 0,
+  "id": "RUN-001",
+  "cwd": ".",
+  "output": "versions/v1/implementation/1/run-001.log",
+  "implementation": "versions/v1/implementation/1.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "769e904502820431ad312e8e7182447f16c7dd2b",
+    "scope": [
+      "lib/",
+      "spec/"
+    ]
+  }
+}

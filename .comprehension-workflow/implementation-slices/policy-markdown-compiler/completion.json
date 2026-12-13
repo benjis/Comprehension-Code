@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "design": {
+    "slice_id": "policy-markdown-compiler",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "d97cec643f429afd358770d566b6dd01655a641a2b7939893b77b24362f63f00"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/1.json",
+  "verification": "versions/v1/verification/1.json",
+  "completed_at": "2026-12-13T18:34:00+11:00"
+}

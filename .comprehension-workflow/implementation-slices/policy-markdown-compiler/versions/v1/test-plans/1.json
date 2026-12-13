@@ -1,0 +1,99 @@
+{
+  "design": {
+    "slice_id": "policy-markdown-compiler",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "d97cec643f429afd358770d566b6dd01655a641a2b7939893b77b24362f63f00"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "intents_recorded_at": "2026-12-13T18:27:00+11:00",
+  "prepared_at": "2026-12-13T18:27:00+11:00",
+  "cases": [
+    {
+      "id": "AT-001",
+      "requirement_ids": [
+        "BR-001"
+      ],
+      "intent": "catalog.language 与 profile.language 不一致时，compile 立即抛出 PolicyCompilationError。",
+      "tests": [
+        {
+          "path": "spec/acceptance/policy_markdown_compiler_spec.rb",
+          "case": "raises PolicyCompilationError when catalog and profile languages do not match"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-002",
+      "requirement_ids": [
+        "BR-002",
+        "BR-003"
+      ],
+      "intent": "Minimal 模式下按 catalog.categories 与 catalog.rules 原序输出有效规则 policy，跳过未作答、no_preference 与孤儿 rule_id，并省略空维度标题。",
+      "tests": [
+        {
+          "path": "spec/acceptance/policy_markdown_compiler_spec.rb",
+          "case": "compiles active rules in catalog order, skips unanswered/no_preference/orphans, and omits empty categories"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-003",
+      "requirement_ids": [
+        "BR-004"
+      ],
+      "intent": "with_examples: true 时在每条 policy 下附上带 2 空格缩进的 Good 与 Bad fenced code blocks。",
+      "tests": [
+        {
+          "path": "spec/acceptance/policy_markdown_compiler_spec.rb",
+          "case": "appends indented Good and Bad fenced code blocks when with_examples is true"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-004",
+      "requirement_ids": [
+        "BR-005"
+      ],
+      "intent": "没有任何有效规则时，输出包含自动生成注释头与主标题的合法空 Markdown 文件而不报错。",
+      "tests": [
+        {
+          "path": "spec/acceptance/policy_markdown_compiler_spec.rb",
+          "case": "writes a valid empty Markdown file with header comment when no rules are active"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-005",
+      "requirement_ids": [
+        "BR-006"
+      ],
+      "intent": "base_dir 默认回退到 ProfileStore::DEFAULT_BASE_DIR，#render 仅返回字符串而不写盘，compile 返回输出文件路径。",
+      "tests": [
+        {
+          "path": "spec/acceptance/policy_markdown_compiler_spec.rb",
+          "case": "renders without writing on #render and defaults base_dir to ProfileStore::DEFAULT_BASE_DIR"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-006",
+      "requirement_ids": [
+        "BR-007"
+      ],
+      "intent": "自动创建缺失父目录并通过同目录临时文件 + File.rename 原子写入；IO 异常时清理残留临时文件并抛出 PolicyCompilationError。",
+      "tests": [
+        {
+          "path": "spec/acceptance/policy_markdown_compiler_spec.rb",
+          "case": "creates missing parent directories, writes atomically, and wraps IO failures in PolicyCompilationError"
+        }
+      ],
+      "gap": null
+    }
+  ]
+}

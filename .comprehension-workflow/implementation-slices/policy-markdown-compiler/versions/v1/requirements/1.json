@@ -1,0 +1,47 @@
+{
+  "design": {
+    "slice_id": "policy-markdown-compiler",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "d97cec643f429afd358770d566b6dd01655a641a2b7939893b77b24362f63f00"
+  },
+  "approval": "versions/v1/decision.json",
+  "recorded_at": "2026-12-13T18:25:00+11:00",
+  "requirements": [
+    {
+      "id": "BR-001",
+      "description": "编译前校验 catalog.language == profile.language（以及语言标识合法性），若不一致或非法立即抛出 ComprehensionCode::PolicyCompilationError。",
+      "design_location": "Rules & Edge Cases — 语言一致性校验：编译前检查 catalog.language == profile.language"
+    },
+    {
+      "id": "BR-002",
+      "description": "按 catalog.categories 与 catalog.rules 原始声明顺序过滤与分组：跳过未作答（nil）、\"no_preference\" 与档案中残留的孤儿 rule_id，并省略没有任何有效规则的维度标题。",
+      "design_location": "Rules & Edge Cases — 过滤与保序：严格按 catalog.categories 顺序遍历维度"
+    },
+    {
+      "id": "BR-003",
+      "description": "Minimal 模式（默认 with_examples: false）下，每条有效规则仅输出 `- <selected_option.policy>`，不附带代码块。",
+      "design_location": "Rules & Edge Cases — with_examples: false（默认）：每条有效规则仅输出 - <selected_option.policy>"
+    },
+    {
+      "id": "BR-004",
+      "description": "示例模式（with_examples: true）下，在每条 policy 下附上选中项 code（**Good:**）与未选中项 code（**Bad:**），代码块语言标识使用 catalog.language。",
+      "design_location": "Rules & Edge Cases — with_examples: true：在 policy 下附上选中项 code"
+    },
+    {
+      "id": "BR-005",
+      "description": "当没有任何有效规则（全部未作答或均为 no_preference）时，仍输出包含自动生成注释头与主标题的合法空 Markdown 文件，不抛出异常。",
+      "design_location": "Rules & Edge Cases — 空状态处理：当没有任何有效规则时，仍生成合法 Markdown 文件"
+    },
+    {
+      "id": "BR-006",
+      "description": "输出路径解析为 <base_dir>/<language>_implementation_policy.md（base_dir 为 nil 时回退到 ProfileStore::DEFAULT_BASE_DIR）；#render 仅返回 Markdown 字符串，.compile 与 #compile 写入文件并返回输出文件路径。",
+      "design_location": "Rules & Edge Cases — 输出路径与原子写入："
+    },
+    {
+      "id": "BR-007",
+      "description": "写入前调用 FileUtils.mkdir_p 创建缺失父目录，并通过同目录临时文件 + File.rename 原子落盘；捕获 SystemCallError / IOError 并包装为 ComprehensionCode::PolicyCompilationError。",
+      "design_location": "Rules & Edge Cases — 写入前调用 FileUtils.mkdir_p 创建缺失父目录"
+    }
+  ]
+}

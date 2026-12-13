@@ -1,0 +1,7 @@
+{
+  "slice_id": "policy-markdown-compiler",
+  "title": "Pre-stage Policy Markdown Compiler",
+  "goal": "Implement a language-agnostic Pre-stage Policy Markdown compiler that consumes RuleCatalog and ProfileStore to deterministically generate <language>_implementation_policy.md in minimal or example mode.",
+  "scope": "lib/comprehension_code/policy_markdown_compiler.rb, lib/comprehension_code.rb, spec/acceptance/policy_markdown_compiler_spec.rb, spec/unit/policy_markdown_compiler_spec.rb. Out of scope: .rubocop_personal.yml generation (Ticket 04), CLI argument parsing (Ticket 05), mutating user-authored AGENTS.md.",
+  "created_at": "2026-12-13T18:22:00+11:00"
+}

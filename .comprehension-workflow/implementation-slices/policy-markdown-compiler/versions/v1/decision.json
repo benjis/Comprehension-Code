@@ -1,0 +1,11 @@
+{
+  "design": {
+    "slice_id": "policy-markdown-compiler",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "d97cec643f429afd358770d566b6dd01655a641a2b7939893b77b24362f63f00"
+  },
+  "decision": "approve",
+  "human_response": "Approve。设计稿完整覆盖了 Ticket 03 的所有契约和边界条件，可以直接进入需求提取与 TDD 实现。",
+  "recorded_at": "2026-12-13T07:24:46Z"
+}

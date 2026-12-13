@@ -1,6 +1,6 @@
 # Ticket 03: Pre-stage Policy Markdown Compiler
 
-- **Status**: Pending
+- **Status**: Done (Merged to `main`, scope locked)
 - **Blocked by**: `01: Rule Catalog Loader`, `02: Language-Scoped Profile Store & Incremental Diff`
 - **Reference**: `docs/project_specification.md` (§3, §5.1), `docs/requirement_discovery.md` (ADR-003, ADR-005)
 

@@ -1,0 +1,185 @@
+{
+  "design": {
+    "slice_id": "policy-markdown-compiler",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "d97cec643f429afd358770d566b6dd01655a641a2b7939893b77b24362f63f00"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/1.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "769e904502820431ad312e8e7182447f16c7dd2b",
+    "scope": [
+      "lib/",
+      "spec/"
+    ]
+  },
+  "verifier": "independent-verifier-subagent",
+  "recorded_at": "2026-12-13T18:28:09+11:00",
+  "environment": "macOS arm64-darwin25; ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [arm64-darwin25]",
+  "design_review": "已直接核对 Approved Design（versions/v1/v1.md，SHA-256 与 decision.json 一致）及提交 769e904502820431ad312e8e7182447f16c7dd2b 的全部源码与测试。BR-001 至 BR-007 均完整覆盖且无未授权的额外可观测行为或 Design Drift；将过滤与渲染职责拆分为 ComprehensionCode::PolicyMarkdownRenderer，与路径校验及原子落盘边界清晰。验收测试（spec/acceptance/policy_markdown_compiler_spec.rb，AT-001..AT-006）与单元测试（spec/unit/policy_markdown_compiler_spec.rb、spec/unit/policy_markdown_renderer_spec.rb）分层明确，两个新增行为类均有 1 对 1 单元测试且仅通过公开接口断言，未耦合 private 方法；实现记录中的 TDD 过程与局部兼容决策（代码非空行 2 空格缩进且空行保持无尾随空格、ensure 清理残留 Tempfile 后将 SystemCallError/IOError 包装为 PolicyCompilationError）与批准设计完全一致。",
+  "test_runs": [
+    {
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/rspec.log",
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rspec",
+      "source": {
+        "kind": "git_commit",
+        "commit": "769e904502820431ad312e8e7182447f16c7dd2b",
+        "scope": [
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "36723ea7b56e6e502112fe5922e2e3b7570477e4dbd45f5eb182eeb050bc8b70",
+      "exit_code": 0,
+      "output_sha256": "2b9cb3d687485ba78cdbe4dd895f5c1ef384012e94dccdc39df8465e5be7575d",
+      "passed": 101,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/rubocop.log",
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rubocop",
+      "source": {
+        "kind": "git_commit",
+        "commit": "769e904502820431ad312e8e7182447f16c7dd2b",
+        "scope": [
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "f119c87b8055a10a38ff8497df11c2906fb83c41d1329b2ba14139147b2ac168",
+      "exit_code": 0,
+      "output_sha256": "95f670c82a56af0b2a89f802a263128ddbd3c4c33c78875cefd4f290d18b0e4f",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHK-001",
+      "description": "核对 PolicyMarkdownCompiler 源码实现（语言格式与一致性校验、默认与自定义输出路径解析、#render 与 #compile、mkdir_p 及 Tempfile + File.rename 原子落盘与异常清理包装）与 v1.md 一致。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/policy_markdown_compiler.rb",
+        "line": 9
+      }
+    },
+    {
+      "id": "CHK-002",
+      "description": "核对 PolicyMarkdownRenderer 源码实现（按 catalog.categories 与 catalog.rules 原序过滤分组、跳过 nil/no_preference/孤儿 rule_id、省略空维度、Minimal 与 with_examples 渲染及空状态输出）与 v1.md 一致。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/policy_markdown_renderer.rb",
+        "line": 4
+      }
+    },
+    {
+      "id": "CHK-003",
+      "description": "核对验收测试（AT-001..AT-006）覆盖全部需求（BR-001..BR-007）且独立于单元测试。",
+      "result": "passed",
+      "source_location": {
+        "path": "spec/acceptance/policy_markdown_compiler_spec.rb",
+        "line": 6
+      }
+    },
+    {
+      "id": "CHK-004",
+      "description": "核对 PolicyMarkdownCompiler 与 PolicyMarkdownRenderer 的 1 对 1 单元测试仅通过公开接口进行断言，未使用 send 或耦合私有方法。",
+      "result": "passed",
+      "source_location": {
+        "path": "spec/unit/policy_markdown_compiler_spec.rb",
+        "line": 6
+      }
+    }
+  ],
+  "requirements_results": [
+    {
+      "requirement_id": "BR-001",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001",
+        "CHK-003"
+      ],
+      "summary": "PolicyMarkdownCompiler#initialize 校验语言格式，#render 校验 catalog.language == profile.language，不一致或非法时立即抛出 PolicyCompilationError，AT-001 与单元测试通过。"
+    },
+    {
+      "requirement_id": "BR-002",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002",
+        "CHK-003"
+      ],
+      "summary": "PolicyMarkdownRenderer 按 catalog.categories 与 catalog.rules 原序过滤分组，跳过 nil、no_preference 与孤儿 rule_id，并省略空维度标题，AT-002 与单元测试通过。"
+    },
+    {
+      "requirement_id": "BR-003",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002",
+        "CHK-003"
+      ],
+      "summary": "默认 with_examples: false 下每条有效规则仅输出 `- <selected_option.policy>` 且不附带代码块，AT-002 与单元测试通过。"
+    },
+    {
+      "requirement_id": "BR-004",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002",
+        "CHK-003"
+      ],
+      "summary": "with_examples: true 下在每条 policy 下附上 2 空格缩进的 **Good:** 与 **Bad:** 代码块，语言标识使用 catalog.language，AT-003 与单元测试通过。"
+    },
+    {
+      "requirement_id": "BR-005",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002",
+        "CHK-003"
+      ],
+      "summary": "无有效规则时仍生成包含自动生成注释头与主标题的合法空 Markdown 文件而不抛出异常，AT-004 与单元测试通过。"
+    },
+    {
+      "requirement_id": "BR-006",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001",
+        "CHK-003",
+        "CHK-004"
+      ],
+      "summary": "输出路径解析为 <base_dir>/<language>_implementation_policy.md（默认回退 ProfileStore::DEFAULT_BASE_DIR），#render 仅返回字符串而不写盘，.compile/#compile 返回输出路径，AT-005 与单元测试通过。"
+    },
+    {
+      "requirement_id": "BR-007",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "RUN-002",
+        "CHK-001",
+        "CHK-003",
+        "CHK-004"
+      ],
+      "summary": "compile 前调用 FileUtils.mkdir_p 并通过同目录 Tempfile + File.rename 原子写入，ensure 清理临时文件并将 SystemCallError/IOError 包装为 PolicyCompilationError，AT-006 与单元测试通过。"
+    }
+  ],
+  "findings": [],
+  "follow_up": [],
+  "result": "conformant"
+}

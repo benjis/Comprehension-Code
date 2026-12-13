@@ -1,0 +1,78 @@
+{
+  "design": {
+    "slice_id": "policy-markdown-compiler",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "d97cec643f429afd358770d566b6dd01655a641a2b7939893b77b24362f63f00"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "status": "ready_for_verification",
+  "recorded_at": "2026-12-13T18:30:00+11:00",
+  "changes": [
+    "lib/comprehension_code.rb",
+    "lib/comprehension_code/policy_markdown_compiler.rb",
+    "lib/comprehension_code/policy_markdown_renderer.rb",
+    "spec/acceptance/policy_markdown_compiler_spec.rb",
+    "spec/unit/policy_markdown_compiler_spec.rb",
+    "spec/unit/policy_markdown_renderer_spec.rb"
+  ],
+  "summary": "TDD: (1) Wrote acceptance tests in spec/acceptance/policy_markdown_compiler_spec.rb and unit tests in spec/unit/policy_markdown_compiler_spec.rb and confirmed RED (NameError: uninitialized constant ComprehensionCode::PolicyMarkdownCompiler). (2) Implemented PolicyMarkdownCompiler & PolicyCompilationError to reach GREEN (100 examples, 0 failures). (3) Refactored Markdown filtering/rendering into PolicyMarkdownRenderer with spec/unit/policy_markdown_renderer_spec.rb to satisfy Metrics/ClassLength and separation of concerns, reaching 101 examples, 0 failures and 0 RuboCop offenses. Compatible local decisions: indented non-empty code lines by 2 spaces while keeping blank lines empty without trailing whitespace, and cleaned up leftover Tempfile in ensure before wrapping SystemCallError/IOError into PolicyCompilationError. Unit Testing Assessment: PolicyMarkdownCompiler and PolicyMarkdownRenderer both have dedicated 1-to-1 unit test files exercising public interfaces only.",
+  "structural_decisions": [
+    "Extracted ComprehensionCode::PolicyMarkdownRenderer (lib/comprehension_code/policy_markdown_renderer.rb) from PolicyMarkdownCompiler to separate Markdown filtering/rendering from path validation and atomic file persistence, keeping both classes under 100 lines."
+  ],
+  "source": {
+    "kind": "git_commit",
+    "commit": "769e904502820431ad312e8e7182447f16c7dd2b",
+    "scope": [
+      "lib/",
+      "spec/"
+    ]
+  },
+  "test_runs": [
+    {
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rspec",
+      "exit_code": 0,
+      "execution_sha256": "a02134c057702f986b91a796ab8878f79376116147fe88d695fa04f7f281459b",
+      "output_sha256": "40a6ce0e30059d838fa95940b07b96dc829a9fe6c82ba3c3a1dfdd53760e68f6",
+      "passed": 101,
+      "failed": 0,
+      "skipped": 0,
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-001.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "769e904502820431ad312e8e7182447f16c7dd2b",
+        "scope": [
+          "lib/",
+          "spec/"
+        ]
+      }
+    },
+    {
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rubocop",
+      "exit_code": 0,
+      "execution_sha256": "a02134c057702f986b91a796ab8878f79376116147fe88d695fa04f7f281459b",
+      "output_sha256": "95f670c82a56af0b2a89f802a263128ddbd3c4c33c78875cefd4f290d18b0e4f",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-002.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "769e904502820431ad312e8e7182447f16c7dd2b",
+        "scope": [
+          "lib/",
+          "spec/"
+        ]
+      }
+    }
+  ]
+}
