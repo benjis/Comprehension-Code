@@ -1,0 +1,96 @@
+{
+  "design": {
+    "slice_id": "comprehension-code-cli",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "54a936c0b1130b0c5c9fb698b14042cc095cf5aaf086b0f23531e4f6fe4c5fcc"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "status": "ready_for_verification",
+  "recorded_at": "2026-12-13T19:56:00+11:00",
+  "changes": [
+    "Gemfile",
+    "Gemfile.lock",
+    "bin/comprehension-code",
+    "lib/comprehension_code.rb",
+    "lib/comprehension_code/cli.rb",
+    "lib/comprehension_code/export_command.rb",
+    "lib/comprehension_code/onboard_command.rb",
+    "lib/comprehension_code/onboard_prompter.rb",
+    "lib/comprehension_code/status_command.rb",
+    "spec/acceptance/cli_spec.rb",
+    "spec/unit/cli_spec.rb",
+    "spec/unit/export_command_spec.rb",
+    "spec/unit/onboard_command_spec.rb",
+    "spec/unit/onboard_prompter_spec.rb",
+    "spec/unit/status_command_spec.rb"
+  ],
+  "structural_decisions": [
+    "将交互终端提示与输入读取职责从 OnboardCommand 拆分为独立的 OnboardPrompter，以满足参数数量 <= 5 与类长度 <= 100 行的代码规范。"
+  ],
+  "summary": "TDD 步骤：先编写 spec/acceptance/cli_spec.rb（8 个用例全部 RED）及各命令单元测试（NameError RED），随后实现 StatusCommand、ExportCommand、OnboardPrompter、OnboardCommand、CLI 及 bin/comprehension-code 达成 GREEN，最后重构方法长度与类长度至 RuboCop 零违规。本地实现决策：OnboardCommand#export_artifacts 直接导出到 profile 所在目录，并由 CLI.run 统一捕获领域异常输出 Error: 至 stderr 并返回状态码 1。Unit Testing Assessment：新增 5 个行为类（CLI、StatusCommand、ExportCommand、OnboardCommand、OnboardPrompter）均已配备对应单元测试（spec/unit/*_spec.rb），仅针对公开接口断言，未耦合任何私有方法，且与端到端验收测试（spec/acceptance/cli_spec.rb）完全分离。",
+  "source": {
+    "kind": "git_commit",
+    "commit": "c0145c200004a0f01753216b44deb4164a072842",
+    "scope": [
+      "Gemfile",
+      "Gemfile.lock",
+      "bin/",
+      "lib/",
+      "spec/"
+    ]
+  },
+  "test_runs": [
+    {
+      "command": "bundle exec rspec",
+      "exit_code": 0,
+      "execution_sha256": "fd7b20c889ca635b879131ed3a886b5c16325193a652be31174d55c8fe64de48",
+      "output_sha256": "dfe9477bc7708648633de3625ceee11ad0a24e0b6e140884b7c40d0b8a7482f8",
+      "passed": 140,
+      "failed": 0,
+      "skipped": 0,
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-001.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "c0145c200004a0f01753216b44deb4164a072842",
+        "scope": [
+          "Gemfile",
+          "Gemfile.lock",
+          "bin/",
+          "lib/",
+          "spec/"
+        ]
+      }
+    },
+    {
+      "command": "bundle exec rubocop",
+      "exit_code": 0,
+      "execution_sha256": "fd7b20c889ca635b879131ed3a886b5c16325193a652be31174d55c8fe64de48",
+      "output_sha256": "965740e61d95ba0661f643045da0a867f97d3c9519f69433ea56518d8a271fbe",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-002.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "c0145c200004a0f01753216b44deb4164a072842",
+        "scope": [
+          "Gemfile",
+          "Gemfile.lock",
+          "bin/",
+          "lib/",
+          "spec/"
+        ]
+      }
+    }
+  ]
+}

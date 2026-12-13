@@ -1,0 +1,52 @@
+{
+  "design": {
+    "slice_id": "comprehension-code-cli",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "54a936c0b1130b0c5c9fb698b14042cc095cf5aaf086b0f23531e4f6fe4c5fcc"
+  },
+  "approval": "versions/v1/decision.json",
+  "recorded_at": "2026-12-13T19:46:30+11:00",
+  "requirements": [
+    {
+      "id": "BR-001",
+      "description": "提供可执行入口 bin/comprehension-code 与基于 Thor 的 ComprehensionCode::CLI，定义 self.exit_on_failure? 返回 true，并支持全局 --policies-dir DIR 与 --catalog PATH 选项。",
+      "design_location": "Goal & Scope — 引入 Thor 构建可执行命令行入口 bin/comprehension-code"
+    },
+    {
+      "id": "BR-002",
+      "description": "status 子命令加载目录与个人档案，输出总题数、已选偏好数（a/b）、no_preference 数、待回答数（pending）、各分类进度以及当前档案和导出产物路径。",
+      "design_location": "Sketch & Data — StatusCommand#call 渲染并打印规则统计、分类进度与档案/产物文件路径"
+    },
+    {
+      "id": "BR-003",
+      "description": "export 子命令调用 PolicyMarkdownCompiler 与 RubocopConfigCompiler 编译双产物；默认 minimal 模式，--with-examples 附加 Good/Bad 示例；--out-dir 未传时回退至 --policies-dir；完成后打印 AGENTS.md 与 .rubocop.yml 挂载指引。",
+      "design_location": "Sketch & Data — ExportCommand#call 编译 Policy Markdown 与 .rubocop_personal.yml，并打印挂载指引"
+    },
+    {
+      "id": "BR-004",
+      "description": "onboard 默认增量模式仅提问 ProfileStore#pending_rules(catalog:)；若无待答题则友好提示已完成并告知 --all 与 --rule 用法，不进入问答循环。",
+      "design_location": "Rules & Edge Cases — 增量空集处理：默认增量模式下若 profile.pending_rules(catalog:) 为空"
+    },
+    {
+      "id": "BR-005",
+      "description": "onboard --all 遍历全部规则重新作答；--rule RULE_ID 仅针对指定规则作答；同时传入 --all 与 --rule 或传入不存在的 RULE_ID 时报错并以非零状态码退出。",
+      "design_location": "Rules & Edge Cases — onboard 模式互斥与校验：--all 与 --rule RULE_ID 同时传入时报错退出"
+    },
+    {
+      "id": "BR-006",
+      "description": "onboard 交互展示规则标题及 Option A / Option B 的 label 与 code 对比；仅接受大小写不敏感的 a、b、n（no_preference）、q（退出）；非法输入提示重输，EOF 安全退出。",
+      "design_location": "Rules & Edge Cases — 交互输入与即时落盘：展示规则标题及 Option A / Option B 的 label 与 code 对比"
+    },
+    {
+      "id": "BR-007",
+      "description": "onboard 每答完一题立即调用 profile.record 与 profile.save 原子落盘；按 q 退出保留已答进度且不自动导出；完成目标题目后自动触发 ExportCommand 并打印挂载指引。",
+      "design_location": "Rules & Edge Cases — 自动导出与挂载指引：正常完成全部待答/重答题或完成 --rule 单题修改后"
+    },
+    {
+      "id": "BR-008",
+      "description": "CLI 顶层捕获 RuleCatalog::ValidationError、ProfileError、PolicyCompilationError、RubocopCompilationError（含冲突错误）及参数冲突异常，向 stderr 输出可读 Error: 信息并以状态码 1 退出，不打印裸 Stack Trace。",
+      "design_location": "Rules & Edge Cases — 统一错误处理：CLI 顶层捕获 RuleCatalog::ValidationError"
+    }
+  ]
+}

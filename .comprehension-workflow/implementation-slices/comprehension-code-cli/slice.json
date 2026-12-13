@@ -1,0 +1,7 @@
+{
+  "slice_id": "comprehension-code-cli",
+  "title": "Comprehension-Code CLI (onboard / export / status)",
+  "goal": "引入 Thor 构建可执行命令行入口 bin/comprehension-code，组装 RuleCatalog、ProfileStore、PolicyMarkdownCompiler 与 RubocopConfigCompiler，提供 status、export 与 onboard 交互式问答体验，并完成仓库自身 Dogfooding 验收。",
+  "scope": "Gemfile, Gemfile.lock, bin/, lib/, spec/, .rubocop.yml, AGENTS.md; out of scope: non-Ruby catalogs, auto-mutating user AGENTS.md or external project .rubocop.yml",
+  "created_at": "2026-12-13T19:42:00+11:00"
+}

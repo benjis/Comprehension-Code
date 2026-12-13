@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "completed_at": "2026-12-13T19:52:00+11:00",
+  "design": {
+    "slice_id": "comprehension-code-cli",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "54a936c0b1130b0c5c9fb698b14042cc095cf5aaf086b0f23531e4f6fe4c5fcc"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/1.json",
+  "verification": "versions/v1/verification/1.json"
+}

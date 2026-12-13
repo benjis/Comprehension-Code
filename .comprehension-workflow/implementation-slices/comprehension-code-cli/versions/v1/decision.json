@@ -1,0 +1,11 @@
+{
+  "design": {
+    "slice_id": "comprehension-code-cli",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "54a936c0b1130b0c5c9fb698b14042cc095cf5aaf086b0f23531e4f6fe4c5fcc"
+  },
+  "decision": "approve",
+  "human_response": "Approve。确认先完成全部代码实现与 RSpec/RuboCop 验证，交互式 onboard 由开发者本人运行后再接入；同意全局 --policies-dir（export 未传 --out-dir 时回退到 --policies-dir）；在 CLI 中定义 self.exit_on_failure? 返回 true。",
+  "recorded_at": "2026-12-13T08:45:43Z"
+}

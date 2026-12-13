@@ -1,0 +1,185 @@
+{
+  "design": {
+    "slice_id": "comprehension-code-cli",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "54a936c0b1130b0c5c9fb698b14042cc095cf5aaf086b0f23531e4f6fe4c5fcc"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/1.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "c0145c200004a0f01753216b44deb4164a072842",
+    "scope": [
+      "Gemfile",
+      "Gemfile.lock",
+      "bin/",
+      "lib/",
+      "spec/"
+    ]
+  },
+  "verifier": "independent-verifier-subagent",
+  "recorded_at": "2026-12-13T08:51:00Z",
+  "environment": "Ruby 3.4.13 (RVM gemset comprehension-code) on macOS (darwin); bundle exec rspec & bundle exec rubocop",
+  "design_review": "已核对批准设计 versions/v1/v1.md（SHA-256: 54a936c0b1130b0c5c9fb698b14042cc095cf5aaf086b0f23531e4f6fe4c5fcc）及 decision.json，确认 BR-001 至 BR-008 完整覆盖设计目标、CLI 契约与边界条件，无遗漏或误读，亦无超出设计授权的可观测行为。职责边界清晰：CLI（Thor）负责参数解析与顶层领域异常映射，StatusCommand、ExportCommand、OnboardCommand 与拆分出的 OnboardPrompter 分别承担各自纯 Ruby 职责；将提示交互拆分为 OnboardPrompter 属兼容的局部结构决策（未改变对外契约），OnboardCommand 默认导出至 profile 所在目录亦与设计一致。测试义务方面：spec/acceptance/cli_spec.rb 完整覆盖 AT-001 至 AT-008 全部端到端验收场景，并与 spec/unit/*_spec.rb 清晰分离；5 个新增行为类（CLI、StatusCommand、ExportCommand、OnboardCommand、OnboardPrompter）均具备独立单元测试，仅针对公开接口与负向/边界路径断言，未耦合任何私有方法。候选提交 c0145c200004a0f01753216b44deb4164a072842 与当前工作区 HEAD 一致，全量 RSpec（140 passed, 0 failed, 0 skipped）与 RuboCop（exit_code 0）均通过。",
+  "test_runs": [
+    {
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/run-001.log",
+      "command": "bundle exec rspec",
+      "source": {
+        "kind": "git_commit",
+        "commit": "c0145c200004a0f01753216b44deb4164a072842",
+        "scope": [
+          "Gemfile",
+          "Gemfile.lock",
+          "bin/",
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "ebb2ae81193bcca59866a33d1feead6b1fe18a29262a305b247fd06dd56f41a3",
+      "exit_code": 0,
+      "output_sha256": "22586451ac22d944620c8f2d414bb800035bf0aaacbd59f6424b7e657b666b75",
+      "passed": 140,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/run-002.log",
+      "command": "bundle exec rubocop",
+      "source": {
+        "kind": "git_commit",
+        "commit": "c0145c200004a0f01753216b44deb4164a072842",
+        "scope": [
+          "Gemfile",
+          "Gemfile.lock",
+          "bin/",
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "007d831e3ffdea038d54681ebd5eb6ff254c803c0f4f238782c5f7ad7d02bbb5",
+      "exit_code": 0,
+      "output_sha256": "965740e61d95ba0661f643045da0a867f97d3c9519f69433ea56518d8a271fbe",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHK-001",
+      "description": "检查可执行入口 bin/comprehension-code（-rwxr-xr-x）与 Thor CLI 入口定义（exit_on_failure? 返回 true 及全局选项）。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/cli.rb",
+        "line": 15
+      }
+    },
+    {
+      "id": "CHK-002",
+      "description": "检查 Acceptance Tests（spec/acceptance/cli_spec.rb）与 5 个新增行为类的 Unit Tests（spec/unit/*_spec.rb）分离情况及公开接口断言。",
+      "result": "passed",
+      "source_location": {
+        "path": "spec/acceptance/cli_spec.rb",
+        "line": 8
+      }
+    },
+    {
+      "id": "CHK-003",
+      "description": "检查结构决策 OnboardPrompter 拆分与批准设计 v1.md 的兼容性，以及 OnboardCommand、StatusCommand、ExportCommand 公共契约。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/onboard_prompter.rb",
+        "line": 4
+      }
+    }
+  ],
+  "requirements_results": [
+    {
+      "requirement_id": "BR-001",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "bin/comprehension-code 具备可执行权限，CLI 继承 Thor 且 exit_on_failure? 返回 true，支持全局 --policies-dir 与 --catalog 选项（AT-001 与 spec/unit/cli_spec.rb 通过）。"
+    },
+    {
+      "requirement_id": "BR-002",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "StatusCommand#call 与 status 子命令输出总题数、已选偏好数、no_preference 数、pending 数、各分类进度及档案/产物路径（AT-002 与 spec/unit/status_command_spec.rb 通过）。"
+    },
+    {
+      "requirement_id": "BR-003",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "ExportCommand#call 默认 minimal 模式输出至 --policies-dir，支持 --with-examples 与 --out-dir，并打印 AGENTS.md 与 .rubocop.yml 挂载指引（AT-003 与 spec/unit/export_command_spec.rb 通过）。"
+    },
+    {
+      "requirement_id": "BR-004",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "onboard 默认增量模式仅提示 pending_rules；全部已答时友好提示已完成并告知 --all 与 --rule 用法（AT-004 通过）。"
+    },
+    {
+      "requirement_id": "BR-005",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "支持 onboard --all 与 --rule RULE_ID；同时传入两者或传入未知 RULE_ID 时抛出 CommandError 并以退出码 1 结束（AT-005 与 spec/unit/onboard_command_spec.rb 通过）。"
+    },
+    {
+      "requirement_id": "BR-006",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-003"
+      ],
+      "summary": "OnboardPrompter 展示规则标题及 Option A/B 的 label 与 code，支持大小写不敏感的 a/b/n/q，非法输入重输、EOF 安全退出（AT-006 与 spec/unit/onboard_prompter_spec.rb 通过）。"
+    },
+    {
+      "requirement_id": "BR-007",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "每题答完立即调用 profile.record 与 profile.save 原子落盘；按 q 退出保留进度且不导出；完成目标集合后自动调用 ExportCommand 并打印挂载指引（AT-007 与 spec/unit/onboard_command_spec.rb 通过）。"
+    },
+    {
+      "requirement_id": "BR-008",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "RUN-002",
+        "CHK-001"
+      ],
+      "summary": "CLI.run 顶层捕获全部领域异常及 CommandError，向 stderr 输出 Error: 前缀可读信息并以状态码 1 退出，无裸 Stack Trace（AT-008 与 spec/unit/cli_spec.rb 通过）。"
+    }
+  ],
+  "findings": [],
+  "follow_up": [],
+  "result": "conformant"
+}

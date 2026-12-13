@@ -1,0 +1,24 @@
+{
+  "command": "bundle exec rspec",
+  "exit_code": 0,
+  "execution_sha256": "fd7b20c889ca635b879131ed3a886b5c16325193a652be31174d55c8fe64de48",
+  "output_sha256": "dfe9477bc7708648633de3625ceee11ad0a24e0b6e140884b7c40d0b8a7482f8",
+  "passed": 140,
+  "failed": 0,
+  "skipped": 0,
+  "id": "RUN-001",
+  "cwd": ".",
+  "output": "versions/v1/implementation/1/run-001.log",
+  "implementation": "versions/v1/implementation/1.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "c0145c200004a0f01753216b44deb4164a072842",
+    "scope": [
+      "Gemfile",
+      "Gemfile.lock",
+      "bin/",
+      "lib/",
+      "spec/"
+    ]
+  }
+}

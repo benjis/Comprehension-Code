@@ -1,0 +1,126 @@
+{
+  "design": {
+    "slice_id": "comprehension-code-cli",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "54a936c0b1130b0c5c9fb698b14042cc095cf5aaf086b0f23531e4f6fe4c5fcc"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "intents_recorded_at": "2026-12-13T19:48:00+11:00",
+  "prepared_at": "2026-12-13T19:48:00+11:00",
+  "cases": [
+    {
+      "id": "AT-001",
+      "requirement_ids": [
+        "BR-001"
+      ],
+      "intent": "验证 bin/comprehension-code 具备可执行权限，且未知子命令返回非零退出码。",
+      "tests": [
+        {
+          "path": "spec/acceptance/cli_spec.rb",
+          "case": "provides an executable bin/comprehension-code and exits non-zero on unknown subcommands"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-002",
+      "requirement_ids": [
+        "BR-002"
+      ],
+      "intent": "执行 status --policies-dir 输出总题数、已选偏好数、no_preference 数、pending 数、各分类进度及档案与产物路径。",
+      "tests": [
+        {
+          "path": "spec/acceptance/cli_spec.rb",
+          "case": "displays total, answered, no_preference, pending counts, category progress, and file paths"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-003",
+      "requirement_ids": [
+        "BR-003"
+      ],
+      "intent": "执行 export 默认写入 --policies-dir 且为 minimal 模式；传入 --with-examples 与 --out-dir 时写入示例并打印挂载指引。",
+      "tests": [
+        {
+          "path": "spec/acceptance/cli_spec.rb",
+          "case": "exports minimal artifacts to --policies-dir by default and supports --with-examples and --out-dir"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-004",
+      "requirement_ids": [
+        "BR-004"
+      ],
+      "intent": "全部规则已作答时执行默认增量 onboard，输出已完成提示及 --all / --rule 指引且不进入交互循环。",
+      "tests": [
+        {
+          "path": "spec/acceptance/cli_spec.rb",
+          "case": "reports completion with --all and --rule hints when no pending rules remain"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-005",
+      "requirement_ids": [
+        "BR-005"
+      ],
+      "intent": "验证 onboard --all、--rule、两者冲突及未知 RULE_ID 报错退出。",
+      "tests": [
+        {
+          "path": "spec/acceptance/cli_spec.rb",
+          "case": "supports --all, --rule, rejects conflicting flags and unknown rule IDs"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-006",
+      "requirement_ids": [
+        "BR-006"
+      ],
+      "intent": "验证 onboard 展示 Option A/B label 与 code、大小写不敏感输入、非法输入重输与 EOF 安全退出。",
+      "tests": [
+        {
+          "path": "spec/acceptance/cli_spec.rb",
+          "case": "displays labels and code snippets, reprompts on invalid input, and handles case-insensitive choices and EOF"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-007",
+      "requirement_ids": [
+        "BR-007"
+      ],
+      "intent": "验证每题即时落盘、按 q 退出保留进度且不导出、全部答完自动导出并打印挂载指引。",
+      "tests": [
+        {
+          "path": "spec/acceptance/cli_spec.rb",
+          "case": "saves atomically per answer, skips export on q quit, and auto-exports on completion"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-008",
+      "requirement_ids": [
+        "BR-008"
+      ],
+      "intent": "验证配置冲突与损坏档案时输出 Error: 前缀可读信息并以状态码 1 退出，无裸 Stack Trace。",
+      "tests": [
+        {
+          "path": "spec/acceptance/cli_spec.rb",
+          "case": "prints readable errors without stack traces and exits with status 1"
+        }
+      ],
+      "gap": null
+    }
+  ]
+}

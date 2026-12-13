@@ -1,6 +1,6 @@
 # Ticket 05: Comprehension-Code CLI (`onboard` / `export` / `status`)
 
-- **Status**: Pending
+- **Status**: - **Status**: Done (Merged to `main`, scope locked)
 - **Blocked by**: `02: Language-Scoped Profile Store & Incremental Diff`, `03: Pre-stage Policy Markdown Compiler`, `04: Post-stage RuboCop Config Compiler`
 - **Reference**: `docs/project_specification.md` (§6), `docs/requirement_discovery.md` (ADR-003, ADR-005)
 
