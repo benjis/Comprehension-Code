@@ -11,49 +11,14 @@ module ComprehensionCode
   class ProfileStore
     DEFAULT_BASE_DIR = File.expand_path("~/.config/comprehension-workflow/policies")
 
-    def self.load(language:, base_dir: nil)
-      ProfileValidator.validate_language!(language)
-      file_path = resolve_file_path(language: language, base_dir: base_dir)
-      answers = load_answers_if_present(file_path: file_path, language: language)
-      new(language: language, file_path: file_path, answers: answers)
-    end
-
-    def initialize(language:, file_path:, answers:)
-      @language = language.dup.freeze
-      @file_path = file_path.dup.freeze
-      @answers = answers.dup
-    end
-
-    attr_reader :language, :file_path
-
-    def answers
-      @answers.dup.freeze
-    end
-
-    def choice_for(rule_id)
-      @answers[rule_id]
-    end
-
-    def pending_rules(catalog:)
-      ProfileValidator.validate_catalog_language!(catalog: catalog, expected_language: @language)
-      catalog.rules.reject { |rule| @answers.key?(rule.rule_id) }.freeze
-    end
-
-    def record(rule_id:, choice:)
-      ProfileValidator.validate_rule_id!(rule_id)
-      ProfileValidator.validate_choice!(choice)
-      @answers[rule_id] = choice
-    end
-
-    def save
-      parent_dir = File.dirname(@file_path)
-      FileUtils.mkdir_p(parent_dir)
-      write_atomically(parent_dir: parent_dir, payload: serialized_payload)
-    rescue SystemCallError, IOError => e
-      raise ProfileError, "Failed to save profile #{@file_path}: #{e.message}"
-    end
-
     class << self
+      def load(language:, base_dir: nil)
+        ProfileValidator.validate_language!(language)
+        file_path = resolve_file_path(language: language, base_dir: base_dir)
+        answers = load_answers_if_present(file_path: file_path, language: language)
+        new(language: language, file_path: file_path, answers: answers)
+      end
+
       private
 
       def resolve_file_path(language:, base_dir:)
@@ -81,6 +46,41 @@ module ComprehensionCode
       rescue Psych::Exception, SystemCallError => e
         raise ProfileError, "Failed to load profile #{file_path}: #{e.message}"
       end
+    end
+
+    attr_reader :language, :file_path
+
+    def initialize(language:, file_path:, answers:)
+      @language = language.dup.freeze
+      @file_path = file_path.dup.freeze
+      @answers = answers.dup
+    end
+
+    def answers
+      @answers.dup.freeze
+    end
+
+    def choice_for(rule_id)
+      @answers[rule_id]
+    end
+
+    def pending_rules(catalog:)
+      ProfileValidator.validate_catalog_language!(catalog: catalog, expected_language: @language)
+      catalog.rules.reject { |rule| @answers.key?(rule.rule_id) }.freeze
+    end
+
+    def record(rule_id:, choice:)
+      ProfileValidator.validate_rule_id!(rule_id)
+      ProfileValidator.validate_choice!(choice)
+      @answers[rule_id] = choice
+    end
+
+    def save
+      parent_dir = File.dirname(@file_path)
+      FileUtils.mkdir_p(parent_dir)
+      write_atomically(parent_dir: parent_dir, payload: serialized_payload)
+    rescue SystemCallError, IOError => e
+      raise ProfileError, "Failed to save profile #{@file_path}: #{e.message}"
     end
 
     private
