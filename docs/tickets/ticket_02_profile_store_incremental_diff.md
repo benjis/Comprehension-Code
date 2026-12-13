@@ -1,8 +1,8 @@
 # Ticket 02: Language-Scoped Profile Store & Incremental Diff
 
-- **Status**: Ready (Pending Design Approval)
+- **Status**: Done (Merged to `main`, scope locked)
 - **Blocked by**: `01: Rule Catalog Loader`
-- **Reference**: `docs/spec.md` (§3, §4.2), `docs/requirement-discovery.md` (ADR-004, ADR-006)
+- **Reference**: `docs/project_specification.md` (§3, §4.2), `docs/requirement_discovery.md` (ADR-004, ADR-006)
 
 ## Goal & Scope
 

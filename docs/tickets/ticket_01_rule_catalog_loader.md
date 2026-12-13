@@ -2,7 +2,7 @@
 
 - **Status**: Done (Merged to `main`, scope locked)
 - **Blocked by**: None
-- **Reference**: `docs/spec.md` (§4.1), `docs/requirement-discovery.md` (ADR-001, ADR-002)
+- **Reference**: `docs/project_specification.md` (§4.1), `docs/requirement_discovery.md` (ADR-001, ADR-002)
 
 ## Goal & Scope
 

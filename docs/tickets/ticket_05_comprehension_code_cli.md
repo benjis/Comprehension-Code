@@ -2,7 +2,7 @@
 
 - **Status**: Pending
 - **Blocked by**: `02: Language-Scoped Profile Store & Incremental Diff`, `03: Pre-stage Policy Markdown Compiler`, `04: Post-stage RuboCop Config Compiler`
-- **Reference**: `docs/spec.md` (§6), `docs/requirement-discovery.md` (ADR-003, ADR-005)
+- **Reference**: `docs/project_specification.md` (§6), `docs/requirement_discovery.md` (ADR-003, ADR-005)
 
 ## Goal & Scope
 

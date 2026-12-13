@@ -2,7 +2,7 @@
 
 - **Status**: Pending
 - **Blocked by**: `01: Rule Catalog Loader`, `02: Language-Scoped Profile Store & Incremental Diff`
-- **Reference**: `docs/spec.md` (§3, §5.1), `docs/requirement-discovery.md` (ADR-003, ADR-005)
+- **Reference**: `docs/project_specification.md` (§3, §5.1), `docs/requirement_discovery.md` (ADR-003, ADR-005)
 
 ## Goal & Scope
 
