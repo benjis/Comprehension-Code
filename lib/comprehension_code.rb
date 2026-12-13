@@ -11,6 +11,8 @@ require_relative "comprehension_code/rule_catalog_loader"
 require_relative "comprehension_code/rule_catalog"
 require_relative "comprehension_code/profile_validator"
 require_relative "comprehension_code/profile_store"
+require_relative "comprehension_code/policy_markdown_renderer"
+require_relative "comprehension_code/policy_markdown_compiler"
 
 module ComprehensionCode
 end
