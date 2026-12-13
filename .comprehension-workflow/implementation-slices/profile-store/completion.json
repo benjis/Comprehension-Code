@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "design": {
+    "slice_id": "profile-store",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "6dd1683a8fb1ea524e16a245a792a9b87b9ca36ad9302db8b09265e0437f1169"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/2.json",
+  "verification": "versions/v1/verification/2.json",
+  "completed_at": "2026-12-13T18:11:35+11:00"
+}

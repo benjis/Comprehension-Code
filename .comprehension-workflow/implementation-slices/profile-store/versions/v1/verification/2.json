@@ -1,0 +1,197 @@
+{
+  "design": {
+    "slice_id": "profile-store",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "6dd1683a8fb1ea524e16a245a792a9b87b9ca36ad9302db8b09265e0437f1169"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/2.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "bad4a46a3775748a4a24b043c9f8594839917acd",
+    "scope": [
+      "lib/",
+      "spec/"
+    ]
+  },
+  "verifier": "independent-verifier-subagent",
+  "recorded_at": "2026-12-13T17:59:32+11:00",
+  "environment": "macOS arm64-darwin25; ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [arm64-darwin25]",
+  "design_review": "已直接核对 Approved Design（versions/v1/v1.md，SHA-256 6dd1683a8fb1ea524e16a245a792a9b87b9ca36ad9302db8b09265e0437f1169 与 decision.json 一致）、人工批准补充要求（record 校验 rule_id 为非空 String，save 异常时清理临时文件并抛出 ProfileError）以及候选提交 bad4a46a3775748a4a24b043c9f8594839917acd（HEAD 一致，无工作区漂移）。本轮精化仅调整 lib/comprehension_code/profile_store.rb 的类结构组织：将公开类方法 .load 与私有类方法（resolve_file_path、load_answers_if_present、read_yaml_hash）统一收拢至类顶部的 class << self 块中，并将 attr_reader :language, :file_path 置于 initialize 之前，未改变任何方法体、可见性边界或对外契约。BR-001 至 BR-008 均完整覆盖且无未授权的额外可观测行为；验收测试（spec/acceptance/profile_store_spec.rb）与单元测试（spec/unit/profile_store_spec.rb、spec/unit/profile_validator_spec.rb）分层清晰，两个新增行为类均仅通过公开接口进行测试且无私有方法耦合。",
+  "test_runs": [
+    {
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/verification/2/rspec.log",
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rspec",
+      "source": {
+        "kind": "git_commit",
+        "commit": "bad4a46a3775748a4a24b043c9f8594839917acd",
+        "scope": [
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/2.json",
+      "execution_sha256": "08ebb0741eb094fb4bf4992df31e4c68e2b04cef87daaf428cd603e8954bbb15",
+      "exit_code": 0,
+      "output_sha256": "4eea399729a5121ca56f903f172d2fa4c5b9b9891c50f1868e1ad4c73b458dbb",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/verification/2/rubocop.log",
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rubocop",
+      "source": {
+        "kind": "git_commit",
+        "commit": "bad4a46a3775748a4a24b043c9f8594839917acd",
+        "scope": [
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/2.json",
+      "execution_sha256": "7e456686665341e58c974de9053f684f0f9dd38779b85cfce57965f33d2d88ee",
+      "exit_code": 0,
+      "output_sha256": "984ede5f36f3a31aec51be6a3bb44c84e21574725fe4c00f08e66306588b9cde",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHK-001",
+      "description": "核对 ProfileStore 源码在 class << self 重组及 attr_reader 调整后仍完整保持 load、路径解析、YAML.safe_load_file、pending_rules、record、原子落盘与临时文件清理行为，与 v1.md 及批准补充要求一致。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/profile_store.rb",
+        "line": 14
+      }
+    },
+    {
+      "id": "CHK-002",
+      "description": "核对 ProfileValidator 源码实现（language、version、updated_at、answers、rule_id、choice 与 catalog.language 校验）与设计边界一致。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/profile_validator.rb",
+        "line": 4
+      }
+    },
+    {
+      "id": "CHK-003",
+      "description": "核对验收测试（AT-001..AT-007）覆盖全部需求且独立于单元测试。",
+      "result": "passed",
+      "source_location": {
+        "path": "spec/acceptance/profile_store_spec.rb",
+        "line": 8
+      }
+    },
+    {
+      "id": "CHK-004",
+      "description": "核对 ProfileStore 与 ProfileValidator 单元测试仅通过公开接口进行断言，未使用 send 或访问私有方法。",
+      "result": "passed",
+      "source_location": {
+        "path": "spec/unit/profile_store_spec.rb",
+        "line": 7
+      }
+    }
+  ],
+  "requirements_results": [
+    {
+      "requirement_id": "BR-001",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002",
+        "CHK-003"
+      ],
+      "summary": "ProfileValidator.validate_language! 严格校验 /\\A[a-z0-9_]+\\z/ 并拒绝非法输入，AT-001 与单元测试全部通过。"
+    },
+    {
+      "requirement_id": "BR-002",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001",
+        "CHK-003"
+      ],
+      "summary": "默认路径解析至 ~/.config/comprehension-workflow/policies/<language>_profile.yml，支持 base_dir 覆盖且缺失文件仅内存初始化，AT-002 通过。"
+    },
+    {
+      "requirement_id": "BR-003",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001",
+        "CHK-002",
+        "CHK-003"
+      ],
+      "summary": "使用 YAML.safe_load_file(aliases: false) 解析并对 SystemCallError、Psych::Exception、结构与键值非法快速抛出 ProfileError，AT-003 通过。"
+    },
+    {
+      "requirement_id": "BR-004",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002",
+        "CHK-003"
+      ],
+      "summary": "允许省略 updated_at，存在时校验为非空 String，AT-004 与单元测试通过。"
+    },
+    {
+      "requirement_id": "BR-005",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001",
+        "CHK-002",
+        "CHK-003",
+        "CHK-004"
+      ],
+      "summary": "record 仅在内存中更新并校验 rule_id 为非空 String、choice 为 a/b/no_preference，AT-005 与单元测试通过。"
+    },
+    {
+      "requirement_id": "BR-006",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001",
+        "CHK-003"
+      ],
+      "summary": "#language、#file_path、#choice_for 与冻结的 #answers 返回正确只读状态，AT-005 通过。"
+    },
+    {
+      "requirement_id": "BR-007",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001",
+        "CHK-003"
+      ],
+      "summary": "pending_rules 校验 catalog.language 并按原序返回未作答 Rule 冻结数组，同时保留孤儿作答，AT-006 与单元测试通过。"
+    },
+    {
+      "requirement_id": "BR-008",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "RUN-002",
+        "CHK-001",
+        "CHK-003",
+        "CHK-004"
+      ],
+      "summary": "save 自动 mkdir_p 并通过同目录 Tempfile + File.rename 原子写入，异常时清理临时文件并包装为 ProfileError，AT-007 与单元测试通过。"
+    }
+  ],
+  "findings": [],
+  "follow_up": [],
+  "result": "conformant"
+}

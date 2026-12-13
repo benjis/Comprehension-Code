@@ -1,0 +1,78 @@
+{
+  "design": {
+    "slice_id": "profile-store",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "6dd1683a8fb1ea524e16a245a792a9b87b9ca36ad9302db8b09265e0437f1169"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "status": "ready_for_verification",
+  "recorded_at": "2026-12-13T15:56:00+11:00",
+  "changes": [
+    "lib/comprehension_code.rb",
+    "lib/comprehension_code/profile_store.rb",
+    "lib/comprehension_code/profile_validator.rb",
+    "spec/acceptance/profile_store_spec.rb",
+    "spec/unit/profile_store_spec.rb",
+    "spec/unit/profile_validator_spec.rb"
+  ],
+  "summary": "TDD: (1) Wrote acceptance tests in spec/acceptance/profile_store_spec.rb and unit tests in spec/unit/profile_store_spec.rb and confirmed RED (NameError: uninitialized constant ComprehensionCode::ProfileStore). (2) Implemented ProfileStore & ProfileError to reach GREEN (83 examples, 0 failures). (3) Refactored validation into ProfileValidator with spec/unit/profile_validator_spec.rb to satisfy Metrics/ClassLength and personal implementation policy, plus wrapped long spec lines and used `e` in rescue clauses. Compatible local decisions: validated rule_id as non-blank String in #record, and cleaned up leftover Tempfile on save failure while wrapping IOError/SystemCallError into ProfileError. Unit Testing Assessment: ProfileStore and ProfileValidator both have dedicated 1-to-1 unit test files exercising public interfaces only.",
+  "structural_decisions": [
+    "Extracted ComprehensionCode::ProfileValidator (lib/comprehension_code/profile_validator.rb) from ProfileStore to separate defensive schema/input validation from YAML persistence and incremental diff logic, keeping both classes under 100 lines."
+  ],
+  "source": {
+    "kind": "git_commit",
+    "commit": "70f7b9c416fc6c8d1cbb70ac808fd6b31873fa6a",
+    "scope": [
+      "lib/",
+      "spec/"
+    ]
+  },
+  "test_runs": [
+    {
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rspec",
+      "exit_code": 0,
+      "execution_sha256": "b3ec751ee165c664fd4f19bb7eda92f764ce5752e0ce4c29633d73e128571e55",
+      "output_sha256": "ebca0e509789678def537f4856d62e5d21cbc7bfbcf0a521ba504aebd856bfac",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-001.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "70f7b9c416fc6c8d1cbb70ac808fd6b31873fa6a",
+        "scope": [
+          "lib/",
+          "spec/"
+        ]
+      }
+    },
+    {
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rubocop",
+      "exit_code": 0,
+      "execution_sha256": "b3ec751ee165c664fd4f19bb7eda92f764ce5752e0ce4c29633d73e128571e55",
+      "output_sha256": "984ede5f36f3a31aec51be6a3bb44c84e21574725fe4c00f08e66306588b9cde",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-002.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "70f7b9c416fc6c8d1cbb70ac808fd6b31873fa6a",
+        "scope": [
+          "lib/",
+          "spec/"
+        ]
+      }
+    }
+  ]
+}

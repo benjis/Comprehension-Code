@@ -1,0 +1,11 @@
+{
+  "design": {
+    "slice_id": "profile-store",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "6dd1683a8fb1ea524e16a245a792a9b87b9ca36ad9302db8b09265e0437f1169"
+  },
+  "decision": "approve",
+  "human_response": "Approve. Also ensure record validates rule_id as a non-empty String and save cleans up leftover temp files on error and raises ProfileError.",
+  "recorded_at": "2026-12-13T04:50:26Z"
+}

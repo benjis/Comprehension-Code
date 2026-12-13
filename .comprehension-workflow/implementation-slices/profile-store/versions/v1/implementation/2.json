@@ -1,0 +1,74 @@
+{
+  "design": {
+    "slice_id": "profile-store",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "6dd1683a8fb1ea524e16a245a792a9b87b9ca36ad9302db8b09265e0437f1169"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "refines": "versions/v1/verification/1.json",
+  "status": "ready_for_verification",
+  "recorded_at": "2026-12-13T17:59:00+11:00",
+  "changes": [
+    "lib/comprehension_code/profile_store.rb"
+  ],
+  "summary": "Refined ProfileStore class method organization by grouping all public and private class methods inside `class << self` at the top of the class and placing `attr_reader` above `initialize`. Behavior-preserving structural organization; all 86 RSpec examples and RuboCop checks pass. Unit Testing Assessment: Existing unit tests in spec/unit/profile_store_spec.rb and spec/unit/profile_validator_spec.rb continue to cover public interfaces without private coupling.",
+  "structural_decisions": [
+    "Extracted ComprehensionCode::ProfileValidator (lib/comprehension_code/profile_validator.rb) from ProfileStore to separate defensive schema/input validation from YAML persistence and incremental diff logic, keeping both classes under 100 lines."
+  ],
+  "source": {
+    "kind": "git_commit",
+    "commit": "bad4a46a3775748a4a24b043c9f8594839917acd",
+    "scope": [
+      "lib/",
+      "spec/"
+    ]
+  },
+  "test_runs": [
+    {
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rspec",
+      "exit_code": 0,
+      "execution_sha256": "030537b77f47a44adc53fb3bdf23a4dc57da8517b1258b61c8ed9b82610f5aa4",
+      "output_sha256": "4c4851d07ae66a79c6cbad0a85e6a63e0431a665890f03044e3626f1eb718d8c",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/implementation/2/run-001.log",
+      "implementation": "versions/v1/implementation/2.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "bad4a46a3775748a4a24b043c9f8594839917acd",
+        "scope": [
+          "lib/",
+          "spec/"
+        ]
+      }
+    },
+    {
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rubocop",
+      "exit_code": 0,
+      "execution_sha256": "030537b77f47a44adc53fb3bdf23a4dc57da8517b1258b61c8ed9b82610f5aa4",
+      "output_sha256": "984ede5f36f3a31aec51be6a3bb44c84e21574725fe4c00f08e66306588b9cde",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/implementation/2/run-002.log",
+      "implementation": "versions/v1/implementation/2.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "bad4a46a3775748a4a24b043c9f8594839917acd",
+        "scope": [
+          "lib/",
+          "spec/"
+        ]
+      }
+    }
+  ]
+}

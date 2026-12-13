@@ -1,0 +1,7 @@
+{
+  "slice_id": "profile-store",
+  "title": "Language-Scoped Profile Store & Incremental Diff",
+  "goal": "Implement language-scoped personal preference persistence (ComprehensionCode::ProfileStore and ComprehensionCode::ProfileError) and compute unanswered incremental rules (pending_rules) against RuleCatalog.",
+  "scope": "lib/comprehension_code/profile_store.rb, lib/comprehension_code.rb, spec/acceptance/profile_store_spec.rb, spec/unit/profile_store_spec.rb. Out of scope: Markdown policy export (Ticket 03), RuboCop config export (Ticket 04), CLI/Thor prompts (Ticket 05).",
+  "created_at": "2026-12-13T15:43:00+11:00"
+}

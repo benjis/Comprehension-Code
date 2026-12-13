@@ -1,0 +1,113 @@
+{
+  "design": {
+    "slice_id": "profile-store",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "6dd1683a8fb1ea524e16a245a792a9b87b9ca36ad9302db8b09265e0437f1169"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "intents_recorded_at": "2026-12-13T15:52:00+11:00",
+  "prepared_at": "2026-12-13T15:52:00+11:00",
+  "cases": [
+    {
+      "id": "AT-001",
+      "requirement_ids": [
+        "BR-001"
+      ],
+      "intent": "传入包含路径分隔符、..、大写字母、连字符、空串或非字符串的 language 时，ProfileStore.load 抛出 ProfileError。",
+      "tests": [
+        {
+          "path": "spec/acceptance/profile_store_spec.rb",
+          "case": "rejects invalid language names containing path traversal, slashes, or blank values"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-002",
+      "requirement_ids": [
+        "BR-002"
+      ],
+      "intent": "默认 base_dir 解析到 ~/.config/comprehension-workflow/policies/<language>_profile.yml，传入 base_dir 时覆盖；文件不存在时仅在内存中初始化空档案且不创建目录或文件。",
+      "tests": [
+        {
+          "path": "spec/acceptance/profile_store_spec.rb",
+          "case": "resolves default file_path under ~/.config/comprehension-workflow/policies and initializes missing files in memory without creating directories"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-003",
+      "requirement_ids": [
+        "BR-003"
+      ],
+      "intent": "存在损坏 YAML、顶层非 Hash、version 非 1、language 不匹配、answers 非法键值或不可读文件时，load 抛出 ProfileError 且不修改原文件。",
+      "tests": [
+        {
+          "path": "spec/acceptance/profile_store_spec.rb",
+          "case": "fails fast with ProfileError on corrupted YAML, unreadable files, mismatched language, invalid version, or invalid answers"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-004",
+      "requirement_ids": [
+        "BR-004"
+      ],
+      "intent": "手改档案省略 updated_at 时可正常加载；若存在为空白或非字符串则抛出 ProfileError。",
+      "tests": [
+        {
+          "path": "spec/acceptance/profile_store_spec.rb",
+          "case": "tolerates missing updated_at when loading manually edited profiles, but rejects blank or non-string updated_at"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-005",
+      "requirement_ids": [
+        "BR-005",
+        "BR-006"
+      ],
+      "intent": "record 校验 choice 与 rule_id 合法性并仅在内存中更新作答（不自动写盘）；#language、#file_path、#choice_for 与冻结 #answers 返回正确只读状态。",
+      "tests": [
+        {
+          "path": "spec/acceptance/profile_store_spec.rb",
+          "case": "records valid choices in memory without auto-saving and rejects invalid choice or rule_id"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-006",
+      "requirement_ids": [
+        "BR-007"
+      ],
+      "intent": "pending_rules 校验 catalog.language == @language 并按 catalog.rules 原序返回未作答 Rule 冻结数组；load 保留孤儿 rule_id 且不影响 pending_rules。",
+      "tests": [
+        {
+          "path": "spec/acceptance/profile_store_spec.rb",
+          "case": "computes pending_rules in catalog order, rejects mismatched catalog language, and preserves orphaned answers"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-007",
+      "requirement_ids": [
+        "BR-008"
+      ],
+      "intent": "save 创建缺失父目录并以同目录临时文件 + File.rename 原子写入含 version、language、ISO 8601 updated_at 与 answers 的 YAML。",
+      "tests": [
+        {
+          "path": "spec/acceptance/profile_store_spec.rb",
+          "case": "creates parent directories and atomically persists YAML with ISO 8601 updated_at on #save"
+        }
+      ],
+      "gap": null
+    }
+  ]
+}
