@@ -13,6 +13,8 @@ require_relative "comprehension_code/profile_validator"
 require_relative "comprehension_code/profile_store"
 require_relative "comprehension_code/policy_markdown_renderer"
 require_relative "comprehension_code/policy_markdown_compiler"
+require_relative "comprehension_code/rubocop_config_merger"
+require_relative "comprehension_code/rubocop_config_compiler"
 
 module ComprehensionCode
 end
