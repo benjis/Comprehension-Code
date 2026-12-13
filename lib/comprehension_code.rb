@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "thor"
+
 require_relative "comprehension_code/category"
 require_relative "comprehension_code/rubocop_config"
 require_relative "comprehension_code/rule_option"
@@ -15,6 +17,11 @@ require_relative "comprehension_code/policy_markdown_renderer"
 require_relative "comprehension_code/policy_markdown_compiler"
 require_relative "comprehension_code/rubocop_config_merger"
 require_relative "comprehension_code/rubocop_config_compiler"
+require_relative "comprehension_code/status_command"
+require_relative "comprehension_code/export_command"
+require_relative "comprehension_code/onboard_prompter"
+require_relative "comprehension_code/onboard_command"
+require_relative "comprehension_code/cli"
 
 module ComprehensionCode
 end
