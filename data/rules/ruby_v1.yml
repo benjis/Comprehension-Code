@@ -2,32 +2,47 @@ version: 1
 language: ruby
 
 categories:
-  - id: branching_and_flow
-    name: "Branching & Control Flow"
-  - id: conditions_and_truthiness
-    name: "Conditions & Truthiness"
-  - id: abstraction_and_methods
-    name: "Abstraction & Methods"
-  - id: data_flow_and_collections
-    name: "Data Flow & Collections"
-  - id: idioms_and_clarity
-    name: "Idioms & Clarity"
+  - id: control_flow_and_branching
+    name: "Control Flow & Branching Clarity"
+  - id: functional_and_block_idioms
+    name: "Functional & Block Idioms"
+  - id: data_and_object_modeling
+    name: "Data, State & Object Modeling"
+  - id: error_handling_and_contracts
+    name: "Error Handling, Nil Semantics & Contracts"
+  - id: scope_and_indirection
+    name: "Scope, Modularity & Indirection"
 
 rules:
-  # 1. branching_and_flow
-  - rule_id: mutually_exclusive_branches
-    category: branching_and_flow
-    title: "Mutually Exclusive Business Outcomes"
+  # 1. control_flow_and_branching
+  - rule_id: guard_clauses_vs_nested_conditionals
+    category: control_flow_and_branching
+    title: "Guard Clauses vs. Single-Exit Nested Conditionals"
     options:
       a:
-        label: "Explicit if/else branches"
-        policy: "For mutually exclusive business outcomes, use an explicit `if/else` branch instead of early returns."
+        label: "Early-return guard clauses to flatten indentation"
+        policy: "Use early-return guard clauses at the top of methods to handle edge cases and keep the happy path unindented."
         code: |
-          def process(order)
-            if order.valid?
-              charge(order)
-            else
-              log_invalid(order)
+          def process_refund(order)
+            return unless order.paid?
+            return if order.refunded?
+
+            gateway.refund(order.charge_id)
+            order.mark_refunded!
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/GuardClause:
+              Enabled: true
+      b:
+        label: "Single-exit nested conditional keeping invariants visible"
+        policy: "Prefer single-exit nested `if` / `if-else` blocks over early-return guard clauses so the full invariant tree stays visible around the main logic."
+        code: |
+          def process_refund(order)
+            if order.paid? && !order.refunded?
+              gateway.refund(order.charge_id)
+              order.mark_refunded!
             end
           end
         rubocop:
@@ -35,54 +50,49 @@ rules:
           cops:
             Style/GuardClause:
               Enabled: false
-      b:
-        label: "Early Return / Guard Clause"
-        policy: "Use early returns (guard clauses) to handle invalid or edge cases before the main logic."
-        code: |
-          def process(order)
-            return log_invalid(order) unless order.valid?
 
-            charge(order)
+  - rule_id: modifier_conditionals_vs_block_conditionals
+    category: control_flow_and_branching
+    title: "Trailing Modifier if/unless vs. Prefix Block Conditionals"
+    options:
+      a:
+        label: "Trailing modifier if/unless for single-line checks"
+        policy: "Prefer trailing modifier `if` / `unless` for concise single-line conditional statements."
+        code: |
+          def notify_admin(invoice)
+            return if invoice.draft?
+
+            AdminMailer.overdue(invoice).deliver_later if invoice.past_due?
           end
         rubocop:
           mode: builtin
           cops:
-            Style/GuardClause:
+            Style/IfUnlessModifier:
               Enabled: true
-
-  - rule_id: modifier_if_usage
-    category: branching_and_flow
-    title: "Single-Line Trailing Condition (Modifier if)"
-    options:
-      a:
-        label: "Always use block-form if ... end (condition before action)"
-        policy: "Always use multi-line `if ... end` blocks instead of trailing modifier `if` statements."
+      b:
+        label: "Prefix block if ... end (condition before action)"
+        policy: "Always use multi-line prefix `if ... end` blocks instead of trailing modifier `if` / `unless` so conditions are read before side effects."
         code: |
-          if user.admin?
-            grant_access(user)
+          def notify_admin(invoice)
+            if invoice.draft?
+              return
+            end
+            if invoice.past_due?
+              AdminMailer.overdue(invoice).deliver_later
+            end
           end
         rubocop:
-          mode: builtin
+          mode: partial
           cops:
             Style/IfUnlessModifier:
               Enabled: false
-      b:
-        label: "Prefer trailing modifier if for single-line actions"
-        policy: "Prefer trailing modifier `if` for single-line conditional statements."
-        code: |
-          grant_access(user) if user.admin?
-        rubocop:
-          mode: builtin
-          cops:
-            Style/IfUnlessModifier:
-              Enabled: true
 
   - rule_id: unless_keyword
-    category: branching_and_flow
+    category: control_flow_and_branching
     title: "Usage Boundary for unless"
     options:
       a:
-        label: "Avoid unless; use if ! or positive predicate methods"
+        label: "Avoid unless; use if with positive predicates or explicit negation"
         policy: "Avoid `unless`; use `if` with a positive predicate or explicit negation instead."
         code: |
           if user.inactive?
@@ -108,38 +118,12 @@ rules:
             Style/NegatedIf:
               Enabled: true
 
-  # 2. conditions_and_truthiness
-  - rule_id: explicit_boolean_condition
-    category: conditions_and_truthiness
-    title: "Explicit Boolean Checks vs Implicit Truthy/Falsy"
-    options:
-      a:
-        label: "Explicit boolean expressions distinguishing nil from false"
-        policy: "Use explicit boolean predicates (e.g., `!user.nil?`) in `if` conditions instead of relying on implicit truthy/falsy object evaluation."
-        code: |
-          if !user.nil? && user.age >= 18
-            allow_entry
-          end
-        rubocop:
-          mode: policy_only
-          cops: {}
-      b:
-        label: "Rely on idiomatic Ruby truthy/falsy evaluation"
-        policy: "Rely on idiomatic Ruby truthy/falsy evaluation directly in `if` conditions."
-        code: |
-          if user && user.age >= 18
-            allow_entry
-          end
-        rubocop:
-          mode: policy_only
-          cops: {}
-
   - rule_id: no_double_negative
-    category: conditions_and_truthiness
+    category: control_flow_and_branching
     title: "No Double Negatives"
     options:
       a:
-        label: "Always rewrite into positive predicate checks"
+        label: "Always rewrite into positive predicate checks (e.g., items.any?)"
         policy: "Never use double negatives like `unless items.empty?` or `if !items.empty?`; use positive predicates like `if items.any?`."
         code: |
           if items.any?
@@ -159,8 +143,41 @@ rules:
           mode: policy_only
           cops: {}
 
+  - rule_id: negated_if_else_order
+    category: control_flow_and_branching
+    title: "Branch Ordering for Negated if/else Conditions"
+    options:
+      a:
+        label: "Avoid if !cond ... else; always put the positive branch first"
+        policy: "Never write `if !condition ... else`; invert the condition so the positive branch always comes first."
+        code: |
+          if user.verified?
+            grant_full_access
+          else
+            show_verification_banner
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/NegatedIfElseCondition:
+              Enabled: true
+      b:
+        label: "Allow the negated/exception branch first when it is the primary focus"
+        policy: "Allow negated conditions in `if ... else` when the negative case is the primary business focus."
+        code: |
+          if !user.verified?
+            show_verification_banner
+          else
+            grant_full_access
+          end
+        rubocop:
+          mode: partial
+          cops:
+            Style/NegatedIfElseCondition:
+              Enabled: false
+
   - rule_id: compound_condition_extraction
-    category: conditions_and_truthiness
+    category: control_flow_and_branching
     title: "Readability of Compound Conditions"
     options:
       a:
@@ -185,50 +202,17 @@ rules:
           mode: policy_only
           cops: {}
 
-  # 3. abstraction_and_methods
-  - rule_id: method_length_granularity
-    category: abstraction_and_methods
-    title: "Method Length & Decomposition Granularity"
+  - rule_id: implicit_vs_explicit_return
+    category: control_flow_and_branching
+    title: "Implicit Last-Expression Return vs. Explicit return"
     options:
       a:
-        label: "Strict small methods: extract into semantic private helpers beyond ~10 lines"
-        policy: "Keep methods under 10 lines by decomposing distinct steps into well-named private helper methods."
-        code: |
-          def checkout(cart)
-            validate_stock!(cart)
-            total = calculate_total(cart)
-            charge_customer(cart.user, total)
-          end
-        rubocop:
-          mode: builtin
-          cops:
-            Metrics/MethodLength:
-              Enabled: true
-              Max: 10
-      b:
-        label: "Allow 20-30 lines inline to reduce jumping across private helpers"
-        policy: "Keep cohesive sequential logic inline up to ~25 lines rather than over-fragmenting into tiny helpers."
-        code: |
-          def checkout(cart)
-            # Validate stock, calculate discounts/taxes, and charge in one linear flow
-          end
-        rubocop:
-          mode: builtin
-          cops:
-            Metrics/MethodLength:
-              Enabled: true
-              Max: 25
-
-  - rule_id: explicit_vs_implicit_return
-    category: abstraction_and_methods
-    title: "Trailing return in Methods"
-    options:
-      a:
-        label: "Rely on Ruby's implicit return; reserve return for early exits"
+        label: "Implicit final-expression return; reserve return for early exits"
         policy: "Use Ruby's implicit return for the final expression of a method; reserve `return` for early exits."
         code: |
-          def full_name
-            "#{first_name} #{last_name}"
+          def discounted_total(subtotal, rate)
+            discount = subtotal * rate
+            subtotal - discount
           end
         rubocop:
           mode: builtin
@@ -236,160 +220,410 @@ rules:
             Style/RedundantReturn:
               Enabled: true
       b:
-        label: "Write explicit return statements at method exits"
-        policy: "Use explicit `return` statements at method exits to make return values unmistakable."
+        label: "Explicit return keyword at method exits"
+        policy: "Use explicit `return` statements at method exits to clearly distinguish value-producing methods from procedural ones."
         code: |
-          def full_name
-            return "#{first_name} #{last_name}"
+          def discounted_total(subtotal, rate)
+            discount = subtotal * rate
+            return subtotal - discount
           end
         rubocop:
-          mode: builtin
+          mode: partial
           cops:
             Style/RedundantReturn:
               Enabled: false
 
-  - rule_id: keyword_arguments
-    category: abstraction_and_methods
-    title: "Parameter Passing for Multi-Argument Methods"
+  - rule_id: ternary_vs_if_else_expression
+    category: control_flow_and_branching
+    title: "Ternary Operator (?:) vs. Explicit if/else Expression"
     options:
       a:
-        label: "Prefer keyword arguments for 2+ parameters for call-site clarity"
-        policy: "Prefer keyword arguments for methods accepting two or more parameters."
+        label: "Ternary operator ?: for compact binary value selection"
+        policy: "Prefer the ternary operator (`? :`) for short single-line binary value selections."
         code: |
-          create_invoice(customer: user, amount: 100, currency: "AUD")
-        rubocop:
-          mode: policy_only
-          cops: {}
-      b:
-        label: "Use positional arguments for more concise call sites"
-        policy: "Prefer concise positional arguments unless optional flags require keywords."
-        code: |
-          create_invoice(user, 100, "AUD")
-        rubocop:
-          mode: policy_only
-          cops: {}
-
-  - rule_id: intermediate_variables_vs_chaining
-    category: abstraction_and_methods
-    title: "Intermediate Variables vs Method Chaining"
-    options:
-      a:
-        label: "Name key intermediate results to lower single-line cognitive load"
-        policy: "Break multi-step transformations into named intermediate variables instead of long method chains."
-        code: |
-          active_orders = orders.select(&:active?)
-          paid_amounts = active_orders.map(&:amount)
-          paid_amounts.sum
-        rubocop:
-          mode: policy_only
-          cops: {}
-      b:
-        label: "Use compact method chaining"
-        policy: "Prefer concise method chaining over introducing single-use intermediate variables."
-        code: |
-          orders.select(&:active?).map(&:amount).sum
-        rubocop:
-          mode: policy_only
-          cops: {}
-
-  # 4. data_flow_and_collections
-  - rule_id: explicit_block_vs_symbol_to_proc
-    category: data_flow_and_collections
-    title: "Explicit Block Parameters vs &:method Shorthand"
-    options:
-      a:
-        label: "Write explicit block parameter names so element types stay visible"
-        policy: "Use explicit block parameters (e.g., `{ |user| user.email }`) instead of `&:method` shorthand to keep element types visible."
-        code: |
-          emails = users.map { |user| user.email }
+          def shipping_fee(order)
+            order.subtotal >= 100 ? 0 : standard_rate(order.region)
+          end
         rubocop:
           mode: builtin
           cops:
-            Style/SymbolProc:
-              Enabled: false
+            Style/OneLineConditional:
+              Enabled: true
       b:
-        label: "Prefer &:method shorthand for single-method block calls"
+        label: "Multi-line if/else/end block to avoid punctuation scanning"
+        policy: "Use multi-line `if/else/end` blocks instead of ternary (`? :`) operators."
+        code: |
+          def shipping_fee(order)
+            if order.subtotal >= 100
+              0
+            else
+              standard_rate(order.region)
+            end
+          end
+        rubocop:
+          mode: partial
+          cops:
+            Style/OneLineConditional:
+              Enabled: false
+
+  - rule_id: conditional_assignment_vs_branch_assignment
+    category: control_flow_and_branching
+    title: "Expression Assignment (x = if) vs. Per-Branch Assignment"
+    options:
+      a:
+        label: "Expression-oriented conditional assignment (declare variable once)"
+        policy: "Assign the return value of `if` or `case` expressions directly (`x = if ...`) rather than assigning inside each branch."
+        code: |
+          tier = if account.annual_spend >= 50_000
+            :enterprise
+          else
+            :standard
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/ConditionalAssignment:
+              Enabled: true
+      b:
+        label: "Imperative assignment inside each branch"
+        policy: "Assign variables explicitly inside each `if` / `case` branch rather than using `x = if ...` expression assignment."
+        code: |
+          if account.annual_spend >= 50_000
+            tier = :enterprise
+          else
+            tier = :standard
+          end
+        rubocop:
+          mode: partial
+          cops:
+            Style/ConditionalAssignment:
+              Enabled: false
+
+  - rule_id: case_dispatch_vs_if_elsif_comparisons
+    category: control_flow_and_branching
+    title: "Implicit === case/when Dispatch vs. Explicit if/elsif Comparisons"
+    options:
+      a:
+        label: "case/when dispatch to group multi-value branches cleanly"
+        policy: "Prefer `case/when` over `if/elsif` chains when dispatching on the same subject."
+        code: |
+          case payment.status
+          when :captured, :settled then fulfill_order(payment.order)
+          when :pending then schedule_check(payment)
+          else flag_failure(payment)
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/CaseLikeIf:
+              Enabled: true
+      b:
+        label: "Explicit if/elsif comparisons so == / is_a? stays visible"
+        policy: "Prefer explicit `if/elsif` comparisons (`==`, `is_a?`, `include?`) over `case/when` implicit `===` dispatch."
+        code: |
+          if payment.status == :captured || payment.status == :settled
+            fulfill_order(payment.order)
+          elsif payment.status == :pending
+            schedule_check(payment)
+          else
+            flag_failure(payment)
+          end
+        rubocop:
+          mode: partial
+          cops:
+            Style/CaseLikeIf:
+              Enabled: false
+
+  - rule_id: symbolic_vs_english_boolean_operators
+    category: control_flow_and_branching
+    title: "Strictly Symbolic &&/||/! vs. Flow-Control and/or"
+    options:
+      a:
+        label: "Strictly symbolic &&/||/! everywhere to avoid precedence traps"
+        policy: "Use symbolic `&&`, `||`, and `!` exclusively (`EnforcedStyle: always`); never use keyword `and`, `or`, or `not`."
+        code: |
+          def load_profile(id)
+            user = User.find_by(id: id)
+            return unless user
+
+            ProfileSerializer.new(user)
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/AndOr:
+              Enabled: true
+              EnforcedStyle: "always"
+            Style/Not:
+              Enabled: true
+      b:
+        label: "Symbolic &&/|| in conditions; allow low-precedence or/and for flow control"
+        policy: "Use `&&`/`||` inside boolean conditions, while allowing keyword `and`/`or` for control-flow chaining (`EnforcedStyle: conditionals`)."
+        code: |
+          def load_profile(id)
+            user = User.find_by(id: id) or return
+            ProfileSerializer.new(user)
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/AndOr:
+              Enabled: true
+              EnforcedStyle: "conditionals"
+
+  # 2. functional_and_block_idioms
+  - rule_id: symbol_to_proc_vs_explicit_block
+    category: functional_and_block_idioms
+    title: "Symbol#to_proc Shorthand (&:sym) vs. Explicit Block Parameter"
+    options:
+      a:
+        label: "Symbol#to_proc shorthand (&:method) for single-method calls"
         policy: "Prefer `&:method` shorthand for simple single-method block calls."
         code: |
-          emails = users.map(&:email)
+          def active_emails(users)
+            users.select(&:active?).map(&:email)
+          end
         rubocop:
           mode: builtin
           cops:
             Style/SymbolProc:
               Enabled: true
+      b:
+        label: "Explicit block parameter names so element domain types stay visible"
+        policy: "Use explicit block parameters (e.g., `{ |user| user.email }`) instead of `&:method` shorthand to keep element types visible."
+        code: |
+          def active_emails(users)
+            users.select { |user| user.active? }.map { |user| user.email }
+          end
+        rubocop:
+          mode: partial
+          cops:
+            Style/SymbolProc:
+              Enabled: false
 
-  - rule_id: explicit_loop_vs_reduce
-    category: data_flow_and_collections
-    title: "Aggregation: Explicit Accumulation vs reduce/inject"
+  - rule_id: anonymous_block_params_vs_named_params
+    category: functional_and_block_idioms
+    title: "Anonymous Block Parameters (_1 / it) vs. Explicitly Named Parameters"
     options:
       a:
-        label: "Use each or each_with_object for explicit, easy-to-follow accumulation"
-        policy: "Prefer explicit accumulation with `each` or `each_with_object` over `reduce`/`inject`."
+        label: "Anonymous it / _1 block parameters for short single-line transforms"
+        policy: "Allow Ruby 3.x anonymous block parameters (`it` / `_1`) in short single-line blocks."
         code: |
-          total = 0
-          orders.each { |order| total += order.amount }
-          total
+          def total_cents(line_items)
+            line_items.sum { it.price_cents * it.quantity }
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/ItBlockParameter:
+              Enabled: true
+              EnforcedStyle: "allow_single_line"
+            Style/NumberedParameters:
+              Enabled: true
+              EnforcedStyle: "allow_single_line"
+      b:
+        label: "Always use explicitly named block parameters (|line_item|)"
+        policy: "Disallow anonymous block parameters (`_1`, `it`); always name block parameters explicitly."
+        code: |
+          def total_cents(line_items)
+            line_items.sum { |line_item| line_item.price_cents * line_item.quantity }
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/ItBlockParameter:
+              Enabled: true
+              EnforcedStyle: "disallow"
+            Style/NumberedParameters:
+              Enabled: true
+              EnforcedStyle: "disallow"
+
+  - rule_id: endless_methods_vs_standard_def_end
+    category: functional_and_block_idioms
+    title: "Endless Method Definitions (def foo = ...) vs. Standard def ... end"
+    options:
+      a:
+        label: "Endless method definitions for trivial single-expression methods"
+        policy: "Allow endless method definitions (`def foo = expr`) for trivial single-expression readers and predicates."
+        code: |
+          class Money
+            def zero? = @cents == 0
+            def positive? = @cents > 0
+            def to_dollars = @cents / 100.0
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/EndlessMethod:
+              Enabled: true
+              EnforcedStyle: "allow_single_line"
+      b:
+        label: "Standard def ... end blocks for uniform visual boundaries"
+        policy: "Disallow endless method definitions; always use standard `def ... end` blocks."
+        code: |
+          class Money
+            def zero?
+              @cents == 0
+            end
+
+            def positive?
+              @cents > 0
+            end
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/EndlessMethod:
+              Enabled: true
+              EnforcedStyle: "disallow"
+
+  - rule_id: stabby_lambda_vs_lambda_keyword
+    category: functional_and_block_idioms
+    title: "Uniform Stabby Lambda (->) vs. lambda do ... end for Multi-Line Callables"
+    options:
+      a:
+        label: "Uniform stabby -> notation for all lambdas"
+        policy: "Use stabby lambda literal syntax (`->`) consistently for both single-line and multi-line lambdas (`EnforcedStyle: literal`)."
+        code: |
+          validate_coupon = ->(coupon, order) do
+            return false if coupon.expired?
+
+            order.subtotal >= coupon.minimum_spend
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/Lambda:
+              Enabled: true
+              EnforcedStyle: "literal"
+      b:
+        label: "lambda do ... end for multi-line callables (-> for single-line)"
+        policy: "Use `->` for single-line lambdas and `lambda do ... end` for multi-line lambdas (`EnforcedStyle: line_count_dependent`)."
+        code: |
+          validate_coupon = lambda do |coupon, order|
+            return false if coupon.expired?
+
+            order.subtotal >= coupon.minimum_spend
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/Lambda:
+              Enabled: true
+              EnforcedStyle: "line_count_dependent"
+
+  - rule_id: block_delimiters_style
+    category: functional_and_block_idioms
+    title: "Block Delimiters: Line-Count ({} / do...end) vs. Semantic Distinction"
+    options:
+      a:
+        label: "Strict line-count rule: { ... } for single-line, do ... end for multi-line"
+        policy: "Use `{ ... }` for single-line blocks and `do ... end` for multi-line blocks (`EnforcedStyle: line_count_based`)."
+        code: |
+          names = users.map { |user| user.name }
+
+          users.each do |user|
+            sync_profile(user)
+            send_welcome_email(user)
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/BlockDelimiters:
+              Enabled: true
+              EnforcedStyle: "line_count_based"
+      b:
+        label: "Semantic distinction: { ... } for return-value transforms, do ... end for side effects"
+        policy: "Use `{ ... }` when the block's return value is used and `do ... end` for side-effect-only blocks (`EnforcedStyle: semantic`)."
+        code: |
+          names = users.map { |user|
+            user.full_name
+          }
+
+          users.each do |user| send_welcome_email(user) end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/BlockDelimiters:
+              Enabled: true
+              EnforcedStyle: "semantic"
+
+  - rule_id: tap_and_then_pipelines_vs_intermediate_vars
+    category: functional_and_block_idioms
+    title: "tap/then Pipelines & Chaining vs. Named Intermediate Variables"
+    options:
+      a:
+        label: "Fluent tap / then pipelines without temporary variables"
+        policy: "Prefer fluent `.tap` / `.then` pipelines and compact method chaining over introducing single-use intermediate variables."
+        code: |
+          def build_client(config)
+            HttpClient.new(config.base_url).tap do |client|
+              client.timeout = config.timeout
+              client.headers["Authorization"] = "Bearer #{config.token}"
+            end
+          end
         rubocop:
           mode: policy_only
           cops: {}
       b:
-        label: "Use functional reduce / inject aggregation"
-        policy: "Prefer `reduce` for functional aggregation over mutable accumulator variables."
+        label: "Named intermediate variables to document each step"
+        policy: "Avoid `.tap` / `.then` pipelines and long chains; assign key intermediate states to clearly named local variables."
         code: |
-          orders.reduce(0) { |sum, order| sum + order.amount }
+          def build_client(config)
+            client = HttpClient.new(config.base_url)
+            client.timeout = config.timeout
+            client.headers["Authorization"] = "Bearer #{config.token}"
+            client
+          end
         rubocop:
           mode: policy_only
           cops: {}
 
-  - rule_id: immutable_return_vs_bang_mutation
-    category: data_flow_and_collections
-    title: "Collection Transformations: Return New Objects vs In-Place (!)"
+  - rule_id: functional_folding_vs_imperative_accumulation
+    category: functional_and_block_idioms
+    title: "Functional Folding (each_with_object/reduce) vs. Imperative .each Loops"
     options:
       a:
-        label: "Always return new collections to avoid tracking in-place side effects"
-        policy: "Prefer non-mutating collection methods that return new objects over in-place `!` mutations."
+        label: "Functional each_with_object / reduce fold scoped in one expression"
+        policy: "Prefer functional folding (`each_with_object`, `reduce`, `to_h`) over initializing mutable accumulator variables before `.each`."
         code: |
-          normalized_tags = tags.map { |tag| tag.downcase }.uniq
+          def index_by_sku(products)
+            products.each_with_object({}) do |product, index|
+              index[product.sku] = product.price_cents
+            end
+          end
         rubocop:
-          mode: policy_only
-          cops: {}
+          mode: builtin
+          cops:
+            Style/EachWithObject:
+              Enabled: true
+            Style/ReduceToHash:
+              Enabled: true
       b:
-        label: "Allow in-place ! mutation methods to reduce allocations"
-        policy: "In-place `!` mutation methods are acceptable on local collections."
+        label: "Explicit accumulator variable with .each loop"
+        policy: "Prefer an explicitly initialized accumulator with `.each` over `each_with_object` or `reduce` for straightforward accumulation."
         code: |
-          tags.map!(&:downcase)
-          tags.uniq!
+          def index_by_sku(products)
+            index = {}
+            products.each do |product|
+              index[product.sku] = product.price_cents
+            end
+            index
+          end
         rubocop:
-          mode: policy_only
-          cops: {}
-
-  - rule_id: hash_fetch_vs_bracket
-    category: data_flow_and_collections
-    title: "Hash Lookup & Default Handling"
-    options:
-      a:
-        label: "Use fetch to handle missing keys explicitly without confusing nil and absence"
-        policy: "Use `Hash#fetch` with an explicit default value instead of `hash[:key] || default`."
-        code: |
-          timeout = config.fetch(:timeout, 30)
-        rubocop:
-          mode: policy_only
-          cops: {}
-      b:
-        label: "Use [] with || fallback for a more compact expression"
-        policy: "Use `hash[:key] || default` for concise fallback lookups."
-        code: |
-          timeout = config[:timeout] || 30
-        rubocop:
-          mode: policy_only
-          cops: {}
+          mode: partial
+          cops:
+            Style/EachWithObject:
+              Enabled: false
+            Style/ReduceToHash:
+              Enabled: false
 
   - rule_id: separate_select_map_vs_filter_map
-    category: data_flow_and_collections
-    title: "Filter & Transform: Two Separate Steps vs filter_map"
+    category: functional_and_block_idioms
+    title: "Filter & Transform: Separate select + map vs. filter_map"
     options:
       a:
-        label: "Separate filtering (select) and mapping (map) into two clear steps"
+        label: "Separate filtering (select) and mapping (map) into two explicit steps"
         policy: "Keep filtering (`select`) and mapping (`map`) as separate explicit steps rather than combining them in `filter_map`."
         code: |
           active_users = users.select { |user| user.active? }
@@ -406,303 +640,580 @@ rules:
           mode: policy_only
           cops: {}
 
-  # 5. idioms_and_clarity
-  - rule_id: if_else_vs_ternary
-    category: idioms_and_clarity
-    title: "Simple Binary Assignment: Block if/else vs Ternary Operator"
+  - rule_id: pattern_matching_vs_imperative_destructuring
+    category: functional_and_block_idioms
+    title: "Structural Pattern Matching (case ... in) vs. Imperative Type & Key Checks"
     options:
       a:
-        label: "Use block-form if/else to avoid single-line ternary scanning overhead"
-        policy: "Use multi-line `if/else` expressions instead of ternary (`? :`) operators."
+        label: "Structural case ... in pattern matching for nested payloads"
+        policy: "Prefer Ruby 3 structural pattern matching (`case ... in`) when validating and destructuring nested hashes or payloads."
         code: |
-          status =
-            if order.paid?
-              :complete
+          def handle_webhook(payload)
+            case payload
+            in { event: "charge.succeeded", data: { id: charge_id, amount: Integer => amount } }
+              record_payment(charge_id, amount)
             else
-              :pending
+              log_unhandled(payload)
             end
+          end
         rubocop:
           mode: policy_only
           cops: {}
       b:
-        label: "Prefer ternary operator ?: for short conditional assignments"
-        policy: "Prefer concise ternary (`? :`) operators for simple single-line conditional assignments."
+        label: "Explicit if conditionals and hash key lookups"
+        policy: "Prefer explicit `if` type checks and hash lookups over Ruby 3 `case ... in` pattern matching."
         code: |
-          status = order.paid? ? :complete : :pending
+          def handle_webhook(payload)
+            data = payload[:data]
+            if payload[:event] == "charge.succeeded" && data.is_a?(Hash) && data[:amount].is_a?(Integer)
+              record_payment(data[:id], data[:amount])
+            else
+              log_unhandled(payload)
+            end
+          end
         rubocop:
           mode: policy_only
           cops: {}
 
-  - rule_id: explicit_nil_check_vs_safe_navigation
-    category: idioms_and_clarity
-    title: "Nil Handling for Nested Lookups"
+  # 3. data_and_object_modeling
+  - rule_id: hash_value_omission_vs_explicit_key_values
+    category: data_and_object_modeling
+    title: "Hash Value Omission Shorthand ({ id: }) vs. Explicit Key-Value Pairs ({ id: id })"
     options:
       a:
-        label: "Check nil explicitly so every nullable boundary is visible"
-        policy: "Use explicit `nil` checks instead of safe navigation (`&.`) chains."
+        label: "Hash value omission shorthand when local names match keys"
+        policy: "Use Ruby 3.1+ hash value omission shorthand (`{ id: }`) when variable names match symbol keys (`EnforcedShorthandSyntax: always`)."
         code: |
-          if !order.nil? && !order.customer.nil?
-            order.customer.email
+          def build_receipt(order_id, customer, total)
+            Receipt.new(order_id:, customer:, total:, issued_at: Time.now)
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/HashSyntax:
+              Enabled: true
+              EnforcedShorthandSyntax: "always"
+      b:
+        label: "Explicit key: value pairs for unmistakable visual boundaries"
+        policy: "Avoid hash value omission shorthand; always write explicit `key: value` pairs (`EnforcedShorthandSyntax: never`)."
+        code: |
+          def build_receipt(order_id, customer, total)
+            Receipt.new(
+              order_id: order_id, customer: customer,
+              total: total, issued_at: Time.now
+            )
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/HashSyntax:
+              Enabled: true
+              EnforcedShorthandSyntax: "never"
+
+  - rule_id: struct_and_data_vs_explicit_classes
+    category: data_and_object_modeling
+    title: "Data.define / Struct.new Value Types vs. Explicit class Boilerplate"
+    options:
+      a:
+        label: "Data.define / Struct.new for concise immutable value objects"
+        policy: "Prefer `Data.define` (or `Struct.new`) for pure value objects to signal value equality and immutability concisely."
+        code: |
+          Coordinate = Data.define(:latitude, :longitude) do
+            def northern_hemisphere?
+              latitude > 0
+            end
+          end
+        rubocop:
+          mode: policy_only
+          cops: {}
+      b:
+        label: "Explicit class with attr_reader and initialize"
+        policy: "Prefer explicit `class` definitions with `attr_reader` and `initialize` over `Data.define` or `Struct.new`."
+        code: |
+          class Coordinate
+            attr_reader :latitude, :longitude
+
+            def initialize(latitude:, longitude:)
+              @latitude = latitude
+              @longitude = longitude
+            end
+          end
+        rubocop:
+          mode: policy_only
+          cops: {}
+
+  - rule_id: class_self_block_vs_def_self_methods
+    category: data_and_object_modeling
+    title: "Grouped class << self Block vs. Per-Method def self. Definitions"
+    options:
+      a:
+        label: "Grouped class << self block (Shopify preference)"
+        policy: "Define class methods inside a grouped `class << self` block (`EnforcedStyle: self_class`)."
+        code: |
+          class InvoiceNumber
+            class << self
+              def next_for(seq)
+                "INV-#{format_seq(seq)}"
+              end
+
+              private
+
+              def format_seq(seq)
+                seq.to_s.rjust(6, "0")
+              end
+            end
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/ClassMethodsDefinitions:
+              Enabled: true
+              EnforcedStyle: "self_class"
+      b:
+        label: "Per-method def self. signature (Community preference)"
+        policy: "Define class methods individually with `def self.method_name` (`EnforcedStyle: def_self`) so scope is visible on every signature."
+        code: |
+          class InvoiceNumber
+            def self.next_for(seq)
+              "INV-#{format_seq(seq)}"
+            end
+
+            def self.format_seq(seq)
+              seq.to_s.rjust(6, "0")
+            end
+            private_class_method :format_seq
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/ClassMethodsDefinitions:
+              Enabled: true
+              EnforcedStyle: "def_self"
+
+  - rule_id: extend_self_vs_module_function
+    category: data_and_object_modeling
+    title: "extend self vs. module_function for Stateless Modules"
+    options:
+      a:
+        label: "extend self for uniform public/private behavior (Shopify preference)"
+        policy: "Use `extend self` for stateless utility modules (`EnforcedStyle: extend_self`)."
+        code: |
+          module TaxCalculator
+            extend self
+
+            def sales_tax(amount, rate)
+              (amount * rate).round(2)
+            end
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/ModuleFunction:
+              Enabled: true
+              EnforcedStyle: "extend_self"
+      b:
+        label: "module_function so mixed-in copies stay private (Community preference)"
+        policy: "Use `module_function` for stateless utility modules (`EnforcedStyle: module_function`)."
+        code: |
+          module TaxCalculator
+            module_function
+
+            def sales_tax(amount, rate)
+              (amount * rate).round(2)
+            end
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/ModuleFunction:
+              Enabled: true
+              EnforcedStyle: "module_function"
+
+  - rule_id: nested_namespaces_vs_compact_colon_children
+    category: data_and_object_modeling
+    title: "Lexical Module Nesting vs. Compact class A::B Definitions"
+    options:
+      a:
+        label: "Explicit lexical module/class nesting for unambiguous constant lookup"
+        policy: "Use explicit nested `module` and `class` blocks (`EnforcedStyle: nested`) rather than compact `::` definitions."
+        code: |
+          module Billing
+            class Invoice
+              def currency
+                DEFAULT_CURRENCY
+              end
+            end
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/ClassAndModuleChildren:
+              Enabled: true
+              EnforcedStyle: "nested"
+      b:
+        label: "Compact class Billing::Invoice to save horizontal indentation"
+        policy: "Use compact `::` namespace definitions (`EnforcedStyle: compact`) to avoid unnecessary indentation levels."
+        code: |
+          class Billing::Invoice
+            def currency
+              Billing::DEFAULT_CURRENCY
+            end
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/ClassAndModuleChildren:
+              Enabled: true
+              EnforcedStyle: "compact"
+
+  - rule_id: keyword_arguments_vs_positional_defaults
+    category: data_and_object_modeling
+    title: "Named Keyword Arguments vs. Positional Defaults"
+    options:
+      a:
+        label: "Named keyword arguments for self-documenting call sites"
+        policy: "Prefer keyword arguments for methods accepting multiple parameters or optional boolean flags."
+        code: |
+          def charge(amount:, currency: "USD", capture: true)
+            Gateway.submit(amount, currency, capture)
+          end
+
+          charge(amount: 5000, capture: false)
+        rubocop:
+          mode: builtin
+          cops:
+            Style/OptionalBooleanParameter:
+              Enabled: true
+            Style/OptionHash:
+              Enabled: true
+      b:
+        label: "Positional arguments with defaults for concise call sites"
+        policy: "Prefer concise positional arguments with defaults unless an options hash or many optional flags require keywords."
+        code: |
+          def charge(amount, currency = "USD", capture = true)
+            Gateway.submit(amount, currency, capture)
+          end
+
+          charge(5000, "USD", false)
+        rubocop:
+          mode: partial
+          cops:
+            Style/OptionalBooleanParameter:
+              Enabled: false
+            Style/OptionHash:
+              Enabled: false
+
+  - rule_id: immutable_transformations_vs_in_place_mutation
+    category: data_and_object_modeling
+    title: "Pure Immutable Transformations vs. In-Place Bang (!) Mutation"
+    options:
+      a:
+        label: "Immutable transformations returning new values (no argument mutation)"
+        policy: "Prefer non-mutating transformations that return new objects; avoid mutating arguments or collections in place with `!` methods."
+        code: |
+          def normalize_tags(tags)
+            tags.map { |tag| tag.strip.downcase }.uniq
+          end
+        rubocop:
+          mode: policy_only
+          cops: {}
+      b:
+        label: "Allow in-place bang (!) mutation to reduce allocations"
+        policy: "In-place `!` mutation methods are acceptable when transforming local collections."
+        code: |
+          def normalize_tags!(tags)
+            tags.map! { |tag| tag.strip.downcase }
+            tags.uniq!
+            tags
+          end
+        rubocop:
+          mode: policy_only
+          cops: {}
+
+  # 4. error_handling_and_contracts
+  - rule_id: double_negation_vs_explicit_boolean_check
+    category: error_handling_and_contracts
+    title: "Double Negation (!!) Coercion vs. Explicit Nil/Predicate Checks"
+    options:
+      a:
+        label: "Double negation (!!) for concise strict true/false coercion"
+        policy: "Allow double negation (`!!value`) when coercing truthy/falsy values into strict booleans."
+        code: |
+          def verified?
+            !!@verified_at
+          end
+        rubocop:
+          mode: partial
+          cops:
+            Style/DoubleNegation:
+              Enabled: false
+      b:
+        label: "Explicit !value.nil? check to clarify existence intent"
+        policy: "Avoid double negation (`!!`); use explicit predicate checks such as `!value.nil?`."
+        code: |
+          def verified?
+            !@verified_at.nil?
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/DoubleNegation:
+              Enabled: true
+
+  - rule_id: safe_navigation_chains_vs_explicit_nil_checks
+    category: error_handling_and_contracts
+    title: "Chained Safe Navigation (&.) vs. Explicit Nil Guards"
+    options:
+      a:
+        label: "Chained safe navigation (&.) for concise nil-safe traversal"
+        policy: "Prefer safe navigation (`&.`) chains for concise nil-safe object traversal."
+        code: |
+          def billing_postal_code(order)
+            order&.customer&.billing_address&.postal_code
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/SafeNavigation:
+              Enabled: true
+            Style/SafeNavigationChainLength:
+              Enabled: false
+      b:
+        label: "Explicit nil guard with strict . calls to expose nullable boundaries"
+        policy: "Avoid long safe navigation (`&.`) chains; use explicit `nil` guards with strict `.` calls so nullable boundaries remain visible."
+        code: |
+          def billing_postal_code(order)
+            address = order.customer&.billing_address
+            return nil unless address
+
+            address.postal_code
           end
         rubocop:
           mode: partial
           cops:
             Style/SafeNavigation:
               Enabled: false
-      b:
-        label: "Use safe navigation chains (&.) for concise nil-safe traversal"
-        policy: "Prefer safe navigation (`&.`) chains for concise nil-safe traversal."
+            Style/SafeNavigationChainLength:
+              Enabled: true
+              Max: 2
+
+  - rule_id: hash_fetch_vs_bracket_access
+    category: error_handling_and_contracts
+    title: "Strict Hash#fetch vs. Permissive hash[:key] Lookup"
+    options:
+      a:
+        label: "Explicit Hash#fetch contract (fail fast or explicit fallback)"
+        policy: "Use `Hash#fetch` for required keys and explicit fallback defaults instead of `hash[:key] || default`."
         code: |
-          order&.customer&.email
+          def build_connection(config)
+            host = config.fetch(:host)
+            retries = config.fetch(:retries, 3)
+            Connection.new(host: host, retries: retries)
+          end
+        rubocop:
+          mode: policy_only
+          cops: {}
+      b:
+        label: "Permissive [] bracket access with || fallback"
+        policy: "Use `hash[:key]` with `|| default` for concise fallback lookups."
+        code: |
+          def build_connection(config)
+            host = config[:host]
+            retries = config[:retries] || 3
+            Connection.new(host: host, retries: retries)
+          end
+        rubocop:
+          mode: policy_only
+          cops: {}
+
+  - rule_id: fail_fast_contracts_vs_defensive_guards
+    category: error_handling_and_contracts
+    title: "Fail-Fast Contract Reliance vs. Defensive Boundary Programming"
+    options:
+      a:
+        label: "Fail-fast reliance on caller contracts (Shopify preference)"
+        policy: "Avoid defensive programming for states callers should never produce; rely on fail-fast contracts to keep domain logic uncluttered."
+        code: |
+          def apply_discount(items, percent)
+            items.sum { |item| item.price * (1 - percent) }
+          end
+        rubocop:
+          mode: policy_only
+          cops: {}
+      b:
+        label: "Defensive nil and type boundary guards inside the method"
+        policy: "Include defensive `nil`, emptiness, and type boundary checks so methods remain safe when called from untyped callers."
+        code: |
+          def apply_discount(items, percent)
+            return 0 unless items.is_a?(Array) && !items.empty?
+
+            rate = percent.to_f.clamp(0.0, 1.0)
+            items.compact.sum { |item| item.price.to_f * (1 - rate) }
+          end
+        rubocop:
+          mode: policy_only
+          cops: {}
+
+  - rule_id: implicit_method_rescue_vs_explicit_begin_end
+    category: error_handling_and_contracts
+    title: "Implicit Method-Body rescue vs. Explicit begin ... rescue ... end"
+    options:
+      a:
+        label: "Implicit method-level rescue to avoid extra indentation"
+        policy: "Use implicit method-level `rescue` instead of wrapping the entire method body in `begin ... end`."
+        code: |
+          def fetch_rate(currency)
+            response = ExchangeApi.get(currency)
+            JSON.parse(response.body).fetch("rate")
+          rescue ExchangeApi::TimeoutError
+            nil
+          end
         rubocop:
           mode: builtin
           cops:
-            Style/SafeNavigation:
+            Style/RedundantBegin:
               Enabled: true
-
-  - rule_id: explicit_init_vs_or_equals_memoization
-    category: idioms_and_clarity
-    title: "Lazy Initialization: if ... nil? vs ||="
-    options:
-      a:
-        label: "Check nil explicitly before assigning so false is not treated as unset"
-        policy: "Use explicit `if @var.nil?` checks for lazy initialization instead of `||=`."
+      b:
+        label: "Explicit begin ... rescue ... end to fence off exact raising statements"
+        policy: "Use explicit `begin ... rescue ... end` blocks to visually fence off the exact statements expected to raise."
         code: |
-          def client
-            if @client.nil?
-              @client = build_client
+          def fetch_rate(currency)
+            begin
+              response = ExchangeApi.get(currency)
+              JSON.parse(response.body).fetch("rate")
+            rescue ExchangeApi::TimeoutError
+              nil
             end
-            @client
           end
         rubocop:
-          mode: policy_only
-          cops: {}
-      b:
-        label: "Use idiomatic Ruby ||= memoization"
-        policy: "Prefer idiomatic `||=` for lazy memoization."
-        code: |
-          def client
-            @client ||= build_client
-          end
-        rubocop:
-          mode: policy_only
-          cops: {}
-
-  - rule_id: explicit_vs_implicit_self
-    category: idioms_and_clarity
-    title: "Calling Instance Methods on Self"
-    options:
-      a:
-        label: "Omit self. when unnecessary to keep Ruby style concise"
-        policy: "Omit redundant `self.` when calling instance methods within the same class."
-        code: |
-          def total_price
-            subtotal + calculate_tax
-          end
-        rubocop:
-          mode: builtin
+          mode: partial
           cops:
-            Style/RedundantSelf:
-              Enabled: true
-      b:
-        label: "Write self. explicitly to distinguish method calls from local variables"
-        policy: "Use explicit `self.` on internal method calls to distinguish them from local variables."
-        code: |
-          def total_price
-            self.subtotal + self.calculate_tax
-          end
-        rubocop:
-          mode: builtin
-          cops:
-            Style/RedundantSelf:
+            Style/RedundantBegin:
               Enabled: false
 
-  - rule_id: standard_array_vs_percent_literals
-    category: idioms_and_clarity
-    title: "String / Symbol Array Literals"
+  - rule_id: inline_rescue_modifier_vs_explicit_rescue_block
+    category: error_handling_and_contracts
+    title: "Explicit Targeted rescue Clause vs. Inline rescue Modifier"
     options:
       a:
-        label: "Use standard array syntax [\"a\", \"b\"] for zero cross-language friction"
-        policy: "Use standard bracket array syntax (`[\"a\", \"b\"]`, `[:a, :b]`) instead of `%w[]` or `%i[]`."
+        label: "Explicit targeted rescue SpecificError block"
+        policy: "Avoid inline `rescue` modifiers; always rescue specific expected exception classes in a multi-line `rescue` clause."
         code: |
-          ROLES = ["admin", "editor", "viewer"]
-        rubocop:
-          mode: builtin
-          cops:
-            Style/WordArray:
-              Enabled: true
-              EnforcedStyle: brackets
-            Style/SymbolArray:
-              Enabled: true
-              EnforcedStyle: brackets
-      b:
-        label: "Use Ruby's %w[] / %i[] shorthand literals"
-        policy: "Prefer `%w[]` and `%i[]` percent literals for string and symbol arrays."
-        code: |
-          ROLES = %w[admin editor viewer]
-        rubocop:
-          mode: builtin
-          cops:
-            Style/WordArray:
-              Enabled: true
-              EnforcedStyle: percent
-            Style/SymbolArray:
-              Enabled: true
-              EnforcedStyle: percent
-
-  # Rules 21-30: High-readability-impact rules from RuboCop EnforcedStyle
-  - rule_id: empty_line_after_guard_clause
-    category: branching_and_flow
-    title: "Blank Line After Guard Clause"
-    options:
-      a:
-        label: "Require a blank line after guard clauses to separate early exits from main flow"
-        policy: "Always place a blank line after a guard clause to visually separate early exits from the main execution path."
-        code: |
-          def publish(article)
-            return if article.draft?
-
-            notify_subscribers(article)
-            index_for_search(article)
+          def parse_host(url)
+            URI.parse(url).host
+          rescue URI::InvalidURIError
+            nil
           end
         rubocop:
           mode: builtin
           cops:
-            Layout/EmptyLineAfterGuardClause:
+            Style/RescueModifier:
               Enabled: true
       b:
-        label: "Keep short method bodies compact without mandatory blank lines"
-        policy: "Do not insert mandatory blank lines after guard clauses; keep short method bodies compact."
+        label: "Inline rescue modifier for concise single-line parsing fallbacks"
+        policy: "Inline `rescue` modifiers are acceptable for concise single-line fallback expressions."
         code: |
-          def publish(article)
-            return if article.draft?
-            notify_subscribers(article)
-            index_for_search(article)
+          def parse_host(url)
+            URI.parse(url).host rescue nil
           end
         rubocop:
-          mode: builtin
+          mode: partial
           cops:
-            Layout/EmptyLineAfterGuardClause:
+            Style/RescueModifier:
               Enabled: false
 
-  - rule_id: case_indentation_and_structure
-    category: branching_and_flow
-    title: "Indentation Alignment for case/when Branches"
+  - rule_id: raise_only_vs_semantic_fail_and_raise
+    category: error_handling_and_contracts
+    title: "Uniform raise vs. Semantic fail / raise Distinction"
     options:
       a:
-        label: "Align when flush with case to reduce horizontal indentation depth"
-        policy: "Align `when` keywords flush with `case` (`EnforcedStyle: case`) to minimize horizontal indentation depth."
+        label: "Uniform raise everywhere to eliminate synonym overhead"
+        policy: "Use `raise` consistently for all exceptions (`EnforcedStyle: only_raise`); never use `fail`."
         code: |
-          case status
-          when :paid
-            ship_order
-          when :cancelled
-            refund_order
+          def withdraw(amount)
+            raise InsufficientFundsError if amount > @balance
+            debit!(amount)
+          rescue GatewayError
+            rollback!
+            raise
           end
         rubocop:
           mode: builtin
           cops:
-            Layout/CaseIndentation:
+            Style/SignalException:
               Enabled: true
-              EnforcedStyle: case
+              EnforcedStyle: "only_raise"
       b:
-        label: "Indent when one level inside case to emphasize nesting"
-        policy: "Indent `when` clauses one level inside `case` (`EnforcedStyle: end`)."
+        label: "Semantic fail for new errors, raise for re-raising inside rescue"
+        policy: "Use `fail` when signaling a new exception and reserve `raise` for re-raising inside `rescue` (`EnforcedStyle: semantic`)."
         code: |
-          case status
-            when :paid
-              ship_order
-            when :cancelled
-              refund_order
+          def withdraw(amount)
+            fail InsufficientFundsError if amount > @balance
+            debit!(amount)
+          rescue GatewayError
+            rollback!
+            raise
           end
         rubocop:
           mode: builtin
           cops:
-            Layout/CaseIndentation:
+            Style/SignalException:
               Enabled: true
-              EnforcedStyle: end
+              EnforcedStyle: "semantic"
 
-  - rule_id: and_or_logical_operators
-    category: conditions_and_truthiness
-    title: "Logical Operators: && / || vs and / or"
+  # 5. scope_and_indirection
+  - rule_id: single_level_abstraction_vs_linear_methods
+    category: scope_and_indirection
+    title: "Single Level of Abstraction (SLAP) Helpers vs. Inline Linear Methods"
     options:
       a:
-        label: "Use symbolic && / || exclusively to avoid low-precedence pitfalls"
-        policy: "Use symbolic `&&` and `||` exclusively (`EnforcedStyle: always`), never keyword `and` / `or`."
+        label: "Decompose into Single Level of Abstraction private helpers (Shopify preference)"
+        policy: "Follow the Single Level of Abstraction Principle (SLAP): keep methods short (~10 lines) by extracting distinct steps into well-named private helpers."
         code: |
-          if user.valid? && user.confirmed?
-            activate(user)
+          def import_orders(csv_body)
+            rows = parse_csv_rows(csv_body)
+            valid_rows = filter_valid_rows(rows)
+            persist_orders(valid_rows)
           end
         rubocop:
           mode: builtin
           cops:
-            Style/AndOr:
+            Metrics/MethodLength:
               Enabled: true
-              EnforcedStyle: always
+              Max: 10
       b:
-        label: "Use && / || in conditions; allow and / or for control-flow chaining (e.g. render ... and return)"
-        policy: "Use `&&`/`||` inside boolean conditions, while allowing keyword `and`/`or` for control-flow chaining (`EnforcedStyle: conditionals`)."
+        label: "Inline linear procedural method to avoid jump-to-definition fatigue"
+        policy: "Keep cohesive sequential logic inline up to ~25 lines rather than over-fragmenting into tiny single-use private helpers."
         code: |
-          if user.valid? && user.confirmed?
-            redirect_to home_path and return
+          def import_orders(csv_body)
+            rows = CSV.parse(csv_body, headers: true)
+            valid_rows = rows.reject { |r| r["sku"].to_s.empty? || r["qty"].to_i <= 0 }
+            Order.insert_all!(valid_rows.map { |r| { sku: r["sku"], qty: r["qty"].to_i } })
           end
         rubocop:
           mode: builtin
           cops:
-            Style/AndOr:
+            Metrics/MethodLength:
               Enabled: true
-              EnforcedStyle: conditionals
+              Max: 25
 
-  - rule_id: negated_if_else_order
-    category: conditions_and_truthiness
-    title: "Branch Ordering for Negated if/else Conditions"
+  - rule_id: inline_vs_grouped_access_modifiers
+    category: scope_and_indirection
+    title: "Grouped private Sections vs. Inline private def Modifiers"
     options:
       a:
-        label: "Avoid if !cond ... else; always put the positive branch first"
-        policy: "Never write `if !condition ... else`; invert the condition so the positive branch always comes first."
+        label: "Grouped private visibility section at the bottom of the class"
+        policy: "Group all private helper methods under a standalone `private` section at the bottom of the class (`EnforcedStyle: group`)."
         code: |
-          if user.verified?
-            grant_full_access
-          else
-            show_verification_banner
-          end
-        rubocop:
-          mode: builtin
-          cops:
-            Style/NegatedIfElseCondition:
-              Enabled: true
-      b:
-        label: "Allow the negated/exception branch first when it is the primary business focus"
-        policy: "Allow negated conditions in `if ... else` when the negative case is the primary focus."
-        code: |
-          if !user.verified?
-            show_verification_banner
-          else
-            grant_full_access
-          end
-        rubocop:
-          mode: builtin
-          cops:
-            Style/NegatedIfElseCondition:
-              Enabled: false
-
-  - rule_id: access_modifier_style
-    category: abstraction_and_methods
-    title: "Declaration Style for private Methods"
-    options:
-      a:
-        label: "Use a standalone `private` section to group all private helpers at the bottom"
-        policy: "Group all private helper methods under a standalone `private` keyword at the bottom of the class (`EnforcedStyle: group`)."
-        code: |
-          class OrderProcessor
-            def call
-              validate!
+          class TokenGenerator
+            def issue(user)
+              sign_payload(user_id: user.id)
             end
 
             private
 
-            def validate!
-              # ...
+            def sign_payload(payload)
+              JWT.encode(payload, secret_key)
             end
           end
         rubocop:
@@ -710,18 +1221,18 @@ rules:
           cops:
             Style/AccessModifierDeclarations:
               Enabled: true
-              EnforcedStyle: group
+              EnforcedStyle: "group"
       b:
-        label: "Use inline `private def ...` so each method carries its visibility label"
+        label: "Inline private def modifier on each private method signature"
         policy: "Declare visibility inline on each method using `private def method_name` (`EnforcedStyle: inline`)."
         code: |
-          class OrderProcessor
-            def call
-              validate!
+          class TokenGenerator
+            def issue(user)
+              sign_payload(user_id: user.id)
             end
 
-            private def validate!
-              # ...
+            private def sign_payload(payload)
+              JWT.encode(payload, secret_key)
             end
           end
         rubocop:
@@ -729,157 +1240,143 @@ rules:
           cops:
             Style/AccessModifierDeclarations:
               Enabled: true
-              EnforcedStyle: inline
+              EnforcedStyle: "inline"
 
-  - rule_id: class_and_module_nesting
-    category: abstraction_and_methods
-    title: "Namespace Nesting: Explicit Nested Blocks vs Compact (::)"
+  - rule_id: explicit_self_vs_implicit_receiver
+    category: scope_and_indirection
+    title: "Omitting self. vs. Explicit self. Receiver Qualification"
     options:
       a:
-        label: "Use nested `module / class` blocks for clear, unambiguous constant lookup"
-        policy: "Use explicit nested `module` and `class` blocks (`EnforcedStyle: nested`) rather than compact `::` definitions."
+        label: "Implicit receiver; reserve self. for attribute writers only"
+        policy: "Omit redundant `self.` when calling instance methods within the same class; reserve `self.` for attribute writers."
         code: |
-          module Billing
-            class InvoiceGenerator
+          def full_label
+            "#{code}: #{formatted_price}"
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/RedundantSelf:
+              Enabled: true
+      b:
+        label: "Explicit self. receiver to distinguish method calls from local variables"
+        policy: "Use explicit `self.` on internal method calls to distinguish them from local variables."
+        code: |
+          def full_label
+            "#{self.code}: #{self.formatted_price}"
+          end
+        rubocop:
+          mode: partial
+          cops:
+            Style/RedundantSelf:
+              Enabled: false
+
+  - rule_id: alias_method_vs_alias_keyword
+    category: scope_and_indirection
+    title: "alias_method (Dynamic) vs. alias Keyword (Lexical)"
+    options:
+      a:
+        label: "alias_method everywhere (Shopify preference)"
+        policy: "Use `alias_method` consistently everywhere (`EnforcedStyle: prefer_alias_method`)."
+        code: |
+          class Subscription
+            def active?
+              @status == :active
+            end
+            alias_method :enabled?, :active?
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/Alias:
+              Enabled: true
+              EnforcedStyle: "prefer_alias_method"
+      b:
+        label: "alias keyword in lexical class scope (Community preference)"
+        policy: "Prefer the `alias` keyword in lexical class scope (`EnforcedStyle: prefer_alias`)."
+        code: |
+          class Subscription
+            def active?
+              @status == :active
+            end
+            alias enabled? active?
+          end
+        rubocop:
+          mode: builtin
+          cops:
+            Style/Alias:
+              Enabled: true
+              EnforcedStyle: "prefer_alias"
+
+  - rule_id: explicit_methods_vs_dynamic_metaprogramming
+    category: scope_and_indirection
+    title: "Explicit Grep-able Methods vs. define_method Metaprogramming"
+    options:
+      a:
+        label: "Explicit statically searchable def methods (100% grep-able)"
+        policy: "Avoid needless `define_method` or `method_missing` metaprogramming; prefer explicit, statically grep-able `def` declarations."
+        code: |
+          class Order
+            def pending?
+              @status == :pending
+            end
+
+            def paid?
+              @status == :paid
             end
           end
         rubocop:
-          mode: builtin
-          cops:
-            Style/ClassAndModuleChildren:
-              Enabled: true
-              EnforcedStyle: nested
+          mode: policy_only
+          cops: {}
       b:
-        label: "Use compact `class Billing::InvoiceGenerator` to avoid two extra indentation levels"
-        policy: "Use compact `::` namespace definitions (`EnforcedStyle: compact`) to avoid unnecessary indentation levels."
+        label: "Dynamic define_method generation for symmetrical boilerplate"
+        policy: "Use `define_method` to eliminate repetitive symmetrical boilerplate such as state predicates."
         code: |
-          class Billing::InvoiceGenerator
+          class Order
+            %i[pending paid].each do |state|
+              define_method(:"#{state}?") { @status == state }
+            end
+          end
+        rubocop:
+          mode: policy_only
+          cops: {}
+
+  - rule_id: named_match_data_and_english_globals_vs_perl_magic_vars
+    category: scope_and_indirection
+    title: "Explicit MatchData / Named Captures vs. Perl-Style Magic Globals ($1, $?)"
+    options:
+      a:
+        label: "Explicit MatchData with named captures and English globals"
+        policy: "Use `Regexp#match` with named captures and English global variable names (`$CHILD_STATUS`); avoid Perl-style magic globals (`$1`, `$?`)."
+        code: |
+          PATTERN = /\A(?<sku>[A-Z]{3})-(?<batch>\d+)\z/
+
+          def parse_code(input)
+            match = PATTERN.match(input)
+            match && [match[:sku], match[:batch].to_i]
           end
         rubocop:
           mode: builtin
           cops:
-            Style/ClassAndModuleChildren:
+            Style/PerlBackrefs:
               Enabled: true
-              EnforcedStyle: compact
-
-  - rule_id: raise_vs_fail_semantics
-    category: abstraction_and_methods
-    title: "Exception Signaling: Always raise vs Semantic fail/raise"
-    options:
-      a:
-        label: "Use `raise` everywhere to eliminate synonym cognitive overhead"
-        policy: "Use `raise` consistently for all exceptions (`EnforcedStyle: only_raise`); never use `fail`."
-        code: |
-          raise ArgumentError, "Amount must be positive" if amount <= 0
-        rubocop:
-          mode: builtin
-          cops:
-            Style/SignalException:
+            Style/SpecialGlobalVars:
               Enabled: true
-              EnforcedStyle: only_raise
+              EnforcedStyle: "use_english_names"
       b:
-        label: "Use `fail` for new exceptions and `raise` when re-raising inside `rescue`"
-        policy: "Use `fail` when signaling a new exception and reserve `raise` for re-raising inside `rescue` (`EnforcedStyle: semantic`)."
+        label: "Compact Perl-style numbered match globals ($1, $2)"
+        policy: "Compact Perl-style regex globals (`$1`, `$2`, `$?`) are acceptable in concise text-processing code."
         code: |
-          fail ArgumentError, "Amount must be positive" if amount <= 0
-        rubocop:
-          mode: builtin
-          cops:
-            Style/SignalException:
-              Enabled: true
-              EnforcedStyle: semantic
+          def parse_code(input)
+            return unless input =~ /\A([A-Z]{3})-(\d+)\z/
 
-  - rule_id: collection_methods_vocabulary
-    category: data_flow_and_collections
-    title: "Collection Method Vocabulary: Modern (map/select/reduce) vs Aliases (collect/find_all/inject)"
-    options:
-      a:
-        label: "Standardize strictly on modern names (map / select / find / reduce)"
-        policy: "Standardize on `map`, `select`, `find`, and `reduce` (`EnforcedStyle: strict`); avoid aliases like `collect` or `inject`."
-        code: |
-          valid_items = items.select { |item| item.valid? }
-          prices = valid_items.map { |item| item.price }
+            [$1, $2.to_i]
+          end
         rubocop:
           mode: builtin
           cops:
-            Style/CollectionMethods:
-              Enabled: true
-              PreferredMethods:
-                collect: map
-                find_all: select
-                detect: find
-                inject: reduce
-      b:
-        label: "Allow traditional Ruby aliases such as collect / inject"
-        policy: "Standard Ruby enumerable aliases (`collect`, `inject`, `detect`) are acceptable."
-        code: |
-          valid_items = items.find_all { |item| item.valid? }
-          prices = valid_items.collect { |item| item.price }
-        rubocop:
-          mode: builtin
-          cops:
-            Style/CollectionMethods:
+            Style/PerlBackrefs:
               Enabled: false
-
-  - rule_id: hash_syntax_style
-    category: idioms_and_clarity
-    title: "Hash Key-Value Syntax: Ruby 1.9 Symbol Colon vs Hash Rocket (=>)"
-    options:
-      a:
-        label: "Use `key: value` for symbol keys and `=>` for non-symbol keys"
-        policy: "Use Ruby 1.9+ `key: value` syntax for symbol keys (`EnforcedStyle: ruby19`)."
-        code: |
-          options = { timeout: 30, retries: 3 }
-        rubocop:
-          mode: builtin
-          cops:
-            Style/HashSyntax:
+            Style/SpecialGlobalVars:
               Enabled: true
-              EnforcedStyle: ruby19
-      b:
-        label: "Use hash rockets `=>` consistently across all key types"
-        policy: "Use hash rockets (`=>`) consistently across all hash keys (`EnforcedStyle: hash_rockets`)."
-        code: |
-          options = { :timeout => 30, :retries => 3 }
-        rubocop:
-          mode: builtin
-          cops:
-            Style/HashSyntax:
-              Enabled: true
-              EnforcedStyle: hash_rockets
-
-  - rule_id: block_delimiters_style
-    category: idioms_and_clarity
-    title: "Block Delimiters: Line-Count ({} / do...end) vs Semantic Distinction"
-    options:
-      a:
-        label: "Strict line-count rule: `{ ... }` for single-line and `do ... end` for multi-line"
-        policy: "Use `{ ... }` for single-line blocks and `do ... end` for multi-line blocks (`EnforcedStyle: line_count_based`)."
-        code: |
-          names = users.map { |user| user.name }
-
-          users.each do |user|
-            sync_profile(user)
-            send_welcome_email(user)
-          end
-        rubocop:
-          mode: builtin
-          cops:
-            Style/BlockDelimiters:
-              Enabled: true
-              EnforcedStyle: line_count_based
-      b:
-        label: "Semantic distinction: `{ ... }` for return-value transforms and `do ... end` for side effects"
-        policy: "Use `{ ... }` when the block's return value is used and `do ... end` for side-effect-only blocks (`EnforcedStyle: semantic`)."
-        code: |
-          names = users.map { |user|
-            user.full_name
-          }
-
-          users.each do |user| send_welcome_email(user) end
-        rubocop:
-          mode: builtin
-          cops:
-            Style/BlockDelimiters:
-              Enabled: true
-              EnforcedStyle: semantic
+              EnforcedStyle: "use_perl_names"

@@ -1,163 +1,213 @@
 ---
 ui:
-  prompt_choice: '请选择 [a/b/n(无偏好)/q(退出)]: '
-  invalid_choice: '无效选项，请输入 a、b、n 或 q: '
-  all_answered: 所有规则均已回答。使用 --all 重新作答，或使用 --rule RULE_ID 更新单条规则。
-  progress_saved: 进度已保存，退出引导会话。
+  prompt_choice: "请选择 [a/b/n(无偏好)/q(退出)]: "
+  invalid_choice: "无效选项，请输入 a、b、n 或 q: "
+  all_answered: "所有规则均已回答。使用 --all 重新作答，或使用 --rule RULE_ID 更新单条规则。"
+  progress_saved: "进度已保存，退出引导会话。"
 categories:
-  branching_and_flow: 分支与控制流
-  conditions_and_truthiness: 条件与真值判断
-  abstraction_and_methods: 抽象与方法设计
-  data_flow_and_collections: 数据流与集合操作
-  idioms_and_clarity: 惯用法与清晰度
+  control_flow_and_branching: "控制流与分支清晰度"
+  functional_and_block_idioms: "函数式与 Block 惯用法"
+  data_and_object_modeling: "数据、状态与对象建模"
+  error_handling_and_contracts: "错误处理、空值语义与契约"
+  scope_and_indirection: "作用域、模块化与间接层"
 rules:
-  mutually_exclusive_branches:
-    title: 互斥业务结果的表达
+  guard_clauses_vs_nested_conditionals:
+    title: "卫语句（Early Return）vs 单出口嵌套条件"
     options:
-      a: 显式 if/else 分支
-      b: Early Return / Guard Clause
-  modifier_if_usage:
-    title: 单行后置条件（Modifier if）
+      a: "使用卫语句提前返回，拉平缩进层级"
+      b: "使用单出口嵌套 if/else，保持前置条件结构可见"
+  modifier_conditionals_vs_block_conditionals:
+    title: "后置条件修饰符（Modifier if/unless）vs 块级 if ... end"
     options:
-      a: 始终使用块级 if ... end，先看条件再看动作
-      b: 单行操作优先使用后置 if
+      a: "单行条件优先使用后置 if/unless"
+      b: "始终使用块级 if ... end，先看条件再看动作"
   unless_keyword:
-    title: unless 关键字的使用边界
+    title: "unless 关键字的使用边界"
     options:
-      a: 避免 unless，统一用 if ! 或正向语义方法
-      b: 单条件否定优先使用 unless
-  explicit_boolean_condition:
-    title: 显式布尔判断 vs 隐式 Truthy/Falsy
-    options:
-      a: 显式布尔表达式，明确区分 nil 与 false
-      b: 利用 Ruby 隐式 truthy/falsy
+      a: "避免使用 unless，统一用 if 配合正向谓词或显式否定"
+      b: "简单单条件否定优先使用 unless"
   no_double_negative:
-    title: 禁止双重否定
+    title: "禁止双重否定"
     options:
-      a: 始终转为正向语义判断
-      b: 允许 unless ... empty? / if !...empty?
-  compound_condition_extraction:
-    title: 复杂复合条件的可读性
-    options:
-      a: 超过 2 个条件时，提取为语义化变量或私有谓词方法
-      b: 直接内联在 if 语句中
-  method_length_granularity:
-    title: 方法长度与拆解粒度
-    options:
-      a: 严格小方法：超过 ~10 行即拆分为语义化的 private helper
-      b: 允许 20-30 行内联，减少在多个 private 方法间来回跳转
-  explicit_vs_implicit_return:
-    title: 方法结尾的 return
-    options:
-      a: 依赖 Ruby 隐式返回，仅在提前退出时写 return
-      b: 显式写出 return，明确标注方法出口
-  keyword_arguments:
-    title: 多参数方法的传参方式
-    options:
-      a: 2 个及以上参数优先使用关键字参数，调用处自带语义
-      b: 使用位置参数，调用更简洁
-  intermediate_variables_vs_chaining:
-    title: 中间变量 vs 链式调用
-    options:
-      a: 给关键中间结果命名，降低单行心智负荷
-      b: 使用紧凑的链式调用
-  explicit_block_vs_symbol_to_proc:
-    title: 显式 Block 参数 vs &:method 简写
-    options:
-      a: 显式写出迭代变量名，一眼看出集合里装的是什么对象
-      b: 单方法调用优先使用 &:method 简写
-  explicit_loop_vs_reduce:
-    title: 聚合计算：显式累加 vs reduce/inject
-    options:
-      a: 用 each 显式累加或 each_with_object，状态变化一目了然
-      b: 使用函数式的 reduce / inject 聚合
-  immutable_return_vs_bang_mutation:
-    title: 集合变换：返回新对象 vs 原地修改（!）
-    options:
-      a: 始终返回新集合，避免原地修改带来的副作用追踪成本
-      b: 允许使用 ! 方法原地修改以减少内存分配
-  hash_fetch_vs_bracket:
-    title: Hash 取值与默认值处理
-    options:
-      a: 使用 fetch 显式声明键缺失时的行为，不混淆 nil 与键不存在
-      b: 使用 [] 配合 || 兜底，写法更紧凑
-  separate_select_map_vs_filter_map:
-    title: 过滤并转换：拆成两步 vs filter_map
-    options:
-      a: 把“过滤”和“转换”拆成两个清晰步骤
-      b: 用 filter_map 一次遍历完成过滤和转换
-  if_else_vs_ternary:
-    title: 简单二选一赋值：块级 if/else vs 三元运算符
-    options:
-      a: 统一用块级 if/else，拒绝单行三元运算符的视觉扫描压力
-      b: '简短赋值优先使用三元运算符 ?:'
-  explicit_nil_check_vs_safe_navigation:
-    title: 深层取值的空值处理
-    options:
-      a: 显式检查 nil，清楚暴露每一层可能为空的边界
-      b: 使用安全导航链 &. 简化判空
-  explicit_init_vs_or_equals_memoization:
-    title: 延迟初始化：if ... nil? vs ||=
-    options:
-      a: 显式判断 nil 再赋值，避免 false 被误判
-      b: 使用 Ruby 惯用的 ||= 记忆化
-  explicit_vs_implicit_self:
-    title: 实例内部调用自身方法
-    options:
-      a: 尽量不写 self.，保持 Ruby 简洁风格
-      b: 显式写 self.，一眼区分方法调用与局部变量
-  standard_array_vs_percent_literals:
-    title: 字符串/符号数组字面量
-    options:
-      a: 使用标准数组写法 ["a", "b"]，跨语言零认知切换
-      b: 使用 Ruby 的 %w[] / %i[] 简写
-  empty_line_after_guard_clause:
-    title: 卫语句后是否强制空行分隔主流程
-    options:
-      a: 卫语句后必须留空行，视觉上隔离异常退出与主业务流
-      b: 紧凑排列，不强制插入空行
-  case_indentation_and_structure:
-    title: case/when 分支的缩进对齐方式
-    options:
-      a: when 与 case 齐平（不额外缩进），减少右移层级
-      b: when 相对 case 缩进一级，强化从属层级
-  and_or_logical_operators:
-    title: 逻辑运算符：&& / || vs and / or
-    options:
-      a: 严格只用符号运算符 && / ||，避免低优先级陷阱
-      b: 条件里用 && / ||，控制流跳转（如 render ... and return）允许用 and / or
+      a: "始终改写为正向谓词判断（如 items.any?）"
+      b: "允许使用 unless ... empty? 或 if !...empty?"
   negated_if_else_order:
-    title: if/else 存在否定条件时的分支顺序
+    title: "if/else 存在否定条件时的分支顺序"
     options:
-      a: 拒绝 if !cond ... else，强制把正向分支放前面
-      b: 允许按业务主次把异常/否定分支写在 if 的第一分支
-  access_modifier_style:
-    title: private 私有方法的声明风格
+      a: "拒绝 if !cond ... else，强制把正向分支放前面"
+      b: "允许按业务主次把异常/否定分支写在第一分支"
+  compound_condition_extraction:
+    title: "复杂复合条件的可读性"
     options:
-      a: 使用块级 `private` 分隔线，把所有私有 helper 集中放在类底部
-      b: 使用内联 `private def ...`，每个方法自带可见性标签
-  class_and_module_nesting:
-    title: 命名空间嵌套：展开式嵌套 vs 紧凑式（::）
+      a: "超过 2 个子条件时，提取为语义化变量或私有谓词方法"
+      b: "直接内联在 if 语句中，不额外提取变量"
+  implicit_vs_explicit_return:
+    title: "隐式末尾返回 vs 显式 return"
     options:
-      a: 展开式 `module / class` 嵌套，常量查找路径清晰无歧义
-      b: 紧凑式 `class Billing::InvoiceGenerator`，减少整文件两层缩进
-  raise_vs_fail_semantics:
-    title: 抛出异常的关键字：统一用 raise vs 区分 fail/raise
+      a: "依赖 Ruby 隐式返回，仅在提前退出时写 return"
+      b: "显式写出 return，明确标注返回值出口"
+  ternary_vs_if_else_expression:
+    title: "三元运算符（?:）vs 块级 if/else 表达式"
     options:
-      a: 全代码库统一使用 `raise`，消除同义词心智负担
-      b: 首次抛错用 `fail`，在 rescue 中重新抛出用 `raise`
-  collection_methods_vocabulary:
-    title: 集合方法命名：现代命名（map/select/reduce）vs 传统别名（collect/find_all/inject）
+      a: "简短二选一值优先使用三元运算符 ?:"
+      b: "统一使用多行 if/else/end，避免三元运算符视觉扫描压力"
+  conditional_assignment_vs_branch_assignment:
+    title: "表达式赋值（x = if）vs 分支内分别赋值"
     options:
-      a: 严格统一使用现代命名（map / select / detect / reduce）
-      b: 允许混用 collect / inject 等 Ruby 传统别名
-  hash_syntax_style:
-    title: Hash 键值对写法：新式符号冒号 vs 火箭符（=>）
+      a: "表达式赋值（变量只声明一次，保证每条分支都返回结果）"
+      b: "在每个分支内部显式赋值（命令式直觉）"
+  case_dispatch_vs_if_elsif_comparisons:
+    title: "case/when（隐式 === 分发）vs 显式 if/elsif 比较"
     options:
-      a: 'Symbol 键使用新式 `key: value`，非 Symbol 键用 `=>`'
-      b: 全量统一使用火箭符 `=>`，键值分隔符在所有类型下保持一致
+      a: "使用 case/when 分发，简洁归类多值分支"
+      b: "使用显式 if/elsif，让 == / is_a? 比较语义一目了然"
+  symbolic_vs_english_boolean_operators:
+    title: "严格符号逻辑运算符 &&/|| vs 控制流 and/or"
+    options:
+      a: "全代码库严格只用 &&/||/!，彻底规避优先级陷阱"
+      b: "条件中用 &&/||，允许在控制流跳转中使用 or/and（如 find or return）"
+  symbol_to_proc_vs_explicit_block:
+    title: "&:method 简写 vs 显式具名 Block 参数"
+    options:
+      a: "单方法调用优先使用 &:method 简写"
+      b: "显式写出块参数名，一眼看出集合元素的领域类型"
+  anonymous_block_params_vs_named_params:
+    title: "匿名块参数（_1 / Ruby 3.4 it）vs 显式具名参数"
+    options:
+      a: "单行简短转换允许使用匿名参数 it / _1"
+      b: "始终使用显式具名块参数（|line_item|），提供自文档化语义"
+  endless_methods_vs_standard_def_end:
+    title: "无尽方法（def foo = ...）vs 标准 def ... end"
+    options:
+      a: "单行简单方法允许使用无尽方法（def foo = ...）"
+      b: "始终使用标准 def ... end，保持方法边界统一且 Diff 干净"
+  stabby_lambda_vs_lambda_keyword:
+    title: "统一箭头 Lambda（->）vs 多行使用 lambda do ... end"
+    options:
+      a: "单行与多行统一使用箭头语法 ->"
+      b: "多行使用 lambda do ... end，单行使用 ->"
   block_delimiters_style:
-    title: Block 定界符：单行 `{}` / 多行 `do...end` vs 语义区分
+    title: "Block 定界符：按行数（{} / do...end）vs 按语义区分"
     options:
-      a: 严格按行数区分：单行用 `{ ... }`，多行用 `do ... end`
-      b: 按语义区分：有返回值转换用 `{ ... }`，纯副作用操作用 `do ... end`
+      a: "严格按行数区分：单行用 { ... }，多行用 do ... end"
+      b: "按语义区分：有返回值转换用 { ... }，纯副作用操作用 do ... end"
+  tap_and_then_pipelines_vs_intermediate_vars:
+    title: "tap/then 链式管道 vs 具名中间变量"
+    options:
+      a: "使用 tap / then 链式管道表达连续数据流，减少临时变量"
+      b: "拆分为具名中间变量，为每一步状态提供清晰的阅读锚点"
+  functional_folding_vs_imperative_accumulation:
+    title: "函数式聚合（each_with_object / reduce）vs 显式 .each 累加"
+    options:
+      a: "使用函数式 each_with_object / reduce，把累加器限制在单表达式内"
+      b: "先声明累加器再用 .each 遍历，免去记忆块参数顺序的负担"
+  separate_select_map_vs_filter_map:
+    title: "过滤并转换：拆成 select + map 两步 vs filter_map"
+    options:
+      a: "将过滤（select）与转换（map）拆成两个独立步骤"
+      b: "使用 filter_map 一次遍历同时完成过滤与转换"
+  pattern_matching_vs_imperative_destructuring:
+    title: "Ruby 3 模式匹配（case ... in）vs 显式类型与键检查"
+    options:
+      a: "使用 case ... in 结构化模式匹配，像 Schema 一样校验并解构嵌套数据"
+      b: "使用显式 if 与键取值，避免隐式变量绑定与模式匹配语法门槛"
+  hash_value_omission_vs_explicit_key_values:
+    title: "Ruby 3.1 Hash 值省略简写（{ id: }）vs 显式键值对（{ id: id }）"
+    options:
+      a: "键名与变量名一致时使用值省略简写（{ order_id: }）"
+      b: "始终显式写出 key: value，保持键与值的清晰边界"
+  struct_and_data_vs_explicit_classes:
+    title: "Data.define / Struct.new 值对象 vs 显式 class 定义"
+    options:
+      a: "使用 Data.define / Struct.new 快速声明不可变值对象"
+      b: "使用显式 class + attr_reader + initialize，避免隐式生成方法"
+  class_self_block_vs_def_self_methods:
+    title: "类方法定义：分组 class << self 块 vs 逐个 def self."
+    options:
+      a: "使用分组 class << self 块集中定义类方法（Shopify 偏好）"
+      b: "每个类方法显式写 def self.，滚动阅读时一眼识别作用域（社区偏好）"
+  extend_self_vs_module_function:
+    title: "无状态工具模块：extend self vs module_function"
+    options:
+      a: "使用 extend self，保持普通类一致的可见性规则（Shopify 偏好）"
+      b: "使用 module_function，避免混入后污染宿主类的公开 API（社区偏好）"
+  nested_namespaces_vs_compact_colon_children:
+    title: "命名空间嵌套：展开式 module/class 嵌套 vs 紧凑式 ::"
+    options:
+      a: "展开式 module / class 嵌套，常量查找路径清晰无歧义"
+      b: "紧凑式 class Billing::Invoice，减少整文件缩进层级"
+  keyword_arguments_vs_positional_defaults:
+    title: "多参数方法：关键字参数 vs 位置默认参数"
+    options:
+      a: "优先使用关键字参数，调用处自带语义（尤其是布尔开关）"
+      b: "使用位置参数配合默认值，保持调用简洁"
+  immutable_transformations_vs_in_place_mutation:
+    title: "集合与数据变换：不可变返回新对象 vs 原地修改（!）"
+    options:
+      a: "始终返回新对象，避免追踪原地修改带来的隐蔽副作用"
+      b: "允许使用 ! 方法原地修改以减少中间对象分配"
+  double_negation_vs_explicit_boolean_check:
+    title: "双重取反（!!）强转布尔 vs 显式 !nil? 判断"
+    options:
+      a: "使用 !! 简洁强转为严格 true/false 布尔值"
+      b: "使用显式 !value.nil?，明确区分“存在性判断”与隐式真值"
+  safe_navigation_chains_vs_explicit_nil_checks:
+    title: "安全导航链（&.）vs 显式 nil 守卫"
+    options:
+      a: "使用安全导航链 &. 简洁穿越多层可空对象"
+      b: "显式检查 nil 并配合严格点号调用，清楚暴露每一层可空边界"
+  hash_fetch_vs_bracket_access:
+    title: "严格 Hash#fetch 契约 vs 宽松 hash[:key] || 默认值"
+    options:
+      a: "使用 Hash#fetch 显式声明键缺失行为，不混淆 nil 与键不存在"
+      b: "使用 [] 配合 || 兜底，写法更紧凑"
+  fail_fast_contracts_vs_defensive_guards:
+    title: "Fail-Fast 契约信任 vs 防御性边界检查（Shopify 独有）"
+    options:
+      a: "信任调用方契约、快速失败，不写冗余防御性判空（Shopify 偏好）"
+      b: "在方法入口做防御性 nil 与类型校验，保证方法独立安全"
+  implicit_method_rescue_vs_explicit_begin_end:
+    title: "方法级隐式 rescue vs 显式 begin ... rescue ... end"
+    options:
+      a: "使用与 def 对齐的方法级隐式 rescue，减少一层缩进"
+      b: "使用显式 begin ... rescue ... end，清晰框定异常捕获范围"
+  inline_rescue_modifier_vs_explicit_rescue_block:
+    title: "显式指定异常类 rescue vs 行内 rescue 修饰符"
+    options:
+      a: "显式捕获具体异常类（rescue SpecificError），不吞掉意外 Bug"
+      b: "简单解析兜底允许使用单行内联 rescue 修饰符"
+  raise_only_vs_semantic_fail_and_raise:
+    title: "抛出异常关键字：统一用 raise vs 语义区分 fail / raise"
+    options:
+      a: "全代码库统一使用 raise，消除同义词心智负担"
+      b: "首次抛错用 fail，在 rescue 中重新抛出用 raise"
+  single_level_abstraction_vs_linear_methods:
+    title: "单一抽象层级小方法（SLAP）vs 线性内联方法（Shopify 独有）"
+    options:
+      a: "遵循 SLAP 拆分为语义化小方法，主方法像目录大纲一样易读（Shopify 偏好）"
+      b: "允许 20-30 行线性内联，一屏看完完整逻辑、减少跳转疲劳"
+  inline_vs_grouped_access_modifiers:
+    title: "private 私有方法声明：分组区块 vs 内联 private def"
+    options:
+      a: "使用块级 private 分隔线，把所有私有方法集中放在类底部"
+      b: "使用内联 private def，每个方法自带可见性标签、无需向上翻找"
+  explicit_self_vs_implicit_receiver:
+    title: "实例内部调用自身方法：省略 self. vs 显式 self."
+    options:
+      a: "省略多余的 self.，仅在调用 setter 时显式写出"
+      b: "显式写出 self.，一眼区分实例方法调用与局部变量"
+  alias_method_vs_alias_keyword:
+    title: "方法别名：alias_method vs alias 关键字"
+    options:
+      a: "统一使用 alias_method，遵循标准方法语法与动态派发（Shopify 偏好）"
+      b: "类作用域中使用轻量的 alias 关键字（社区偏好）"
+  explicit_methods_vs_dynamic_metaprogramming:
+    title: "显式可搜索方法 vs define_method 动态元编程"
+    options:
+      a: "显式定义每个 def 方法，保证 100% 可 grep 与 IDE 直接跳转"
+      b: "对高度对称的样板方法允许使用 define_method 动态生成"
+  named_match_data_and_english_globals_vs_perl_magic_vars:
+    title: "具名 MatchData 与英文全局变量 vs Perl 魔法全局变量（$1, $?）"
+    options:
+      a: "使用显式 MatchData 具名捕获与英文全局变量，拒绝神秘符号变量"
+      b: "允许使用紧凑的 Perl 风格捕获变量（$1, $2）"
