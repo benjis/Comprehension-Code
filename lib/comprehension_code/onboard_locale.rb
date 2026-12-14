@@ -15,12 +15,12 @@ module ComprehensionCode
     }.freeze
 
     class << self
-      def load(lang: DEFAULT_LANGUAGE, language: "ruby", locales_dir: DEFAULT_LOCALES_DIR)
+      def load(lang: DEFAULT_LANGUAGE, language: "ruby", version: 1, locales_dir: DEFAULT_LOCALES_DIR)
         validate_lang!(lang)
         if lang == "en"
           default
         else
-          data = load_zh_data(language: language, locales_dir: locales_dir)
+          data = load_locale_data(lang: lang, language: language, version: version, locales_dir: locales_dir)
           new(lang: lang, data: data)
         end
       end
@@ -38,8 +38,8 @@ module ComprehensionCode
         end
       end
 
-      def load_zh_data(language:, locales_dir:)
-        path = File.join(locales_dir, "#{language}_zh.yml")
+      def load_locale_data(lang:, language:, version:, locales_dir:)
+        path = File.join(locales_dir, "#{language}_v#{version}_#{lang}.yml")
         raw = YAML.safe_load_file(path, aliases: false)
         validate_locale_payload!(raw: raw, path: path)
       rescue SystemCallError, Psych::Exception => e

@@ -44,14 +44,27 @@ RSpec.describe ComprehensionCode::OnboardLocale do
       expect(locale.ui(:invalid_choice)).to eq("Invalid choice. Enter a, b, n, or q: ")
     end
 
-    it "loads Chinese locale from ruby_zh.yml and translates categories, rules, options, and UI prompts" do
-      locale = described_class.load(lang: "zh", language: "ruby")
+    it "loads Chinese locale from ruby_v1_zh.yml and translates categories, rules, options, and UI prompts" do
+      locale = described_class.load(lang: "zh", language: "ruby", version: 1)
 
       expect(locale.lang).to eq("zh")
       expect(locale.category_name(category)).to eq("分支与控制流")
       expect(locale.rule_title(rule)).to eq("互斥业务结果的表达")
       expect(locale.option_label(rule_id: rule.rule_id, option: option_a)).to eq("显式 if/else 分支")
       expect(locale.ui(:prompt_choice)).to eq("请选择 [a/b/n(无偏好)/q(退出)]: ")
+    end
+
+    it "resolves custom versioned locale filenames such as ruby_v2_zh.yml" do
+      Dir.mktmpdir do |dir|
+        File.write(
+          File.join(dir, "ruby_v2_zh.yml"),
+          YAML.dump("ui" => { "prompt_choice" => "v2 prompt: " })
+        )
+
+        locale = described_class.load(lang: "zh", language: "ruby", version: 2, locales_dir: dir)
+
+        expect(locale.ui(:prompt_choice)).to eq("v2 prompt: ")
+      end
     end
 
     it "falls back to base catalog strings when IDs are absent from the locale file" do
@@ -84,12 +97,12 @@ RSpec.describe ComprehensionCode::OnboardLocale do
           described_class.load(lang: "zh", language: "ruby", locales_dir: dir)
         end.to raise_error(ComprehensionCode::CommandError, /locale file/i)
 
-        File.write(File.join(dir, "ruby_zh.yml"), "not: [valid")
+        File.write(File.join(dir, "ruby_v1_zh.yml"), "not: [valid")
         expect do
           described_class.load(lang: "zh", language: "ruby", locales_dir: dir)
         end.to raise_error(ComprehensionCode::CommandError, /locale file/i)
 
-        File.write(File.join(dir, "ruby_zh.yml"), YAML.dump(["unexpected_array"]))
+        File.write(File.join(dir, "ruby_v1_zh.yml"), YAML.dump(["unexpected_array"]))
         expect do
           described_class.load(lang: "zh", language: "ruby", locales_dir: dir)
         end.to raise_error(ComprehensionCode::CommandError, /locale file/i)

@@ -56,7 +56,7 @@ module ComprehensionCode
                   desc: "Onboarding prompt language (en or zh)"
     def onboard
       catalog, profile = load_context
-      locale = OnboardLocale.load(lang: options[:lang], language: catalog.language)
+      locale = OnboardLocale.load(lang: options[:lang], language: catalog.language, version: catalog.version)
       prompter = OnboardPrompter.new(locale: locale)
       OnboardCommand.new(
         catalog: catalog,
