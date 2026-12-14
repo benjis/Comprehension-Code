@@ -2,7 +2,7 @@
 
 - **Target**: `ComprehensionCode::OnboardCommand#call` ([onboard_command.rb](file:///Users/benjis/Sources/Comprehension-Code/lib/comprehension_code/onboard_command.rb#L15-L23))
 - **Source Commit / Ref**: `d87815b4e02d373bde033cc0cea4f186c9ff05ef` (`feat/implementation/bilingual-onboarding-and-prompter-ux`)
-- **Generated At**: `2026-12-14T14:43:00+11:00`
+- **Generated At**: `2026-12-14T14:50:15+11:00`
 
 ## 1. Global Mental Model
 
@@ -46,18 +46,19 @@ flowchart TD
 
 ```ruby
 def call
+  # Fail fast on conflicting flags (--all + --rule) or unknown rule IDs before prompting or touching disk.
   validate_mode!
   rules = select_target_rules
+  # Explicit if/else separates active onboarding from the already-completed hint without triggering export.
   if rules.any?
+    # Export runs only when complete_session? returns true (no :quit).
     export_artifacts if complete_session?(rules)
   else
+    # Uses the active prompter locale for UI feedback while keeping exported artifacts English.
     @prompter.info(@prompter.locale.ui(:all_answered))
   end
 end
 ```
-
-- **Validation before selection**: `validate_mode!` rejects `--all` combined with `--rule` and rejects unknown `--rule` IDs before any prompt or file write occurs.
-- **Explicit `if/else` outcome**: When `rules` is empty (all rules already answered in default incremental mode), it prints the localized `:all_answered` hint instead of triggering an export.
 
 ### Session Loop, Category Lookup & Atomic Save ([onboard_command.rb](file:///Users/benjis/Sources/Comprehension-Code/lib/comprehension_code/onboard_command.rb#L50-L75))
 
@@ -65,24 +66,25 @@ end
 def complete_session?(rules)
   rules.each_with_index do |rule, index|
     choice = prompt_rule(rule: rule, index: index + 1, total: rules.length)
+    # Quitting with q or EOF preserves all prior answers already saved and aborts export by returning false.
     if choice == :quit
       @prompter.info(@prompter.locale.ui(:progress_saved))
       return false
     end
+    # Persists each answer immediately (in-memory record + atomic file rename) so mid-session quits lose nothing.
     save_choice(rule_id: rule.rule_id, choice: choice)
   end
   true
 end
 
 def prompt_rule(rule:, index:, total:)
+  # Resolves the Category object from @catalog; nil is tolerated for custom/synthetic catalogs without matching categories.
   category = @catalog.find_category(rule.category)
+  # Translates only the display category name via @prompter.locale; @catalog itself stays pure English for ExportCommand.
   category_name = category.nil? ? nil : @prompter.locale.category_name(category)
   @prompter.prompt(rule: rule, index: index, total: total, category_name: category_name)
 end
 ```
-
-- **Per-answer persistence**: `save_choice` calls `@profile.record` and `@profile.save` inside the loop after each answer, so quitting with `q` or EOF on rule `k` never loses answers `1..k-1`.
-- **Locale isolation**: `prompt_rule` reads `@prompter.locale` for display-only `category_name` translation, while `export_artifacts` passes the base English `@catalog` to `ExportCommand`.
 
 ## 4. Comprehension Gotchas
 
