@@ -1,0 +1,163 @@
+---
+ui:
+  prompt_choice: '请选择 [a/b/n(无偏好)/q(退出)]: '
+  invalid_choice: '无效选项，请输入 a、b、n 或 q: '
+  all_answered: 所有规则均已回答。使用 --all 重新作答，或使用 --rule RULE_ID 更新单条规则。
+  progress_saved: 进度已保存，退出引导会话。
+categories:
+  branching_and_flow: 分支与控制流
+  conditions_and_truthiness: 条件与真值判断
+  abstraction_and_methods: 抽象与方法设计
+  data_flow_and_collections: 数据流与集合操作
+  idioms_and_clarity: 惯用法与清晰度
+rules:
+  mutually_exclusive_branches:
+    title: 互斥业务结果的表达
+    options:
+      a: 显式 if/else 分支
+      b: Early Return / Guard Clause
+  modifier_if_usage:
+    title: 单行后置条件（Modifier if）
+    options:
+      a: 始终使用块级 if ... end，先看条件再看动作
+      b: 单行操作优先使用后置 if
+  unless_keyword:
+    title: unless 关键字的使用边界
+    options:
+      a: 避免 unless，统一用 if ! 或正向语义方法
+      b: 单条件否定优先使用 unless
+  explicit_boolean_condition:
+    title: 显式布尔判断 vs 隐式 Truthy/Falsy
+    options:
+      a: 显式布尔表达式，明确区分 nil 与 false
+      b: 利用 Ruby 隐式 truthy/falsy
+  no_double_negative:
+    title: 禁止双重否定
+    options:
+      a: 始终转为正向语义判断
+      b: 允许 unless ... empty? / if !...empty?
+  compound_condition_extraction:
+    title: 复杂复合条件的可读性
+    options:
+      a: 超过 2 个条件时，提取为语义化变量或私有谓词方法
+      b: 直接内联在 if 语句中
+  method_length_granularity:
+    title: 方法长度与拆解粒度
+    options:
+      a: 严格小方法：超过 ~10 行即拆分为语义化的 private helper
+      b: 允许 20-30 行内联，减少在多个 private 方法间来回跳转
+  explicit_vs_implicit_return:
+    title: 方法结尾的 return
+    options:
+      a: 依赖 Ruby 隐式返回，仅在提前退出时写 return
+      b: 显式写出 return，明确标注方法出口
+  keyword_arguments:
+    title: 多参数方法的传参方式
+    options:
+      a: 2 个及以上参数优先使用关键字参数，调用处自带语义
+      b: 使用位置参数，调用更简洁
+  intermediate_variables_vs_chaining:
+    title: 中间变量 vs 链式调用
+    options:
+      a: 给关键中间结果命名，降低单行心智负荷
+      b: 使用紧凑的链式调用
+  explicit_block_vs_symbol_to_proc:
+    title: 显式 Block 参数 vs &:method 简写
+    options:
+      a: 显式写出迭代变量名，一眼看出集合里装的是什么对象
+      b: 单方法调用优先使用 &:method 简写
+  explicit_loop_vs_reduce:
+    title: 聚合计算：显式累加 vs reduce/inject
+    options:
+      a: 用 each 显式累加或 each_with_object，状态变化一目了然
+      b: 使用函数式的 reduce / inject 聚合
+  immutable_return_vs_bang_mutation:
+    title: 集合变换：返回新对象 vs 原地修改（!）
+    options:
+      a: 始终返回新集合，避免原地修改带来的副作用追踪成本
+      b: 允许使用 ! 方法原地修改以减少内存分配
+  hash_fetch_vs_bracket:
+    title: Hash 取值与默认值处理
+    options:
+      a: 使用 fetch 显式声明键缺失时的行为，不混淆 nil 与键不存在
+      b: 使用 [] 配合 || 兜底，写法更紧凑
+  separate_select_map_vs_filter_map:
+    title: 过滤并转换：拆成两步 vs filter_map
+    options:
+      a: 把“过滤”和“转换”拆成两个清晰步骤
+      b: 用 filter_map 一次遍历完成过滤和转换
+  if_else_vs_ternary:
+    title: 简单二选一赋值：块级 if/else vs 三元运算符
+    options:
+      a: 统一用块级 if/else，拒绝单行三元运算符的视觉扫描压力
+      b: '简短赋值优先使用三元运算符 ?:'
+  explicit_nil_check_vs_safe_navigation:
+    title: 深层取值的空值处理
+    options:
+      a: 显式检查 nil，清楚暴露每一层可能为空的边界
+      b: 使用安全导航链 &. 简化判空
+  explicit_init_vs_or_equals_memoization:
+    title: 延迟初始化：if ... nil? vs ||=
+    options:
+      a: 显式判断 nil 再赋值，避免 false 被误判
+      b: 使用 Ruby 惯用的 ||= 记忆化
+  explicit_vs_implicit_self:
+    title: 实例内部调用自身方法
+    options:
+      a: 尽量不写 self.，保持 Ruby 简洁风格
+      b: 显式写 self.，一眼区分方法调用与局部变量
+  standard_array_vs_percent_literals:
+    title: 字符串/符号数组字面量
+    options:
+      a: 使用标准数组写法 ["a", "b"]，跨语言零认知切换
+      b: 使用 Ruby 的 %w[] / %i[] 简写
+  empty_line_after_guard_clause:
+    title: 卫语句后是否强制空行分隔主流程
+    options:
+      a: 卫语句后必须留空行，视觉上隔离异常退出与主业务流
+      b: 紧凑排列，不强制插入空行
+  case_indentation_and_structure:
+    title: case/when 分支的缩进对齐方式
+    options:
+      a: when 与 case 齐平（不额外缩进），减少右移层级
+      b: when 相对 case 缩进一级，强化从属层级
+  and_or_logical_operators:
+    title: 逻辑运算符：&& / || vs and / or
+    options:
+      a: 严格只用符号运算符 && / ||，避免低优先级陷阱
+      b: 条件里用 && / ||，控制流跳转（如 render ... and return）允许用 and / or
+  negated_if_else_order:
+    title: if/else 存在否定条件时的分支顺序
+    options:
+      a: 拒绝 if !cond ... else，强制把正向分支放前面
+      b: 允许按业务主次把异常/否定分支写在 if 的第一分支
+  access_modifier_style:
+    title: private 私有方法的声明风格
+    options:
+      a: 使用块级 `private` 分隔线，把所有私有 helper 集中放在类底部
+      b: 使用内联 `private def ...`，每个方法自带可见性标签
+  class_and_module_nesting:
+    title: 命名空间嵌套：展开式嵌套 vs 紧凑式（::）
+    options:
+      a: 展开式 `module / class` 嵌套，常量查找路径清晰无歧义
+      b: 紧凑式 `class Billing::InvoiceGenerator`，减少整文件两层缩进
+  raise_vs_fail_semantics:
+    title: 抛出异常的关键字：统一用 raise vs 区分 fail/raise
+    options:
+      a: 全代码库统一使用 `raise`，消除同义词心智负担
+      b: 首次抛错用 `fail`，在 rescue 中重新抛出用 `raise`
+  collection_methods_vocabulary:
+    title: 集合方法命名：现代命名（map/select/reduce）vs 传统别名（collect/find_all/inject）
+    options:
+      a: 严格统一使用现代命名（map / select / detect / reduce）
+      b: 允许混用 collect / inject 等 Ruby 传统别名
+  hash_syntax_style:
+    title: Hash 键值对写法：新式符号冒号 vs 火箭符（=>）
+    options:
+      a: 'Symbol 键使用新式 `key: value`，非 Symbol 键用 `=>`'
+      b: 全量统一使用火箭符 `=>`，键值分隔符在所有类型下保持一致
+  block_delimiters_style:
+    title: Block 定界符：单行 `{}` / 多行 `do...end` vs 语义区分
+    options:
+      a: 严格按行数区分：单行用 `{ ... }`，多行用 `do ... end`
+      b: 按语义区分：有返回值转换用 `{ ... }`，纯副作用操作用 `do ... end`

@@ -22,6 +22,10 @@ module ComprehensionCode
       @rules_by_id[rule_id]
     end
 
+    def find_category(category_id)
+      @categories.find { |category| category.id == category_id }
+    end
+
     def find_rules_by_category(category_id)
       @rules.select { |rule| rule.category == category_id }.freeze
     end

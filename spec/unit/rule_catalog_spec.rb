@@ -113,6 +113,26 @@ RSpec.describe ComprehensionCode::RuleCatalog do
     end
   end
 
+  describe "#find_category" do
+    subject(:catalog) do
+      described_class.new(
+        version: 1,
+        language: "ruby",
+        categories: categories,
+        rules: [rule_one, rule_two]
+      )
+    end
+
+    it "returns the matching Category for an existing category_id" do
+      expect(catalog.find_category("clarity")).to eq(categories[1])
+    end
+
+    it "returns nil when category_id does not exist or is nil" do
+      expect(catalog.find_category("missing")).to be_nil
+      expect(catalog.find_category(nil)).to be_nil
+    end
+  end
+
   describe "#find_rules_by_category" do
     subject(:catalog) do
       described_class.new(

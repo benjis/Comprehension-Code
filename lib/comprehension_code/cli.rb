@@ -52,13 +52,18 @@ module ComprehensionCode
     desc "onboard", "Run interactive rule preference questionnaire"
     option :all, type: :boolean, default: false, desc: "Prompt for all rules in the catalog"
     option :rule, type: :string, desc: "Prompt for a single specific rule ID"
+    option :lang, type: :string, default: OnboardLocale::DEFAULT_LANGUAGE,
+                  desc: "Onboarding prompt language (en or zh)"
     def onboard
       catalog, profile = load_context
+      locale = OnboardLocale.load(lang: options[:lang], language: catalog.language)
+      prompter = OnboardPrompter.new(locale: locale)
       OnboardCommand.new(
         catalog: catalog,
         profile: profile,
         all: options[:all],
-        rule_id: options[:rule]
+        rule_id: options[:rule],
+        prompter: prompter
       ).call
     end
 

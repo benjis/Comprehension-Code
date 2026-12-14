@@ -18,7 +18,7 @@ module ComprehensionCode
       if rules.any?
         export_artifacts if complete_session?(rules)
       else
-        @prompter.info("All rules are already answered. Use --all to redo or --rule RULE_ID to update one rule.")
+        @prompter.info(@prompter.locale.ui(:all_answered))
       end
     end
 
@@ -49,14 +49,20 @@ module ComprehensionCode
 
     def complete_session?(rules)
       rules.each_with_index do |rule, index|
-        choice = @prompter.prompt(rule: rule, index: index + 1, total: rules.length)
+        choice = prompt_rule(rule: rule, index: index + 1, total: rules.length)
         if choice == :quit
-          @prompter.info("Progress saved. Exiting onboard session.")
+          @prompter.info(@prompter.locale.ui(:progress_saved))
           return false
         end
         save_choice(rule_id: rule.rule_id, choice: choice)
       end
       true
+    end
+
+    def prompt_rule(rule:, index:, total:)
+      category = @catalog.find_category(rule.category)
+      category_name = category.nil? ? nil : @prompter.locale.category_name(category)
+      @prompter.prompt(rule: rule, index: index, total: total, category_name: category_name)
     end
 
     def save_choice(rule_id:, choice:)

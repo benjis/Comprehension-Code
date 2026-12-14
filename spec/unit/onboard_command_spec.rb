@@ -94,5 +94,24 @@ RSpec.describe ComprehensionCode::OnboardCommand do
         expect(File.exist?(File.join(dir, ".rubocop_personal.yml"))).to be(false)
       end
     end
+
+    it "passes localized category_name from prompter.locale and uses localized UI feedback" do
+      Dir.mktmpdir do |dir|
+        catalog = build_catalog
+        profile = ComprehensionCode::ProfileStore.load(language: "ruby", base_dir: dir)
+        locale = ComprehensionCode::OnboardLocale.load(lang: "zh", language: "ruby")
+        output = StringIO.new
+        prompter = ComprehensionCode::OnboardPrompter.new(
+          input: StringIO.new("q\n"),
+          output: output,
+          locale: locale
+        )
+
+        described_class.new(catalog: catalog, profile: profile, prompter: prompter).call
+
+        expect(output.string).to include("[1/2] [Style] First Rule (r1)")
+        expect(output.string).to include("进度已保存，退出引导会话。")
+      end
+    end
   end
 end

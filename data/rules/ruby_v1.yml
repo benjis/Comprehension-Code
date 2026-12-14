@@ -17,10 +17,10 @@ rules:
   # 1. branching_and_flow
   - rule_id: mutually_exclusive_branches
     category: branching_and_flow
-    title: "互斥业务结果的表达"
+    title: "Mutually Exclusive Business Outcomes"
     options:
       a:
-        label: "显式 if/else 分支"
+        label: "Explicit if/else branches"
         policy: "For mutually exclusive business outcomes, use an explicit `if/else` branch instead of early returns."
         code: |
           def process(order)
@@ -52,10 +52,10 @@ rules:
 
   - rule_id: modifier_if_usage
     category: branching_and_flow
-    title: "单行后置条件（Modifier if）"
+    title: "Single-Line Trailing Condition (Modifier if)"
     options:
       a:
-        label: "始终使用块级 if ... end，先看条件再看动作"
+        label: "Always use block-form if ... end (condition before action)"
         policy: "Always use multi-line `if ... end` blocks instead of trailing modifier `if` statements."
         code: |
           if user.admin?
@@ -67,7 +67,7 @@ rules:
             Style/IfUnlessModifier:
               Enabled: false
       b:
-        label: "单行操作优先使用后置 if"
+        label: "Prefer trailing modifier if for single-line actions"
         policy: "Prefer trailing modifier `if` for single-line conditional statements."
         code: |
           grant_access(user) if user.admin?
@@ -79,10 +79,10 @@ rules:
 
   - rule_id: unless_keyword
     category: branching_and_flow
-    title: "unless 关键字的使用边界"
+    title: "Usage Boundary for unless"
     options:
       a:
-        label: "避免 unless，统一用 if ! 或正向语义方法"
+        label: "Avoid unless; use if ! or positive predicate methods"
         policy: "Avoid `unless`; use `if` with a positive predicate or explicit negation instead."
         code: |
           if user.inactive?
@@ -96,7 +96,7 @@ rules:
             Style/UnlessElse:
               Enabled: true
       b:
-        label: "单条件否定优先使用 unless"
+        label: "Prefer unless for simple single-condition negations"
         policy: "Prefer `unless` over `if !` for simple single-condition negations."
         code: |
           unless user.active?
@@ -111,10 +111,10 @@ rules:
   # 2. conditions_and_truthiness
   - rule_id: explicit_boolean_condition
     category: conditions_and_truthiness
-    title: "显式布尔判断 vs 隐式 Truthy/Falsy"
+    title: "Explicit Boolean Checks vs Implicit Truthy/Falsy"
     options:
       a:
-        label: "显式布尔表达式，明确区分 nil 与 false"
+        label: "Explicit boolean expressions distinguishing nil from false"
         policy: "Use explicit boolean predicates (e.g., `!user.nil?`) in `if` conditions instead of relying on implicit truthy/falsy object evaluation."
         code: |
           if !user.nil? && user.age >= 18
@@ -124,7 +124,7 @@ rules:
           mode: policy_only
           cops: {}
       b:
-        label: "利用 Ruby 隐式 truthy/falsy"
+        label: "Rely on idiomatic Ruby truthy/falsy evaluation"
         policy: "Rely on idiomatic Ruby truthy/falsy evaluation directly in `if` conditions."
         code: |
           if user && user.age >= 18
@@ -136,10 +136,10 @@ rules:
 
   - rule_id: no_double_negative
     category: conditions_and_truthiness
-    title: "禁止双重否定"
+    title: "No Double Negatives"
     options:
       a:
-        label: "始终转为正向语义判断"
+        label: "Always rewrite into positive predicate checks"
         policy: "Never use double negatives like `unless items.empty?` or `if !items.empty?`; use positive predicates like `if items.any?`."
         code: |
           if items.any?
@@ -149,7 +149,7 @@ rules:
           mode: policy_only
           cops: {}
       b:
-        label: "允许 unless ... empty? / if !...empty?"
+        label: "Allow unless ... empty? / if !...empty?"
         policy: "Negated emptiness checks such as `unless items.empty?` are acceptable."
         code: |
           unless items.empty?
@@ -161,10 +161,10 @@ rules:
 
   - rule_id: compound_condition_extraction
     category: conditions_and_truthiness
-    title: "复杂复合条件的可读性"
+    title: "Readability of Compound Conditions"
     options:
       a:
-        label: "超过 2 个条件时，提取为语义化变量或私有谓词方法"
+        label: "Extract >2 clauses into a named variable or private predicate method"
         policy: "Extract compound conditions with more than two clauses into a named local variable or private predicate method."
         code: |
           eligible_for_discount = user.vip? && order.total > 100 && !order.discounted?
@@ -175,7 +175,7 @@ rules:
           mode: policy_only
           cops: {}
       b:
-        label: "直接内联在 if 语句中"
+        label: "Keep compound conditions inline in the if statement"
         policy: "Keep compound boolean conditions inline within the `if` statement."
         code: |
           if user.vip? && order.total > 100 && !order.discounted?
@@ -188,10 +188,10 @@ rules:
   # 3. abstraction_and_methods
   - rule_id: method_length_granularity
     category: abstraction_and_methods
-    title: "方法长度与拆解粒度"
+    title: "Method Length & Decomposition Granularity"
     options:
       a:
-        label: "严格小方法：超过 ~10 行即拆分为语义化的 private helper"
+        label: "Strict small methods: extract into semantic private helpers beyond ~10 lines"
         policy: "Keep methods under 10 lines by decomposing distinct steps into well-named private helper methods."
         code: |
           def checkout(cart)
@@ -206,7 +206,7 @@ rules:
               Enabled: true
               Max: 10
       b:
-        label: "允许 20-30 行内联，减少在多个 private 方法间来回跳转"
+        label: "Allow 20-30 lines inline to reduce jumping across private helpers"
         policy: "Keep cohesive sequential logic inline up to ~25 lines rather than over-fragmenting into tiny helpers."
         code: |
           def checkout(cart)
@@ -221,10 +221,10 @@ rules:
 
   - rule_id: explicit_vs_implicit_return
     category: abstraction_and_methods
-    title: "方法结尾的 return"
+    title: "Trailing return in Methods"
     options:
       a:
-        label: "依赖 Ruby 隐式返回，仅在提前退出时写 return"
+        label: "Rely on Ruby's implicit return; reserve return for early exits"
         policy: "Use Ruby's implicit return for the final expression of a method; reserve `return` for early exits."
         code: |
           def full_name
@@ -236,7 +236,7 @@ rules:
             Style/RedundantReturn:
               Enabled: true
       b:
-        label: "显式写出 return，明确标注方法出口"
+        label: "Write explicit return statements at method exits"
         policy: "Use explicit `return` statements at method exits to make return values unmistakable."
         code: |
           def full_name
@@ -250,10 +250,10 @@ rules:
 
   - rule_id: keyword_arguments
     category: abstraction_and_methods
-    title: "多参数方法的传参方式"
+    title: "Parameter Passing for Multi-Argument Methods"
     options:
       a:
-        label: "2 个及以上参数优先使用关键字参数，调用处自带语义"
+        label: "Prefer keyword arguments for 2+ parameters for call-site clarity"
         policy: "Prefer keyword arguments for methods accepting two or more parameters."
         code: |
           create_invoice(customer: user, amount: 100, currency: "AUD")
@@ -261,7 +261,7 @@ rules:
           mode: policy_only
           cops: {}
       b:
-        label: "使用位置参数，调用更简洁"
+        label: "Use positional arguments for more concise call sites"
         policy: "Prefer concise positional arguments unless optional flags require keywords."
         code: |
           create_invoice(user, 100, "AUD")
@@ -271,10 +271,10 @@ rules:
 
   - rule_id: intermediate_variables_vs_chaining
     category: abstraction_and_methods
-    title: "中间变量 vs 链式调用"
+    title: "Intermediate Variables vs Method Chaining"
     options:
       a:
-        label: "给关键中间结果命名，降低单行心智负荷"
+        label: "Name key intermediate results to lower single-line cognitive load"
         policy: "Break multi-step transformations into named intermediate variables instead of long method chains."
         code: |
           active_orders = orders.select(&:active?)
@@ -284,7 +284,7 @@ rules:
           mode: policy_only
           cops: {}
       b:
-        label: "使用紧凑的链式调用"
+        label: "Use compact method chaining"
         policy: "Prefer concise method chaining over introducing single-use intermediate variables."
         code: |
           orders.select(&:active?).map(&:amount).sum
@@ -295,10 +295,10 @@ rules:
   # 4. data_flow_and_collections
   - rule_id: explicit_block_vs_symbol_to_proc
     category: data_flow_and_collections
-    title: "显式 Block 参数 vs &:method 简写"
+    title: "Explicit Block Parameters vs &:method Shorthand"
     options:
       a:
-        label: "显式写出迭代变量名，一眼看出集合里装的是什么对象"
+        label: "Write explicit block parameter names so element types stay visible"
         policy: "Use explicit block parameters (e.g., `{ |user| user.email }`) instead of `&:method` shorthand to keep element types visible."
         code: |
           emails = users.map { |user| user.email }
@@ -308,7 +308,7 @@ rules:
             Style/SymbolProc:
               Enabled: false
       b:
-        label: "单方法调用优先使用 &:method 简写"
+        label: "Prefer &:method shorthand for single-method block calls"
         policy: "Prefer `&:method` shorthand for simple single-method block calls."
         code: |
           emails = users.map(&:email)
@@ -320,10 +320,10 @@ rules:
 
   - rule_id: explicit_loop_vs_reduce
     category: data_flow_and_collections
-    title: "聚合计算：显式累加 vs reduce/inject"
+    title: "Aggregation: Explicit Accumulation vs reduce/inject"
     options:
       a:
-        label: "用 each 显式累加或 each_with_object，状态变化一目了然"
+        label: "Use each or each_with_object for explicit, easy-to-follow accumulation"
         policy: "Prefer explicit accumulation with `each` or `each_with_object` over `reduce`/`inject`."
         code: |
           total = 0
@@ -333,7 +333,7 @@ rules:
           mode: policy_only
           cops: {}
       b:
-        label: "使用函数式的 reduce / inject 聚合"
+        label: "Use functional reduce / inject aggregation"
         policy: "Prefer `reduce` for functional aggregation over mutable accumulator variables."
         code: |
           orders.reduce(0) { |sum, order| sum + order.amount }
@@ -343,10 +343,10 @@ rules:
 
   - rule_id: immutable_return_vs_bang_mutation
     category: data_flow_and_collections
-    title: "集合变换：返回新对象 vs 原地修改（!）"
+    title: "Collection Transformations: Return New Objects vs In-Place (!)"
     options:
       a:
-        label: "始终返回新集合，避免原地修改带来的副作用追踪成本"
+        label: "Always return new collections to avoid tracking in-place side effects"
         policy: "Prefer non-mutating collection methods that return new objects over in-place `!` mutations."
         code: |
           normalized_tags = tags.map { |tag| tag.downcase }.uniq
@@ -354,7 +354,7 @@ rules:
           mode: policy_only
           cops: {}
       b:
-        label: "允许使用 ! 方法原地修改以减少内存分配"
+        label: "Allow in-place ! mutation methods to reduce allocations"
         policy: "In-place `!` mutation methods are acceptable on local collections."
         code: |
           tags.map!(&:downcase)
@@ -365,10 +365,10 @@ rules:
 
   - rule_id: hash_fetch_vs_bracket
     category: data_flow_and_collections
-    title: "Hash 取值与默认值处理"
+    title: "Hash Lookup & Default Handling"
     options:
       a:
-        label: "使用 fetch 显式声明键缺失时的行为，不混淆 nil 与键不存在"
+        label: "Use fetch to handle missing keys explicitly without confusing nil and absence"
         policy: "Use `Hash#fetch` with an explicit default value instead of `hash[:key] || default`."
         code: |
           timeout = config.fetch(:timeout, 30)
@@ -376,7 +376,7 @@ rules:
           mode: policy_only
           cops: {}
       b:
-        label: "使用 [] 配合 || 兜底，写法更紧凑"
+        label: "Use [] with || fallback for a more compact expression"
         policy: "Use `hash[:key] || default` for concise fallback lookups."
         code: |
           timeout = config[:timeout] || 30
@@ -386,10 +386,10 @@ rules:
 
   - rule_id: separate_select_map_vs_filter_map
     category: data_flow_and_collections
-    title: "过滤并转换：拆成两步 vs filter_map"
+    title: "Filter & Transform: Two Separate Steps vs filter_map"
     options:
       a:
-        label: "把“过滤”和“转换”拆成两个清晰步骤"
+        label: "Separate filtering (select) and mapping (map) into two clear steps"
         policy: "Keep filtering (`select`) and mapping (`map`) as separate explicit steps rather than combining them in `filter_map`."
         code: |
           active_users = users.select { |user| user.active? }
@@ -398,7 +398,7 @@ rules:
           mode: policy_only
           cops: {}
       b:
-        label: "用 filter_map 一次遍历完成过滤和转换"
+        label: "Use filter_map to filter and transform in a single pass"
         policy: "Prefer `filter_map` to filter and transform a collection in a single pass."
         code: |
           users.filter_map { |user| user.email if user.active? }
@@ -409,10 +409,10 @@ rules:
   # 5. idioms_and_clarity
   - rule_id: if_else_vs_ternary
     category: idioms_and_clarity
-    title: "简单二选一赋值：块级 if/else vs 三元运算符"
+    title: "Simple Binary Assignment: Block if/else vs Ternary Operator"
     options:
       a:
-        label: "统一用块级 if/else，拒绝单行三元运算符的视觉扫描压力"
+        label: "Use block-form if/else to avoid single-line ternary scanning overhead"
         policy: "Use multi-line `if/else` expressions instead of ternary (`? :`) operators."
         code: |
           status =
@@ -425,7 +425,7 @@ rules:
           mode: policy_only
           cops: {}
       b:
-        label: "简短赋值优先使用三元运算符 ?:"
+        label: "Prefer ternary operator ?: for short conditional assignments"
         policy: "Prefer concise ternary (`? :`) operators for simple single-line conditional assignments."
         code: |
           status = order.paid? ? :complete : :pending
@@ -435,10 +435,10 @@ rules:
 
   - rule_id: explicit_nil_check_vs_safe_navigation
     category: idioms_and_clarity
-    title: "深层取值的空值处理"
+    title: "Nil Handling for Nested Lookups"
     options:
       a:
-        label: "显式检查 nil，清楚暴露每一层可能为空的边界"
+        label: "Check nil explicitly so every nullable boundary is visible"
         policy: "Use explicit `nil` checks instead of safe navigation (`&.`) chains."
         code: |
           if !order.nil? && !order.customer.nil?
@@ -450,7 +450,7 @@ rules:
             Style/SafeNavigation:
               Enabled: false
       b:
-        label: "使用安全导航链 &. 简化判空"
+        label: "Use safe navigation chains (&.) for concise nil-safe traversal"
         policy: "Prefer safe navigation (`&.`) chains for concise nil-safe traversal."
         code: |
           order&.customer&.email
@@ -462,10 +462,10 @@ rules:
 
   - rule_id: explicit_init_vs_or_equals_memoization
     category: idioms_and_clarity
-    title: "延迟初始化：if ... nil? vs ||="
+    title: "Lazy Initialization: if ... nil? vs ||="
     options:
       a:
-        label: "显式判断 nil 再赋值，避免 false 被误判"
+        label: "Check nil explicitly before assigning so false is not treated as unset"
         policy: "Use explicit `if @var.nil?` checks for lazy initialization instead of `||=`."
         code: |
           def client
@@ -478,7 +478,7 @@ rules:
           mode: policy_only
           cops: {}
       b:
-        label: "使用 Ruby 惯用的 ||= 记忆化"
+        label: "Use idiomatic Ruby ||= memoization"
         policy: "Prefer idiomatic `||=` for lazy memoization."
         code: |
           def client
@@ -490,10 +490,10 @@ rules:
 
   - rule_id: explicit_vs_implicit_self
     category: idioms_and_clarity
-    title: "实例内部调用自身方法"
+    title: "Calling Instance Methods on Self"
     options:
       a:
-        label: "尽量不写 self.，保持 Ruby 简洁风格"
+        label: "Omit self. when unnecessary to keep Ruby style concise"
         policy: "Omit redundant `self.` when calling instance methods within the same class."
         code: |
           def total_price
@@ -505,7 +505,7 @@ rules:
             Style/RedundantSelf:
               Enabled: true
       b:
-        label: "显式写 self.，一眼区分方法调用与局部变量"
+        label: "Write self. explicitly to distinguish method calls from local variables"
         policy: "Use explicit `self.` on internal method calls to distinguish them from local variables."
         code: |
           def total_price
@@ -519,10 +519,10 @@ rules:
 
   - rule_id: standard_array_vs_percent_literals
     category: idioms_and_clarity
-    title: "字符串/符号数组字面量"
+    title: "String / Symbol Array Literals"
     options:
       a:
-        label: "使用标准数组写法 [\"a\", \"b\"]，跨语言零认知切换"
+        label: "Use standard array syntax [\"a\", \"b\"] for zero cross-language friction"
         policy: "Use standard bracket array syntax (`[\"a\", \"b\"]`, `[:a, :b]`) instead of `%w[]` or `%i[]`."
         code: |
           ROLES = ["admin", "editor", "viewer"]
@@ -536,7 +536,7 @@ rules:
               Enabled: true
               EnforcedStyle: brackets
       b:
-        label: "使用 Ruby 的 %w[] / %i[] 简写"
+        label: "Use Ruby's %w[] / %i[] shorthand literals"
         policy: "Prefer `%w[]` and `%i[]` percent literals for string and symbol arrays."
         code: |
           ROLES = %w[admin editor viewer]
@@ -550,13 +550,13 @@ rules:
               Enabled: true
               EnforcedStyle: percent
 
-  # 第 21-30 题：从 RuboCop EnforcedStyle 挖掘的高阅读影响规则
+  # Rules 21-30: High-readability-impact rules from RuboCop EnforcedStyle
   - rule_id: empty_line_after_guard_clause
     category: branching_and_flow
-    title: "卫语句后是否强制空行分隔主流程"
+    title: "Blank Line After Guard Clause"
     options:
       a:
-        label: "卫语句后必须留空行，视觉上隔离异常退出与主业务流"
+        label: "Require a blank line after guard clauses to separate early exits from main flow"
         policy: "Always place a blank line after a guard clause to visually separate early exits from the main execution path."
         code: |
           def publish(article)
@@ -571,7 +571,7 @@ rules:
             Layout/EmptyLineAfterGuardClause:
               Enabled: true
       b:
-        label: "紧凑排列，不强制插入空行"
+        label: "Keep short method bodies compact without mandatory blank lines"
         policy: "Do not insert mandatory blank lines after guard clauses; keep short method bodies compact."
         code: |
           def publish(article)
@@ -587,10 +587,10 @@ rules:
 
   - rule_id: case_indentation_and_structure
     category: branching_and_flow
-    title: "case/when 分支的缩进对齐方式"
+    title: "Indentation Alignment for case/when Branches"
     options:
       a:
-        label: "when 与 case 齐平（不额外缩进），减少右移层级"
+        label: "Align when flush with case to reduce horizontal indentation depth"
         policy: "Align `when` keywords flush with `case` (`EnforcedStyle: case`) to minimize horizontal indentation depth."
         code: |
           case status
@@ -606,7 +606,7 @@ rules:
               Enabled: true
               EnforcedStyle: case
       b:
-        label: "when 相对 case 缩进一级，强化从属层级"
+        label: "Indent when one level inside case to emphasize nesting"
         policy: "Indent `when` clauses one level inside `case` (`EnforcedStyle: end`)."
         code: |
           case status
@@ -624,10 +624,10 @@ rules:
 
   - rule_id: and_or_logical_operators
     category: conditions_and_truthiness
-    title: "逻辑运算符：&& / || vs and / or"
+    title: "Logical Operators: && / || vs and / or"
     options:
       a:
-        label: "严格只用符号运算符 && / ||，避免低优先级陷阱"
+        label: "Use symbolic && / || exclusively to avoid low-precedence pitfalls"
         policy: "Use symbolic `&&` and `||` exclusively (`EnforcedStyle: always`), never keyword `and` / `or`."
         code: |
           if user.valid? && user.confirmed?
@@ -640,7 +640,7 @@ rules:
               Enabled: true
               EnforcedStyle: always
       b:
-        label: "条件里用 && / ||，控制流跳转（如 render ... and return）允许用 and / or"
+        label: "Use && / || in conditions; allow and / or for control-flow chaining (e.g. render ... and return)"
         policy: "Use `&&`/`||` inside boolean conditions, while allowing keyword `and`/`or` for control-flow chaining (`EnforcedStyle: conditionals`)."
         code: |
           if user.valid? && user.confirmed?
@@ -655,10 +655,10 @@ rules:
 
   - rule_id: negated_if_else_order
     category: conditions_and_truthiness
-    title: "if/else 存在否定条件时的分支顺序"
+    title: "Branch Ordering for Negated if/else Conditions"
     options:
       a:
-        label: "拒绝 if !cond ... else，强制把正向分支放前面"
+        label: "Avoid if !cond ... else; always put the positive branch first"
         policy: "Never write `if !condition ... else`; invert the condition so the positive branch always comes first."
         code: |
           if user.verified?
@@ -672,7 +672,7 @@ rules:
             Style/NegatedIfElseCondition:
               Enabled: true
       b:
-        label: "允许按业务主次把异常/否定分支写在 if 的第一分支"
+        label: "Allow the negated/exception branch first when it is the primary business focus"
         policy: "Allow negated conditions in `if ... else` when the negative case is the primary focus."
         code: |
           if !user.verified?
@@ -688,10 +688,10 @@ rules:
 
   - rule_id: access_modifier_style
     category: abstraction_and_methods
-    title: "private 私有方法的声明风格"
+    title: "Declaration Style for private Methods"
     options:
       a:
-        label: "使用块级 `private` 分隔线，把所有私有 helper 集中放在类底部"
+        label: "Use a standalone `private` section to group all private helpers at the bottom"
         policy: "Group all private helper methods under a standalone `private` keyword at the bottom of the class (`EnforcedStyle: group`)."
         code: |
           class OrderProcessor
@@ -712,7 +712,7 @@ rules:
               Enabled: true
               EnforcedStyle: group
       b:
-        label: "使用内联 `private def ...`，每个方法自带可见性标签"
+        label: "Use inline `private def ...` so each method carries its visibility label"
         policy: "Declare visibility inline on each method using `private def method_name` (`EnforcedStyle: inline`)."
         code: |
           class OrderProcessor
@@ -733,10 +733,10 @@ rules:
 
   - rule_id: class_and_module_nesting
     category: abstraction_and_methods
-    title: "命名空间嵌套：展开式嵌套 vs 紧凑式（::）"
+    title: "Namespace Nesting: Explicit Nested Blocks vs Compact (::)"
     options:
       a:
-        label: "展开式 `module / class` 嵌套，常量查找路径清晰无歧义"
+        label: "Use nested `module / class` blocks for clear, unambiguous constant lookup"
         policy: "Use explicit nested `module` and `class` blocks (`EnforcedStyle: nested`) rather than compact `::` definitions."
         code: |
           module Billing
@@ -750,7 +750,7 @@ rules:
               Enabled: true
               EnforcedStyle: nested
       b:
-        label: "紧凑式 `class Billing::InvoiceGenerator`，减少整文件两层缩进"
+        label: "Use compact `class Billing::InvoiceGenerator` to avoid two extra indentation levels"
         policy: "Use compact `::` namespace definitions (`EnforcedStyle: compact`) to avoid unnecessary indentation levels."
         code: |
           class Billing::InvoiceGenerator
@@ -764,10 +764,10 @@ rules:
 
   - rule_id: raise_vs_fail_semantics
     category: abstraction_and_methods
-    title: "抛出异常的关键字：统一用 raise vs 区分 fail/raise"
+    title: "Exception Signaling: Always raise vs Semantic fail/raise"
     options:
       a:
-        label: "全代码库统一使用 `raise`，消除同义词心智负担"
+        label: "Use `raise` everywhere to eliminate synonym cognitive overhead"
         policy: "Use `raise` consistently for all exceptions (`EnforcedStyle: only_raise`); never use `fail`."
         code: |
           raise ArgumentError, "Amount must be positive" if amount <= 0
@@ -778,7 +778,7 @@ rules:
               Enabled: true
               EnforcedStyle: only_raise
       b:
-        label: "首次抛错用 `fail`，在 rescue 中重新抛出用 `raise`"
+        label: "Use `fail` for new exceptions and `raise` when re-raising inside `rescue`"
         policy: "Use `fail` when signaling a new exception and reserve `raise` for re-raising inside `rescue` (`EnforcedStyle: semantic`)."
         code: |
           fail ArgumentError, "Amount must be positive" if amount <= 0
@@ -791,10 +791,10 @@ rules:
 
   - rule_id: collection_methods_vocabulary
     category: data_flow_and_collections
-    title: "集合方法命名：现代命名（map/select/reduce）vs 传统别名（collect/find_all/inject）"
+    title: "Collection Method Vocabulary: Modern (map/select/reduce) vs Aliases (collect/find_all/inject)"
     options:
       a:
-        label: "严格统一使用现代命名（map / select / detect / reduce）"
+        label: "Standardize strictly on modern names (map / select / find / reduce)"
         policy: "Standardize on `map`, `select`, `find`, and `reduce` (`EnforcedStyle: strict`); avoid aliases like `collect` or `inject`."
         code: |
           valid_items = items.select { |item| item.valid? }
@@ -810,7 +810,7 @@ rules:
                 detect: find
                 inject: reduce
       b:
-        label: "允许混用 collect / inject 等 Ruby 传统别名"
+        label: "Allow traditional Ruby aliases such as collect / inject"
         policy: "Standard Ruby enumerable aliases (`collect`, `inject`, `detect`) are acceptable."
         code: |
           valid_items = items.find_all { |item| item.valid? }
@@ -823,10 +823,10 @@ rules:
 
   - rule_id: hash_syntax_style
     category: idioms_and_clarity
-    title: "Hash 键值对写法：新式符号冒号 vs 火箭符（=>）"
+    title: "Hash Key-Value Syntax: Ruby 1.9 Symbol Colon vs Hash Rocket (=>)"
     options:
       a:
-        label: "Symbol 键使用新式 `key: value`，非 Symbol 键用 `=>`"
+        label: "Use `key: value` for symbol keys and `=>` for non-symbol keys"
         policy: "Use Ruby 1.9+ `key: value` syntax for symbol keys (`EnforcedStyle: ruby19`)."
         code: |
           options = { timeout: 30, retries: 3 }
@@ -837,7 +837,7 @@ rules:
               Enabled: true
               EnforcedStyle: ruby19
       b:
-        label: "全量统一使用火箭符 `=>`，键值分隔符在所有类型下保持一致"
+        label: "Use hash rockets `=>` consistently across all key types"
         policy: "Use hash rockets (`=>`) consistently across all hash keys (`EnforcedStyle: hash_rockets`)."
         code: |
           options = { :timeout => 30, :retries => 3 }
@@ -850,10 +850,10 @@ rules:
 
   - rule_id: block_delimiters_style
     category: idioms_and_clarity
-    title: "Block 定界符：单行 `{}` / 多行 `do...end` vs 语义区分"
+    title: "Block Delimiters: Line-Count ({} / do...end) vs Semantic Distinction"
     options:
       a:
-        label: "严格按行数区分：单行用 `{ ... }`，多行用 `do ... end`"
+        label: "Strict line-count rule: `{ ... }` for single-line and `do ... end` for multi-line"
         policy: "Use `{ ... }` for single-line blocks and `do ... end` for multi-line blocks (`EnforcedStyle: line_count_based`)."
         code: |
           names = users.map { |user| user.name }
@@ -869,7 +869,7 @@ rules:
               Enabled: true
               EnforcedStyle: line_count_based
       b:
-        label: "按语义区分：有返回值转换用 `{ ... }`，纯副作用操作用 `do ... end`"
+        label: "Semantic distinction: `{ ... }` for return-value transforms and `do ... end` for side effects"
         policy: "Use `{ ... }` when the block's return value is used and `do ... end` for side-effect-only blocks (`EnforcedStyle: semantic`)."
         code: |
           names = users.map { |user|
