@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "completed_at": "2026-12-14T14:48:45+11:00",
+  "design": {
+    "slice_id": "bilingual-onboarding-and-prompter-ux",
+    "version": "v2",
+    "path": "versions/v2/v2.md",
+    "sha256": "443e971a842d943a02b62fe8d103d54582d418c569a5b9146ae6fbbb63c27bd6"
+  },
+  "approval": "versions/v2/decision.json",
+  "requirements": "versions/v2/requirements/1.json",
+  "test_plan": "versions/v2/test-plans/1.json",
+  "implementation": "versions/v2/implementation/2.json",
+  "verification": "versions/v2/verification/2.json"
+}

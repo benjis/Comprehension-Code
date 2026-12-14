@@ -1,0 +1,7 @@
+{
+  "slice_id": "bilingual-onboarding-and-prompter-ux",
+  "title": "Bilingual Onboarding (en/zh) & Terminal Prompter UX",
+  "goal": "Upgrade the interactive onboard experience with lightweight bilingual localization (en and zh), uniform multi-line code indentation, category display in rule headers, and TTY-aware ANSI color highlighting while keeping the base rule catalog and all persisted/exported artifacts strictly English.",
+  "scope": "In scope: pure-English data/rules/ruby_v1.yml, lightweight zh locale data in data/locales/, --lang en|zh option on onboard CLI, OnboardLocale, OnboardCommand localization/category wiring, OnboardPrompter header category display, uniform multi-line code indentation, TTY-aware ANSI highlighting, and acceptance/unit specs. Out of scope: i18n gems, localizing exported policy/RuboCop/profile artifacts or status/export CLI output, and adding non-Ruby languages.",
+  "created_at": "2026-12-14T14:15:00+11:00"
+}

@@ -1,0 +1,78 @@
+{
+  "design": {
+    "slice_id": "bilingual-onboarding-and-prompter-ux",
+    "version": "v2",
+    "path": "versions/v2/v2.md",
+    "sha256": "443e971a842d943a02b62fe8d103d54582d418c569a5b9146ae6fbbb63c27bd6"
+  },
+  "approval": "versions/v2/decision.json",
+  "requirements": "versions/v2/requirements/1.json",
+  "test_plan": "versions/v2/test-plans/1.json",
+  "refines": "versions/v2/verification/1.json",
+  "status": "ready_for_verification",
+  "recorded_at": "2026-12-14T14:42:00+11:00",
+  "changes": [
+    "data/locales/ruby_zh.yml",
+    "data/locales/ruby_v1_zh.yml",
+    "lib/comprehension_code/cli.rb",
+    "lib/comprehension_code/onboard_locale.rb",
+    "spec/unit/onboard_locale_spec.rb"
+  ],
+  "summary": "Refinement TDD steps: (1) Updated spec/unit/onboard_locale_spec.rb to expect ruby_v1_zh.yml and version: parameter on OnboardLocale.load (confirmed RED with ArgumentError: unknown keyword: :version). (2) Renamed data/locales/ruby_zh.yml to data/locales/ruby_v1_zh.yml, added version: 1 to OnboardLocale.load resolving <locales_dir>/<language>_v<version>_<lang>.yml, and updated CLI#onboard to pass catalog.version. (3) Verified full suite (160 examples, 0 failures) and RuboCop (47 files, 0 offenses). Unit Testing Assessment: spec/unit/onboard_locale_spec.rb covers version: 1 default, custom version: 2 resolution, and missing/malformed versioned locale errors via public interfaces only.",
+  "source": {
+    "kind": "git_commit",
+    "commit": "d87815b4e02d373bde033cc0cea4f186c9ff05ef",
+    "scope": [
+      "data/",
+      "lib/",
+      "spec/"
+    ]
+  },
+  "test_runs": [
+    {
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rspec",
+      "exit_code": 0,
+      "execution_sha256": "010b49f51b4db5630323a2c3db886af974cedc890f82ab2415873bc155b4443f",
+      "output_sha256": "f117ebeb7d12ad1c9cfb270117a6244d87908f5c809b3cb73d8cd0f9a6117cc3",
+      "passed": 160,
+      "failed": 0,
+      "skipped": 0,
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v2/implementation/2/run-001.log",
+      "implementation": "versions/v2/implementation/2.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "d87815b4e02d373bde033cc0cea4f186c9ff05ef",
+        "scope": [
+          "data/",
+          "lib/",
+          "spec/"
+        ]
+      }
+    },
+    {
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rubocop",
+      "exit_code": 0,
+      "execution_sha256": "010b49f51b4db5630323a2c3db886af974cedc890f82ab2415873bc155b4443f",
+      "output_sha256": "c63152763868ab265842c0a6a867907c182c086ca09965ab679e1e83f1dc4f2b",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v2/implementation/2/run-002.log",
+      "implementation": "versions/v2/implementation/2.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "d87815b4e02d373bde033cc0cea4f186c9ff05ef",
+        "scope": [
+          "data/",
+          "lib/",
+          "spec/"
+        ]
+      }
+    }
+  ]
+}

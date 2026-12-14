@@ -1,0 +1,12 @@
+{
+  "design": {
+    "slice_id": "bilingual-onboarding-and-prompter-ux",
+    "version": "v2",
+    "path": "versions/v2/v2.md",
+    "sha256": "443e971a842d943a02b62fe8d103d54582d418c569a5b9146ae6fbbb63c27bd6"
+  },
+  "decision": "approve",
+  "human_response": "Accept this policy update and Approve Design Draft 2",
+  "recorded_at": "2026-12-14T03:26:14Z",
+  "supersedes": "versions/v1/decision.json"
+}

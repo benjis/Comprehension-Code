@@ -1,0 +1,12 @@
+{
+  "design": {
+    "slice_id": "bilingual-onboarding-and-prompter-ux",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "ba3c89c543ac0e451f52d71e4d9df25f2438e14936b3cec4904c840a0b3d9d39"
+  },
+  "decision": "feedback",
+  "human_response": "1. Add a concrete rendered terminal output example in Usage showing [1/30] [Category] Title (rule_id) and 4-space indented multi-line code blocks for [a] and [b]. 2. Trim OnboardCommand#initialize to <= 5 parameters by exposing attr_reader :locale on OnboardPrompter and having OnboardCommand read prompter.locale instead of taking both locale: and prompter:.",
+  "overall_feedback": "1. Add a concrete rendered terminal output example in Usage showing [1/30] [Category] Title (rule_id) and 4-space indented multi-line code blocks for [a] and [b]. 2. Trim OnboardCommand#initialize to <= 5 parameters by exposing attr_reader :locale on OnboardPrompter and having OnboardCommand read prompter.locale instead of taking both locale: and prompter:.",
+  "recorded_at": "2026-12-14T03:20:32Z"
+}

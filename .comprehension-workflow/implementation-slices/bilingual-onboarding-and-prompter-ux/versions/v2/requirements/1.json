@@ -1,0 +1,62 @@
+{
+  "design": {
+    "slice_id": "bilingual-onboarding-and-prompter-ux",
+    "version": "v2",
+    "path": "versions/v2/v2.md",
+    "sha256": "443e971a842d943a02b62fe8d103d54582d418c569a5b9146ae6fbbb63c27bd6"
+  },
+  "approval": "versions/v2/decision.json",
+  "recorded_at": "2026-12-14T14:27:00+11:00",
+  "requirements": [
+    {
+      "id": "BR-001",
+      "description": "data/rules/ruby_v1.yml is restored to pure English from backup/pre-slice-6:data/rules/ruby_v1.yml without altering category.id, rule_id, policy, code, or rubocop values, preserving validity of existing ruby_profile.yml files and prior specs.",
+      "design_location": "Rules & Edge Cases — data/rules/ruby_v1.yml is restored to pure English"
+    },
+    {
+      "id": "BR-002",
+      "description": "CLI#onboard accepts --lang (defaulting to \"en\"), loads OnboardLocale, builds OnboardPrompter with that locale, and delegates to OnboardCommand.",
+      "design_location": "Sketch & Data — Accepts --lang (default \"en\"), loads OnboardLocale, builds OnboardPrompter, and delegates to OnboardCommand."
+    },
+    {
+      "id": "BR-003",
+      "description": "OnboardLocale.load accepts only exact \"en\" or \"zh\" and raises CommandError for any other value (including nil, blank strings, \"fr\", or bare --lang), which CLI.run catches and prints to $stderr with exit status 1.",
+      "design_location": "Rules & Edge Cases — OnboardLocale.load accepts only exact \"en\" or \"zh\"."
+    },
+    {
+      "id": "BR-004",
+      "description": "For \"zh\", OnboardLocale.load reads <locales_dir>/<language>_zh.yml with YAML.safe_load_file (no aliases or arbitrary classes) and raises CommandError on missing, unreadable, or structurally invalid locale files.",
+      "design_location": "Rules & Edge Cases — For \"zh\", OnboardLocale.load reads <locales_dir>/<language>_zh.yml with YAML.safe_load_file"
+    },
+    {
+      "id": "BR-005",
+      "description": "OnboardLocale returns localized category_name, rule_title, option_label, and ui strings for \"zh\" from data/locales/ruby_zh.yml, and falls back to the base catalog's category.name, rule.title, and option.label when a category.id or rule_id is absent while still localizing UI prompts.",
+      "design_location": "Rules & Edge Cases — OnboardLocale falls back to the base catalog's category.name, rule.title, and option.label"
+    },
+    {
+      "id": "BR-006",
+      "description": "RuleCatalog#find_category(category_id) returns the matching Category or nil if not found, and OnboardCommand resolves category_name via catalog.find_category(rule.category) and prompter.locale.category_name while using prompter.locale.ui for session messages.",
+      "design_location": "Sketch & Data — Returns the Category matching category_id, or nil if not found."
+    },
+    {
+      "id": "BR-007",
+      "description": "OnboardPrompter exposes attr_reader :output, :locale, accepts locale: OnboardLocale.default, and prints \\n[<index>/<total>] [<category_name>] <title> (<rule_id>) when category_name is provided (omitting [<category_name>] when category_name is nil).",
+      "design_location": "Rules & Edge Cases — When category_name is provided, OnboardPrompter prints \\n[<index>/<total>] [<category_name>] <title> (<rule_id>)."
+    },
+    {
+      "id": "BR-008",
+      "description": "OnboardPrompter strips trailing newlines from option.code, prefixes each remaining non-empty line with 4 spaces (preserving relative indentation inside the snippet), and emits blank lines inside the snippet as empty lines (\"\") with no trailing whitespace.",
+      "design_location": "Rules & Edge Cases — Trailing newlines are stripped from option.code so no extra trailing blank lines appear."
+    },
+    {
+      "id": "BR-009",
+      "description": "When output.respond_to?(:tty?) && output.tty? is true, OnboardPrompter wraps the Option A block in ANSI red (\\e[31m...\\e[0m) and the Option B block in ANSI green (\\e[32m...\\e[0m); when output is not a TTY, it emits plain text without ANSI escape sequences.",
+      "design_location": "Rules & Edge Cases — When output.respond_to?(:tty?) && output.tty? is true, the Option A block"
+    },
+    {
+      "id": "BR-010",
+      "description": "OnboardCommand always passes the base English @catalog to ExportCommand so auto-export after onboard --lang zh produces pure-English ruby_implementation_policy.md and .rubocop_personal.yml.",
+      "design_location": "Rules & Edge Cases — OnboardCommand always passes the base English @catalog to ExportCommand"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "design": {
+    "slice_id": "bilingual-onboarding-and-prompter-ux",
+    "version": "v2",
+    "path": "versions/v2/v2.md",
+    "sha256": "443e971a842d943a02b62fe8d103d54582d418c569a5b9146ae6fbbb63c27bd6"
+  },
+  "approval": "versions/v2/decision.json",
+  "requirements": "versions/v2/requirements/1.json",
+  "intents_recorded_at": "2026-12-14T14:28:00+11:00",
+  "prepared_at": "2026-12-14T14:28:30+11:00",
+  "cases": [
+    {
+      "id": "AT-001",
+      "requirement_ids": [
+        "BR-001"
+      ],
+      "intent": "Load data/rules/ruby_v1.yml and verify all 5 categories and 30 rules contain no CJK characters in category.name, rule.title, or option.label.",
+      "tests": [
+        {
+          "path": "spec/acceptance/bilingual_onboarding_spec.rb",
+          "case": "bilingual onboarding and prompter UX pure-English base catalog (ruby_v1.yml) contains only English category names, rule titles, and option labels"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-002",
+      "requirement_ids": [
+        "BR-002",
+        "BR-007",
+        "BR-008",
+        "BR-009"
+      ],
+      "intent": "Run onboard --rule mutually_exclusive_branches in non-TTY mode and verify English category header, 4-space indented multi-line code without trailing blank lines, English prompt, and zero ANSI escape sequences.",
+      "tests": [
+        {
+          "path": "spec/acceptance/bilingual_onboarding_spec.rb",
+          "case": "bilingual onboarding and prompter UX default English onboarding (--lang en) renders category header, 4-space indented multi-line code, and plain text without ANSI codes"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-003",
+      "requirement_ids": [
+        "BR-002",
+        "BR-004",
+        "BR-005",
+        "BR-006",
+        "BR-010"
+      ],
+      "intent": "Run onboard --lang zh --rule mutually_exclusive_branches and verify Chinese category header, rule title, option labels, and UI prompt while ruby_implementation_policy.md and .rubocop_personal.yml remain pure English.",
+      "tests": [
+        {
+          "path": "spec/acceptance/bilingual_onboarding_spec.rb",
+          "case": "bilingual onboarding and prompter UX Chinese onboarding (--lang zh) displays Chinese prompts and labels while exporting pure-English artifacts"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-004",
+      "requirement_ids": [
+        "BR-005"
+      ],
+      "intent": "Run onboard --lang zh against a custom catalog whose category and rule IDs are absent from ruby_zh.yml and verify fallback to base catalog strings with localized UI prompts.",
+      "tests": [
+        {
+          "path": "spec/acceptance/bilingual_onboarding_spec.rb",
+          "case": "bilingual onboarding and prompter UX Chinese onboarding (--lang zh) falls back to base catalog strings for unknown IDs while localizing UI prompts"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-005",
+      "requirement_ids": [
+        "BR-009"
+      ],
+      "intent": "Run onboard under a real PTY and verify Option A is wrapped in ANSI red and Option B is wrapped in ANSI green with reset sequences.",
+      "tests": [
+        {
+          "path": "spec/acceptance/bilingual_onboarding_spec.rb",
+          "case": "bilingual onboarding and prompter UX TTY color highlighting wraps Option A in ANSI red and Option B in ANSI green when stdout is a TTY"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-006",
+      "requirement_ids": [
+        "BR-003"
+      ],
+      "intent": "Run onboard --lang fr and verify exit status 1, readable Error: message on stderr, and no Ruby stack trace.",
+      "tests": [
+        {
+          "path": "spec/acceptance/bilingual_onboarding_spec.rb",
+          "case": "bilingual onboarding and prompter UX invalid --lang handling fails fast with exit code 1 and a readable error on stderr"
+        }
+      ],
+      "gap": null
+    }
+  ]
+}

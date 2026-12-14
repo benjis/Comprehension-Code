@@ -1,0 +1,23 @@
+{
+  "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rubocop",
+  "exit_code": 0,
+  "execution_sha256": "010b49f51b4db5630323a2c3db886af974cedc890f82ab2415873bc155b4443f",
+  "output_sha256": "c63152763868ab265842c0a6a867907c182c086ca09965ab679e1e83f1dc4f2b",
+  "passed": null,
+  "failed": null,
+  "skipped": null,
+  "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+  "id": "RUN-002",
+  "cwd": ".",
+  "output": "versions/v2/implementation/2/run-002.log",
+  "implementation": "versions/v2/implementation/2.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "d87815b4e02d373bde033cc0cea4f186c9ff05ef",
+    "scope": [
+      "data/",
+      "lib/",
+      "spec/"
+    ]
+  }
+}

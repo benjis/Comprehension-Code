@@ -1,0 +1,214 @@
+{
+  "design": {
+    "slice_id": "bilingual-onboarding-and-prompter-ux",
+    "version": "v2",
+    "path": "versions/v2/v2.md",
+    "sha256": "443e971a842d943a02b62fe8d103d54582d418c569a5b9146ae6fbbb63c27bd6"
+  },
+  "approval": "versions/v2/decision.json",
+  "requirements": "versions/v2/requirements/1.json",
+  "test_plan": "versions/v2/test-plans/1.json",
+  "implementation": "versions/v2/implementation/1.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "2ba2f6f2d8afd3fd51a540b78bd24ed8d21632ed",
+    "scope": [
+      "data/",
+      "lib/",
+      "spec/"
+    ]
+  },
+  "verifier": "independent-verifier-subagent-a34dcc9a-601a-41cd-90ca-2688893fc452",
+  "recorded_at": "2026-12-14T03:30:09Z",
+  "environment": "macOS arm64-darwin25; ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [arm64-darwin25]; RVM gemset comprehension-code",
+  "design_review": "Verified git HEAD (2ba2f6f2d8afd3fd51a540b78bd24ed8d21632ed) and design SHA-256 (443e971a842d943a02b62fe8d103d54582d418c569a5b9146ae6fbbb63c27bd6) against versions/v2/v2.md with no tracked workspace drift. All 10 requirements in versions/v2/requirements/1.json accurately reflect v2.md with no omissions or misreadings. Architectural responsibilities match the design: CLI#onboard parses --lang and wires OnboardLocale into OnboardPrompter and OnboardCommand; OnboardLocale validates en/zh, loads data/locales/ruby_zh.yml via YAML.safe_load_file, and falls back to base catalog strings for unknown IDs; RuleCatalog#find_category resolves categories; OnboardPrompter renders category headers, 4-space indented multi-line code without trailing blank lines, and TTY-only ANSI red/green highlighting; OnboardCommand passes the base English catalog to ExportCommand. No unauthorized observable behavior or design drift was found. Acceptance tests (spec/acceptance/bilingual_onboarding_spec.rb, 6 cases covering AT-001..AT-006) and unit tests (spec/unit/onboard_locale_spec.rb, spec/unit/onboard_prompter_spec.rb, spec/unit/onboard_command_spec.rb, spec/unit/rule_catalog_spec.rb) are cleanly separated and assert only on public interfaces without private method coupling. Independent test-first evidence is consistent with implementation/1.json and independent runs passed all 159 RSpec examples (0 failures, 0 skips) and 47 RuboCop files (0 offenses).",
+  "test_runs": [
+    {
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v2/verification/1/run-001.log",
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rspec",
+      "source": {
+        "kind": "git_commit",
+        "commit": "2ba2f6f2d8afd3fd51a540b78bd24ed8d21632ed",
+        "scope": [
+          "data/",
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v2/implementation/1.json",
+      "execution_sha256": "dc3b68206b568fbbfca3c2d0dc256a60a71837e235a3960b45c0038830d1066e",
+      "exit_code": 0,
+      "output_sha256": "7999a02b1ec8662f014ab9c7945a954e6f4d0fb8738cf87444cfc47ea22a2f0f",
+      "passed": 159,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v2/verification/1/run-002.log",
+      "command": "/Users/benjis/.rvm/wrappers/ruby-3.4.13@comprehension-code/bundle exec rubocop",
+      "source": {
+        "kind": "git_commit",
+        "commit": "2ba2f6f2d8afd3fd51a540b78bd24ed8d21632ed",
+        "scope": [
+          "data/",
+          "lib/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v2/implementation/1.json",
+      "execution_sha256": "00c321a1e07a04753fa266914fe408a816f710215ef9617e34d39133b83d9c10",
+      "exit_code": 0,
+      "output_sha256": "c63152763868ab265842c0a6a867907c182c086ca09965ab679e1e83f1dc4f2b",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHK-001",
+      "description": "Verified data/rules/ruby_v1.yml matches backup/pre-slice-6:data/rules/ruby_v1.yml with zero diff via git diff.",
+      "result": "passed",
+      "source_location": {
+        "path": "data/rules/ruby_v1.yml",
+        "line": 1
+      }
+    },
+    {
+      "id": "CHK-002",
+      "description": "Inspected OnboardLocale for strict en/zh validation, YAML.safe_load_file(aliases: false), CommandError on invalid/missing/malformed locale, and base-catalog fallbacks.",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/onboard_locale.rb",
+        "line": 18
+      }
+    },
+    {
+      "id": "CHK-003",
+      "description": "Inspected OnboardPrompter for category_name header formatting, 4-space multi-line indentation with blank lines and trailing newline stripping, and TTY-only ANSI red/green highlighting.",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/onboard_prompter.rb",
+        "line": 18
+      }
+    },
+    {
+      "id": "CHK-004",
+      "description": "Inspected CLI#onboard, RuleCatalog#find_category, and OnboardCommand for --lang wiring, category lookup, localized UI prompts, and pure-English ExportCommand invocation.",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/onboard_command.rb",
+        "line": 62
+      }
+    },
+    {
+      "id": "CHK-005",
+      "description": "Inspected acceptance and unit specs for clean directory separation and public-interface-only unit assertions.",
+      "result": "passed",
+      "source_location": {
+        "path": "spec/unit/onboard_locale_spec.rb",
+        "line": 7
+      }
+    }
+  ],
+  "requirements_results": [
+    {
+      "requirement_id": "BR-001",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "data/rules/ruby_v1.yml matches backup/pre-slice-6 with zero diff and AT-001 passes with 5 categories and 30 pure-English rules."
+    },
+    {
+      "requirement_id": "BR-002",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-004"
+      ],
+      "summary": "CLI#onboard defines --lang (default en), loads OnboardLocale, builds OnboardPrompter(locale:), and delegates to OnboardCommand; AT-002 and AT-003 pass."
+    },
+    {
+      "requirement_id": "BR-003",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "OnboardLocale.load rejects unsupported, nil, and blank values with CommandError; CLI.run prints Error: to stderr and exits 1 (AT-006 and unit specs pass)."
+    },
+    {
+      "requirement_id": "BR-004",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "OnboardLocale.load reads <locales_dir>/<language>_zh.yml with YAML.safe_load_file(path, aliases: false) and raises CommandError on missing, malformed, or non-mapping files."
+    },
+    {
+      "requirement_id": "BR-005",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "OnboardLocale resolves zh overrides from data/locales/ruby_zh.yml and falls back to base catalog strings for unknown IDs while keeping localized UI prompts (AT-003, AT-004, unit specs pass)."
+    },
+    {
+      "requirement_id": "BR-006",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-004"
+      ],
+      "summary": "RuleCatalog#find_category returns the matching Category or nil, and OnboardCommand resolves category_name and localized UI messages via prompter.locale."
+    },
+    {
+      "requirement_id": "BR-007",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-003"
+      ],
+      "summary": "OnboardPrompter exposes attr_reader :output, :locale, defaults locale to OnboardLocale.default, and formats headers with [category_name] when present or omits it when nil."
+    },
+    {
+      "requirement_id": "BR-008",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-003"
+      ],
+      "summary": "OnboardPrompter strips trailing newlines from option.code, indents non-empty lines by 4 spaces, and emits internal blank lines as empty lines."
+    },
+    {
+      "requirement_id": "BR-009",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-003"
+      ],
+      "summary": "OnboardPrompter wraps Option A in ANSI red and Option B in ANSI green only when output.respond_to?(:tty?) && output.tty? is true (AT-002, AT-005, unit specs pass)."
+    },
+    {
+      "requirement_id": "BR-010",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-004"
+      ],
+      "summary": "OnboardCommand passes the base English @catalog to ExportCommand so onboard --lang zh exports pure-English policy markdown and RuboCop config (AT-003 passes)."
+    }
+  ],
+  "findings": [],
+  "follow_up": [],
+  "result": "conformant"
+}
