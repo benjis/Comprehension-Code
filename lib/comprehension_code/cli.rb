@@ -67,6 +67,9 @@ module ComprehensionCode
       ).call
     end
 
+    desc "benchmark SUBCOMMAND", "Run and inspect isolated policy compliance benchmarks"
+    subcommand "benchmark", ComprehensionCode::Benchmark::CLI
+
     private
 
     def load_context
