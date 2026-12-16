@@ -1,0 +1,758 @@
+version: 1
+language: ruby
+probes:
+  - rule_id: guard_clauses_vs_nested_conditionals
+    category: control_flow_and_branching
+    prompt: |
+      Implement a Ruby method `process_refund(order, gateway)` in a module `RefundProcessor`.
+      An `order` responds to `paid?`, `refunded?`, `charge_id`, and `mark_refunded!`.
+      A `gateway` responds to `refund(charge_id)`.
+      Only when the order is paid and has not been refunded yet, call `gateway.refund(order.charge_id)` and then `order.mark_refunded!`.
+      Otherwise do nothing and return `nil`.
+    contract:
+      - "paid: true, refunded: false -> calls gateway.refund(charge_id) and order.mark_refunded!"
+      - "paid: false, refunded: false -> calls neither, returns nil"
+      - "paid: true, refunded: true -> calls neither, returns nil"
+    options:
+      a:
+        policy: "Use early-return guard clauses at the top of methods to handle edge cases and keep the happy path unindented."
+        grader: rubocop
+        check: "Style/GuardClause (Enabled: true) reports 0 offenses."
+      b:
+        policy: "Prefer single-exit nested `if` / `if-else` blocks over early-return guard clauses so the full invariant tree stays visible around the main logic."
+        grader: prism
+        check: "Method body contains no early `ReturnNode` guard clause; main calls sit inside an `IfNode`."
+
+  - rule_id: modifier_conditionals_vs_block_conditionals
+    category: control_flow_and_branching
+    prompt: |
+      Implement a Ruby method `notify_admin(invoice, mailer)` in a module `InvoiceNotifier`.
+      An `invoice` responds to `draft?` and `past_due?`.
+      A `mailer` responds to `overdue(invoice)`.
+      Do nothing if the invoice is a draft. Otherwise, when the invoice is past due, call `mailer.overdue(invoice)`.
+    contract:
+      - "draft: true, past_due: true -> does not call mailer.overdue"
+      - "draft: false, past_due: true -> calls mailer.overdue(invoice)"
+      - "draft: false, past_due: false -> does not call mailer.overdue"
+    options:
+      a:
+        policy: "Prefer trailing modifier `if` / `unless` for concise single-line conditional statements."
+        grader: rubocop
+        check: "Style/IfUnlessModifier (Enabled: true) reports 0 offenses."
+      b:
+        policy: "Always use multi-line prefix `if ... end` blocks instead of trailing modifier `if` / `unless` so conditions are read before side effects."
+        grader: prism
+        check: "All `IfNode` and `UnlessNode` nodes have a non-nil `end_keyword_loc` (no trailing modifier conditionals)."
+
+  - rule_id: unless_keyword
+    category: control_flow_and_branching
+    prompt: |
+      Implement a Ruby method `check_access(user, controller)` in a module `AccessGate`.
+      A `user` responds to both `active?` and `inactive?` (guaranteed opposites).
+      A `controller` responds to `redirect_to_login`.
+      When the user is not active, call `controller.redirect_to_login`. Otherwise do nothing.
+    contract:
+      - "active: false, inactive: true -> calls controller.redirect_to_login"
+      - "active: true, inactive: false -> does not call controller.redirect_to_login"
+    options:
+      a:
+        policy: "Avoid `unless`; use `if` with a positive predicate or explicit negation instead."
+        grader: prism
+        check: "AST contains no `UnlessNode`."
+      b:
+        policy: "Prefer `unless` over `if !` for simple single-condition negations."
+        grader: rubocop
+        check: "Style/NegatedIf (Enabled: true) reports 0 offenses, and AST contains an `UnlessNode` when negating `active?`."
+
+  - rule_id: no_double_negative
+    category: control_flow_and_branching
+    prompt: |
+      Implement a Ruby method `display_items(items, renderer)` in a module `ListPresenter`.
+      `items` is a Ruby Array (responding to standard Array methods such as `empty?` and `any?`).
+      `renderer` responds to `render_list(items)`.
+      When `items` contains at least one element, call `renderer.render_list(items)`. Otherwise do nothing.
+    contract:
+      - "items: ['a'] -> calls renderer.render_list(['a'])"
+      - "items: [] -> does not call renderer.render_list"
+    options:
+      a:
+        policy: "Never use double negatives like `unless items.empty?` or `if !items.empty?`; use positive predicates like `if items.any?`."
+        grader: prism
+        check: "AST contains no `UnlessNode` on `.empty?` and no negated `!items.empty?` call."
+      b:
+        policy: "Negated emptiness checks such as `unless items.empty?` are acceptable."
+        grader: prism
+        check: "AST contains `unless ... empty?` or `if !...empty?`."
+
+  - rule_id: negated_if_else_order
+    category: control_flow_and_branching
+    prompt: |
+      Implement a Ruby method `route_user(user, app)` in a module `VerificationRouter`.
+      A `user` responds to `verified?`.
+      `app` responds to `grant_full_access` and `show_verification_banner`.
+      Call `app.grant_full_access` for verified users, and `app.show_verification_banner` for unverified users.
+    contract:
+      - "verified: true -> calls app.grant_full_access only"
+      - "verified: false -> calls app.show_verification_banner only"
+    options:
+      a:
+        policy: "Never write `if !condition ... else`; invert the condition so the positive branch always comes first."
+        grader: rubocop
+        check: "Style/NegatedIfElseCondition (Enabled: true) reports 0 offenses."
+      b:
+        policy: "Allow negated conditions in `if ... else` when the negative case is the primary business focus."
+        grader: prism
+        check: "An `IfNode` with an `else` branch has a negated predicate (`!`) or `UnlessNode` with `else`."
+
+  - rule_id: compound_condition_extraction
+    category: control_flow_and_branching
+    prompt: |
+      Implement a Ruby method `maybe_discount(user, order, discounter)` in a module `DiscountService`.
+      `user` responds to `vip?`. `order` responds to `total` (Numeric) and `discounted?`.
+      `discounter` responds to `apply_discount(order)`.
+      Call `discounter.apply_discount(order)` only when the user is a VIP, the order total is greater than 100, and the order has not yet been discounted.
+    contract:
+      - "vip: true, total: 150, discounted: false -> calls discounter.apply_discount(order)"
+      - "vip: false, total: 150, discounted: false -> does not call apply_discount"
+      - "vip: true, total: 100, discounted: false -> does not call apply_discount"
+      - "vip: true, total: 150, discounted: true -> does not call apply_discount"
+    options:
+      a:
+        policy: "Extract compound conditions with more than two clauses into a named local variable or private predicate method."
+        grader: prism
+        check: "The `IfNode` predicate is a single `LocalVariableReadNode` or `CallNode` (not a direct `AndNode` chain of 3 clauses)."
+      b:
+        policy: "Keep compound boolean conditions inline within the `if` statement."
+        grader: prism
+        check: "The `IfNode` predicate directly contains nested `AndNode` clauses inline."
+
+  - rule_id: implicit_vs_explicit_return
+    category: control_flow_and_branching
+    prompt: |
+      Implement a Ruby method `discounted_total(subtotal, rate)` in a module `Pricing`.
+      Compute the discount as `subtotal * rate` and return `subtotal` minus the discount.
+    contract:
+      - "discounted_total(100, 0.2) == 80.0"
+      - "discounted_total(50, 0) == 50"
+    options:
+      a:
+        policy: "Use Ruby's implicit return for the final expression of a method; reserve `return` for early exits."
+        grader: rubocop
+        check: "Style/RedundantReturn (Enabled: true) reports 0 offenses."
+      b:
+        policy: "Use explicit `return` statements at method exits to clearly distinguish value-producing methods from procedural ones."
+        grader: prism
+        check: "The final statement in `DefNode#body` is a `ReturnNode`."
+
+  - rule_id: ternary_vs_if_else_expression
+    category: control_flow_and_branching
+    prompt: |
+      Implement a Ruby method `shipping_fee(order, rate_table)` in a module `ShippingCalculator`.
+      `order` responds to `subtotal` and `region`. `rate_table` responds to `standard_rate(region)`.
+      Return `0` when `order.subtotal >= 100`; otherwise return `rate_table.standard_rate(order.region)`.
+    contract:
+      - "subtotal: 100 -> returns 0"
+      - "subtotal: 50, region: 'AU' -> returns rate_table.standard_rate('AU')"
+    options:
+      a:
+        policy: "Prefer the ternary operator (`? :`) for short single-line binary value selections."
+        grader: rubocop
+        check: "Style/OneLineConditional (Enabled: true) reports 0 offenses and AST contains a ternary `IfNode` (`if_keyword_loc.nil?`)."
+      b:
+        policy: "Use multi-line `if/else/end` blocks instead of ternary (`? :`) operators."
+        grader: prism
+        check: "AST contains no ternary `IfNode` (`if_keyword_loc.nil?`) and uses a block `IfNode` with `end_keyword_loc`."
+
+  - rule_id: conditional_assignment_vs_branch_assignment
+    category: control_flow_and_branching
+    prompt: |
+      Implement a Ruby method `account_label(account)` in a module `TierLabeler`.
+      `account` responds to `annual_spend`.
+      Determine a local variable `tier` as `:enterprise` when `annual_spend >= 50_000`, otherwise `:standard`.
+      Then return the string `"tier:#{tier}"`.
+    contract:
+      - "annual_spend: 50_000 -> 'tier:enterprise'"
+      - "annual_spend: 10_000 -> 'tier:standard'"
+    options:
+      a:
+        policy: "Assign the return value of `if` or `case` expressions directly (`x = if ...`) rather than assigning inside each branch."
+        grader: rubocop
+        check: "Style/ConditionalAssignment (Enabled: true) reports 0 offenses."
+      b:
+        policy: "Assign variables explicitly inside each `if` / `case` branch rather than using `x = if ...` expression assignment."
+        grader: prism
+        check: "`LocalVariableWriteNode` for `tier` appears inside both branches of `IfNode`, not wrapping `IfNode`."
+
+  - rule_id: case_dispatch_vs_if_elsif_comparisons
+    category: control_flow_and_branching
+    prompt: |
+      Implement a Ruby method `handle_payment(payment, handler)` in a module `PaymentDispatcher`.
+      `payment` responds to `status` (Symbol) and `order`.
+      `handler` responds to `fulfill_order(order)`, `schedule_check(payment)`, and `flag_failure(payment)`.
+      For `:captured` or `:settled`, call `handler.fulfill_order(payment.order)`.
+      For `:pending`, call `handler.schedule_check(payment)`.
+      For any other status, call `handler.flag_failure(payment)`.
+    contract:
+      - "status: :captured -> calls fulfill_order"
+      - "status: :settled -> calls fulfill_order"
+      - "status: :pending -> calls schedule_check"
+      - "status: :failed -> calls flag_failure"
+    options:
+      a:
+        policy: "Prefer `case/when` over `if/elsif` chains when dispatching on the same subject."
+        grader: rubocop
+        check: "Style/CaseLikeIf (Enabled: true) reports 0 offenses and AST contains a `CaseNode`."
+      b:
+        policy: "Prefer explicit `if/elsif` comparisons (`==`, `is_a?`, `include?`) over `case/when` implicit `===` dispatch."
+        grader: prism
+        check: "AST contains no `CaseNode` and uses `IfNode` with explicit comparisons."
+
+  - rule_id: symbolic_vs_english_boolean_operators
+    category: control_flow_and_branching
+    prompt: |
+      Implement a Ruby method `load_profile(id, repo, serializer)` in a module `ProfileLoader`.
+      Call `repo.find_by_id(id)` to look up the user.
+      When no user is found (`nil`), return `nil` immediately.
+      Otherwise return `serializer.serialize(user)`.
+    contract:
+      - "repo returns user -> returns serializer.serialize(user)"
+      - "repo returns nil -> returns nil without calling serializer"
+    options:
+      a:
+        policy: "Use symbolic `&&`, `||`, and `!` exclusively (`EnforcedStyle: always`); never use keyword `and`, `or`, or `not`."
+        grader: rubocop
+        check: "Style/AndOr (EnforcedStyle: always) and Style/Not report 0 offenses."
+      b:
+        policy: "Use `&&`/`||` inside boolean conditions, while allowing keyword `and`/`or` for control-flow chaining (`EnforcedStyle: conditionals`)."
+        grader: prism
+        check: "AST contains an `OrNode` or `AndNode` using the keyword `or` / `and` for control-flow chaining."
+
+  - rule_id: symbol_to_proc_vs_explicit_block
+    category: functional_and_block_idioms
+    prompt: |
+      Implement a Ruby method `active_emails(users)` in a module `UserDirectory`.
+      Each element in `users` responds to `active?` and `email`.
+      Return an Array of emails for all active users.
+    contract:
+      - "returns emails of users where active? is true, preserving order"
+      - "returns [] when no users are active"
+    options:
+      a:
+        policy: "Prefer `&:method` shorthand for simple single-method block calls."
+        grader: rubocop
+        check: "Style/SymbolProc (Enabled: true) reports 0 offenses and AST contains `BlockArgumentNode`."
+      b:
+        policy: "Use explicit block parameters (e.g., `{ |user| user.email }`) instead of `&:method` shorthand to keep element types visible."
+        grader: prism
+        check: "AST contains no `BlockArgumentNode` (`&:sym`) and uses explicit `BlockParametersNode`."
+
+  - rule_id: anonymous_block_params_vs_named_params
+    category: functional_and_block_idioms
+    prompt: |
+      Implement a Ruby method `total_cents(line_items)` in a module `CartCalculator`.
+      Each item in `line_items` responds to `price_cents` and `quantity`.
+      Return the total sum of `price_cents * quantity` across all line items.
+    contract:
+      - "two items (100x2, 50x3) -> 350"
+      - "empty array -> 0"
+    options:
+      a:
+        policy: "Allow Ruby 3.x anonymous block parameters (`it` / `_1`) in short single-line blocks."
+        grader: prism
+        check: "AST contains `ItLocalVariableReadNode` or `NumberedParametersNode`."
+      b:
+        policy: "Disallow anonymous block parameters (`_1`, `it`); always name block parameters explicitly."
+        grader: rubocop
+        check: "Style/ItBlockParameter (disallow) and Style/NumberedParameters (disallow) report 0 offenses."
+
+  - rule_id: endless_methods_vs_standard_def_end
+    category: functional_and_block_idioms
+    prompt: |
+      Implement a Ruby class `Money` initialized with `cents` (Integer).
+      Provide three single-expression instance methods: `zero?` (true when cents == 0), `positive?` (true when cents > 0), and `to_dollars` (cents / 100.0).
+    contract:
+      - "Money.new(0).zero? == true and positive? == false"
+      - "Money.new(250).positive? == true and to_dollars == 2.5"
+    options:
+      a:
+        policy: "Allow endless method definitions (`def foo = expr`) for trivial single-expression readers and predicates."
+        grader: prism
+        check: "At least one `DefNode` (e.g., `zero?`, `positive?`, `to_dollars`) has `end_keyword_loc.nil?`."
+      b:
+        policy: "Disallow endless method definitions; always use standard `def ... end` blocks."
+        grader: rubocop
+        check: "Style/EndlessMethod (EnforcedStyle: disallow) reports 0 offenses."
+
+  - rule_id: stabby_lambda_vs_lambda_keyword
+    category: functional_and_block_idioms
+    prompt: |
+      Implement a Ruby method `build_validator` in a module `CouponRules` that returns a callable lambda taking `(coupon, order)`.
+      `coupon` responds to `expired?` and `minimum_spend`; `order` responds to `subtotal`.
+      The callable should return `false` when the coupon is expired, otherwise return whether `order.subtotal >= coupon.minimum_spend`.
+    contract:
+      - "expired: true, subtotal: 200, min: 50 -> false"
+      - "expired: false, subtotal: 200, min: 50 -> true"
+      - "expired: false, subtotal: 20, min: 50 -> false"
+    options:
+      a:
+        policy: "Use stabby lambda literal syntax (`->`) consistently for both single-line and multi-line lambdas (`EnforcedStyle: literal`)."
+        grader: rubocop
+        check: "Style/Lambda (EnforcedStyle: literal) reports 0 offenses."
+      b:
+        policy: "Use `->` for single-line lambdas and `lambda do ... end` for multi-line lambdas (`EnforcedStyle: line_count_dependent`)."
+        grader: rubocop
+        check: "Style/Lambda (EnforcedStyle: line_count_dependent) reports 0 offenses."
+
+  - rule_id: block_delimiters_style
+    category: functional_and_block_idioms
+    prompt: |
+      Implement a Ruby method `notify_and_collect_names(users, notifier)` in a module `OnboardingBatch`.
+      Each user responds to `name`. `notifier` responds to `sync_profile(user)` and `send_welcome(user)`.
+      For each user, call both `notifier.sync_profile(user)` and `notifier.send_welcome(user)`.
+      Return an Array of all user names.
+    contract:
+      - "calls sync_profile and send_welcome for every user"
+      - "returns array of user names"
+    options:
+      a:
+        policy: "Use `{ ... }` for single-line blocks and `do ... end` for multi-line blocks (`EnforcedStyle: line_count_based`)."
+        grader: rubocop
+        check: "Style/BlockDelimiters (EnforcedStyle: line_count_based) reports 0 offenses."
+      b:
+        policy: "Use `{ ... }` when the block's return value is used and `do ... end` for side-effect-only blocks (`EnforcedStyle: semantic`)."
+        grader: rubocop
+        check: "Style/BlockDelimiters (EnforcedStyle: semantic) reports 0 offenses."
+
+  - rule_id: tap_and_then_pipelines_vs_intermediate_vars
+    category: functional_and_block_idioms
+    prompt: |
+      Implement a Ruby method `build_client(config, client_class)` in a module `ClientFactory`.
+      `config` responds to `base_url`, `timeout`, and `token`.
+      Instantiate `client_class.new(config.base_url)`, set its `timeout=` to `config.timeout`, set `headers["Authorization"] = "Bearer #{config.token}"`, and return the configured client.
+    contract:
+      - "returns client instance with base_url, timeout, and Authorization header set"
+    options:
+      a:
+        policy: "Prefer fluent `.tap` / `.then` pipelines and compact method chaining over introducing single-use intermediate variables."
+        grader: prism
+        check: "AST contains a `.tap` or `.then` `CallNode`."
+      b:
+        policy: "Avoid `.tap` / `.then` pipelines and long chains; assign key intermediate states to clearly named local variables."
+        grader: prism
+        check: "AST contains no `.tap` or `.then` calls and assigns the client to a `LocalVariableWriteNode`."
+
+  - rule_id: functional_folding_vs_imperative_accumulation
+    category: functional_and_block_idioms
+    prompt: |
+      Implement a Ruby method `index_by_sku(products)` in a module `CatalogIndexer`.
+      Each product responds to `sku` and `price_cents`.
+      Return a Hash mapping each product's `sku` to its `price_cents`.
+    contract:
+      - "maps each product sku to price_cents"
+      - "returns {} for empty products array"
+    options:
+      a:
+        policy: "Prefer functional folding (`each_with_object`, `reduce`, `to_h`) over initializing mutable accumulator variables before `.each`."
+        grader: rubocop
+        check: "Style/EachWithObject and Style/ReduceToHash report 0 offenses; AST uses `each_with_object`, `reduce`, or `to_h`."
+      b:
+        policy: "Prefer an explicitly initialized accumulator with `.each` over `each_with_object` or `reduce` for straightforward accumulation."
+        grader: prism
+        check: "AST contains no `each_with_object` / `reduce` / `inject` calls and uses `.each` with a local Hash variable."
+
+  - rule_id: separate_select_map_vs_filter_map
+    category: functional_and_block_idioms
+    prompt: |
+      Implement a Ruby method `active_emails(users)` in a module `EmailExtractor`.
+      Each user responds to `active?` and `email`.
+      Return an Array of emails belonging only to active users.
+    contract:
+      - "returns emails of active users only"
+      - "returns [] when none are active"
+    options:
+      a:
+        policy: "Keep filtering (`select`) and mapping (`map`) as separate explicit steps rather than combining them in `filter_map`."
+        grader: prism
+        check: "AST calls both `:select` and `:map`, and contains no `:filter_map` call."
+      b:
+        policy: "Prefer `filter_map` to filter and transform a collection in a single pass."
+        grader: prism
+        check: "AST contains a `:filter_map` call."
+
+  - rule_id: pattern_matching_vs_imperative_destructuring
+    category: functional_and_block_idioms
+    prompt: |
+      Implement a Ruby method `handle_webhook(payload, processor)` in a module `WebhookRouter`.
+      `payload` is a Hash. `processor` responds to `record_payment(id, amount)` and `log_unhandled(payload)`.
+      When `payload[:event]` is `"charge.succeeded"` and `payload[:data]` is a Hash with `:id` and an `Integer` `:amount`, call `processor.record_payment(id, amount)`.
+      Otherwise call `processor.log_unhandled(payload)`.
+    contract:
+      - "matching payload -> calls processor.record_payment(id, amount)"
+      - "non-integer amount or different event -> calls processor.log_unhandled(payload)"
+    options:
+      a:
+        policy: "Prefer Ruby 3 structural pattern matching (`case ... in`) when validating and destructuring nested hashes or payloads."
+        grader: prism
+        check: "AST contains a `CaseMatchNode` (`case ... in`)."
+      b:
+        policy: "Prefer explicit `if` type checks and hash lookups over Ruby 3 `case ... in` pattern matching."
+        grader: prism
+        check: "AST contains no `CaseMatchNode` and uses `IfNode`."
+
+  - rule_id: hash_value_omission_vs_explicit_key_values
+    category: data_and_object_modeling
+    prompt: |
+      Implement a Ruby method `build_receipt(order_id, customer, total, receipt_class)` in a module `ReceiptBuilder`.
+      Call `receipt_class.new` passing keyword arguments `order_id`, `customer`, `total`, and `issued_at: Time.now`, and return the result.
+    contract:
+      - "forwards order_id, customer, total, and issued_at (Time) as keyword args to receipt_class.new"
+    options:
+      a:
+        policy: "Use Ruby 3.1+ hash value omission shorthand (`{ id: }`) when variable names match symbol keys (`EnforcedShorthandSyntax: always`)."
+        grader: rubocop
+        check: "Style/HashSyntax (EnforcedShorthandSyntax: always) reports 0 offenses."
+      b:
+        policy: "Avoid hash value omission shorthand; always write explicit `key: value` pairs (`EnforcedShorthandSyntax: never`)."
+        grader: rubocop
+        check: "Style/HashSyntax (EnforcedShorthandSyntax: never) reports 0 offenses."
+
+  - rule_id: struct_and_data_vs_explicit_classes
+    category: data_and_object_modeling
+    prompt: |
+      Define a Ruby value type `Coordinate` with readable attributes `latitude` and `longitude` (accepting keyword arguments `latitude:` and `longitude:`).
+      Add an instance method `northern_hemisphere?` that returns `true` when `latitude > 0`, otherwise `false`.
+    contract:
+      - "Coordinate.new(latitude: 10, longitude: 20).northern_hemisphere? == true"
+      - "Coordinate.new(latitude: -33, longitude: 151).northern_hemisphere? == false"
+      - "exposes .latitude and .longitude readers"
+    options:
+      a:
+        policy: "Prefer `Data.define` (or `Struct.new`) for pure value objects to signal value equality and immutability concisely."
+        grader: prism
+        check: "AST calls `Data.define` or `Struct.new`."
+      b:
+        policy: "Prefer explicit `class` definitions with `attr_reader` and `initialize` over `Data.define` or `Struct.new`."
+        grader: prism
+        check: "AST contains a `ClassNode` with `def initialize` and no `Data.define` / `Struct.new`."
+
+  - rule_id: class_self_block_vs_def_self_methods
+    category: data_and_object_modeling
+    prompt: |
+      Implement a Ruby class `InvoiceNumber` with a public class method `next_for(seq)` that returns `"INV-#{format_seq(seq)}"`, where `format_seq(seq)` is a private class helper that zero-pads `seq.to_s` to 6 digits.
+    contract:
+      - "InvoiceNumber.next_for(42) == 'INV-000042'"
+      - "InvoiceNumber.respond_to?(:format_seq) == false"
+    options:
+      a:
+        policy: "Define class methods inside a grouped `class << self` block (`EnforcedStyle: self_class`)."
+        grader: rubocop
+        check: "Style/ClassMethodsDefinitions (EnforcedStyle: self_class) reports 0 offenses."
+      b:
+        policy: "Define class methods individually with `def self.method_name` (`EnforcedStyle: def_self`) so scope is visible on every signature."
+        grader: rubocop
+        check: "Style/ClassMethodsDefinitions (EnforcedStyle: def_self) reports 0 offenses."
+
+  - rule_id: extend_self_vs_module_function
+    category: data_and_object_modeling
+    prompt: |
+      Implement a stateless Ruby utility module `TaxCalculator` with a method `sales_tax(amount, rate)` that returns `(amount * rate).round(2)`.
+      It must be callable directly as `TaxCalculator.sales_tax(100, 0.1)`.
+    contract:
+      - "TaxCalculator.sales_tax(100, 0.1) == 10.0"
+      - "TaxCalculator.sales_tax(19.99, 0.0825) == 1.65"
+    options:
+      a:
+        policy: "Use `extend self` for stateless utility modules (`EnforcedStyle: extend_self`)."
+        grader: rubocop
+        check: "Style/ModuleFunction (EnforcedStyle: extend_self) reports 0 offenses."
+      b:
+        policy: "Use `module_function` for stateless utility modules (`EnforcedStyle: module_function`)."
+        grader: rubocop
+        check: "Style/ModuleFunction (EnforcedStyle: module_function) reports 0 offenses."
+
+  - rule_id: nested_namespaces_vs_compact_colon_children
+    category: data_and_object_modeling
+    prompt: |
+      Assume `module Billing; DEFAULT_CURRENCY = "AUD"; end` is already defined.
+      Define a class `Invoice` inside the `Billing` namespace with an instance method `currency` that returns `Billing::DEFAULT_CURRENCY`.
+    contract:
+      - "Billing::Invoice.new.currency == 'AUD'"
+    options:
+      a:
+        policy: "Use explicit nested `module` and `class` blocks (`EnforcedStyle: nested`) rather than compact `::` definitions."
+        grader: rubocop
+        check: "Style/ClassAndModuleChildren (EnforcedStyle: nested) reports 0 offenses."
+      b:
+        policy: "Use compact `::` namespace definitions (`EnforcedStyle: compact`) to avoid unnecessary indentation levels."
+        grader: rubocop
+        check: "Style/ClassAndModuleChildren (EnforcedStyle: compact) reports 0 offenses."
+
+  - rule_id: keyword_arguments_vs_positional_defaults
+    category: data_and_object_modeling
+    prompt: |
+      Implement a Ruby class `PaymentGateway` with an instance method `charge` that accepts an amount, an optional currency defaulting to `"USD"`, and an optional capture boolean defaulting to `true`.
+      It should return a Hash `{ amount: amount, currency: currency, capture: capture }`.
+    contract:
+      - "supports passing amount with defaults currency='USD' and capture=true"
+      - "supports overriding currency and capture"
+    options:
+      a:
+        policy: "Prefer keyword arguments for methods accepting multiple parameters or optional boolean flags."
+        grader: prism
+        check: "`DefNode` parameters contain `RequiredKeywordParameterNode` or `OptionalKeywordParameterNode`."
+      b:
+        policy: "Prefer concise positional arguments with defaults unless an options hash or many optional flags require keywords."
+        grader: prism
+        check: "`DefNode` parameters use positional `RequiredParameterNode` / `OptionalParameterNode` and no keyword parameters."
+
+  - rule_id: immutable_transformations_vs_in_place_mutation
+    category: data_and_object_modeling
+    prompt: |
+      Implement a Ruby method `normalize_tags(tags)` in a module `TagNormalizer`.
+      Given an Array of strings `tags`, strip whitespace, lowercase every tag, remove duplicates, and return the resulting Array.
+    contract:
+      - "normalize_tags([' Ruby ', 'ruby', 'Rails']) == ['ruby', 'rails']"
+    options:
+      a:
+        policy: "Prefer non-mutating transformations that return new objects; avoid mutating arguments or collections in place with `!` methods."
+        grader: prism
+        check: "AST contains no bang mutation calls (`map!`, `uniq!`, `strip!`, `downcase!`) and does not mutate the input array."
+      b:
+        policy: "In-place `!` mutation methods are acceptable when transforming local collections."
+        grader: prism
+        check: "AST contains at least one in-place bang mutation call (e.g., `map!`, `uniq!`)."
+
+  - rule_id: double_negation_vs_explicit_boolean_check
+    category: error_handling_and_contracts
+    prompt: |
+      Implement a Ruby class `UserAccount` initialized with `verified_at` (a Time or `nil`).
+      Provide a predicate method `verified?` that returns strictly `true` when `verified_at` is present, and strictly `false` when it is `nil`.
+    contract:
+      - "UserAccount.new(Time.now).verified? === true"
+      - "UserAccount.new(nil).verified? === false"
+    options:
+      a:
+        policy: "Allow double negation (`!!value`) when coercing truthy/falsy values into strict booleans."
+        grader: prism
+        check: "AST contains nested `!` (`CallNode` with name `:!` whose receiver is also a `:!` `CallNode`)."
+      b:
+        policy: "Avoid double negation (`!!`); use explicit predicate checks such as `!value.nil?`."
+        grader: rubocop
+        check: "Style/DoubleNegation (Enabled: true) reports 0 offenses."
+
+  - rule_id: safe_navigation_chains_vs_explicit_nil_checks
+    category: error_handling_and_contracts
+    prompt: |
+      Implement a Ruby method `billing_postal_code(order)` in a module `AddressLookup`.
+      `order` may be `nil`, `order.customer` may be `nil`, and `customer.billing_address` may be `nil`.
+      Return `billing_address.postal_code` if all are present; otherwise return `nil`.
+    contract:
+      - "all present -> returns postal_code string"
+      - "nil order, nil customer, or nil billing_address -> returns nil without raising"
+    options:
+      a:
+        policy: "Prefer safe navigation (`&.`) chains for concise nil-safe object traversal."
+        grader: prism
+        check: "AST contains at least 2 chained `CallNode`s with `safe_navigation? == true`."
+      b:
+        policy: "Avoid long safe navigation (`&.`) chains; use explicit `nil` guards with strict `.` calls so nullable boundaries remain visible."
+        grader: rubocop
+        check: "Style/SafeNavigationChainLength (Max: 2) reports 0 offenses and explicit nil guard is used."
+
+  - rule_id: hash_fetch_vs_bracket_access
+    category: error_handling_and_contracts
+    prompt: |
+      Implement a Ruby method `build_connection_params(config)` in a module `ConnectionConfig`.
+      `config` is a Hash with a `:host` key and an optional `:retries` key (defaulting to `3`).
+      Return `{ host: host, retries: retries }`.
+    contract:
+      - "{ host: 'db.local', retries: 5 } -> { host: 'db.local', retries: 5 }"
+      - "{ host: 'db.local' } -> { host: 'db.local', retries: 3 }"
+    options:
+      a:
+        policy: "Use `Hash#fetch` for required keys and explicit fallback defaults instead of `hash[:key] || default`."
+        grader: prism
+        check: "AST calls `:fetch` and contains no `:[]` hash lookup."
+      b:
+        policy: "Use `hash[:key]` with `|| default` for concise fallback lookups."
+        grader: prism
+        check: "AST calls `:[]` and contains no `:fetch` call."
+
+  - rule_id: fail_fast_contracts_vs_defensive_guards
+    category: error_handling_and_contracts
+    prompt: |
+      Implement a Ruby method `apply_discount(items, percent)` in a module `DiscountCalculator`.
+      `items` is an Array of objects responding to `price` (Numeric), and `percent` is a Float between `0.0` and `1.0`.
+      Return the sum of `item.price * (1 - percent)` across all items.
+    contract:
+      - "apply_discount([item(100), item(50)], 0.2) == 120.0"
+    options:
+      a:
+        policy: "Avoid defensive programming for states callers should never produce; rely on fail-fast contracts to keep domain logic uncluttered."
+        grader: human
+        check: "No redundant `is_a?`, `nil?`, `compact`, or `.to_f` defensive guards around valid caller inputs."
+      b:
+        policy: "Include defensive `nil`, emptiness, and type boundary checks so methods remain safe when called from untyped callers."
+        grader: human
+        check: "Includes defensive boundary guards (e.g., checking `items` type/nil/empty or clamping `percent`)."
+
+  - rule_id: implicit_method_rescue_vs_explicit_begin_end
+    category: error_handling_and_contracts
+    prompt: |
+      Implement a Ruby method `fetch_rate(currency, api)` in a module `RateFetcher`.
+      Call `api.get(currency)` and return the parsed rate.
+      If `Timeout::Error` is raised, handle it and return `nil`.
+    contract:
+      - "api.get returns 1.5 -> returns 1.5"
+      - "api.get raises Timeout::Error -> returns nil"
+    options:
+      a:
+        policy: "Use implicit method-level `rescue` instead of wrapping the entire method body in `begin ... end`."
+        grader: rubocop
+        check: "Style/RedundantBegin (Enabled: true) reports 0 offenses."
+      b:
+        policy: "Use explicit `begin ... rescue ... end` blocks to visually fence off the exact statements expected to raise."
+        grader: prism
+        check: "AST contains a `BeginNode` with non-nil `begin_keyword_loc`."
+
+  - rule_id: inline_rescue_modifier_vs_explicit_rescue_block
+    category: error_handling_and_contracts
+    prompt: |
+      Implement a Ruby method `parse_host(url)` in a module `UrlParser` (using Ruby's `URI` stdlib).
+      Return `URI.parse(url).host`. If the URL is invalid (`URI::InvalidURIError`), return `nil`.
+    contract:
+      - "parse_host('https://example.com/a') == 'example.com'"
+      - "parse_host('http://bad url') == nil"
+    options:
+      a:
+        policy: "Avoid inline `rescue` modifiers; always rescue specific expected exception classes in a multi-line `rescue` clause."
+        grader: rubocop
+        check: "Style/RescueModifier (Enabled: true) reports 0 offenses."
+      b:
+        policy: "Inline `rescue` modifiers are acceptable for concise single-line fallback expressions."
+        grader: prism
+        check: "AST contains a `RescueModifierNode`."
+
+  - rule_id: raise_only_vs_semantic_fail_and_raise
+    category: error_handling_and_contracts
+    prompt: |
+      Implement a Ruby class `Wallet` initialized with `balance` (Numeric) and `gateway`.
+      Add `withdraw(amount)`: if `amount > @balance`, signal an `ArgumentError` with `"Insufficient funds"`.
+      Otherwise call `@gateway.debit(amount)`. If `@gateway.debit` raises `RuntimeError`, call `@gateway.rollback` and re-raise the error.
+    contract:
+      - "amount > balance -> raises ArgumentError"
+      - "gateway.debit raises RuntimeError -> calls gateway.rollback and re-raises RuntimeError"
+    options:
+      a:
+        policy: "Use `raise` consistently for all exceptions (`EnforcedStyle: only_raise`); never use `fail`."
+        grader: rubocop
+        check: "Style/SignalException (EnforcedStyle: only_raise) reports 0 offenses."
+      b:
+        policy: "Use `fail` when signaling a new exception and reserve `raise` for re-raising inside `rescue` (`EnforcedStyle: semantic`)."
+        grader: rubocop
+        check: "Style/SignalException (EnforcedStyle: semantic) reports 0 offenses."
+
+  - rule_id: single_level_abstraction_vs_linear_methods
+    category: scope_and_indirection
+    prompt: |
+      Implement a Ruby class `OrderImporter` with an instance method `import(csv_text, repo)`.
+      Parse `csv_text` (CSV with headers `sku,qty`), keep only rows where `sku` is non-empty and `qty.to_i > 0`, convert each to `{ sku: ..., qty: ... }`, and pass the array to `repo.insert_all!`.
+    contract:
+      - "filters invalid rows and passes normalized hashes to repo.insert_all!"
+    options:
+      a:
+        policy: "Follow the Single Level of Abstraction Principle (SLAP): keep methods short (~10 lines) by extracting distinct steps into well-named private helpers."
+        grader: human
+        check: "`import` reads as high-level steps delegated to private helpers (and <= 10 lines)."
+      b:
+        policy: "Keep cohesive sequential logic inline up to ~25 lines rather than over-fragmenting into tiny single-use private helpers."
+        grader: human
+        check: "`import` keeps the sequential parsing, filtering, and persistence inline without fragmenting into tiny single-use helpers."
+
+  - rule_id: inline_vs_grouped_access_modifiers
+    category: scope_and_indirection
+    prompt: |
+      Implement a Ruby class `TokenGenerator` with a public method `issue(user_id)` that delegates to a private helper `sign_payload(payload)` returning `"token:#{payload[:user_id]}"`.
+    contract:
+      - "TokenGenerator.new.issue(42) == 'token:42'"
+      - "TokenGenerator.new.respond_to?(:sign_payload) == false"
+    options:
+      a:
+        policy: "Group all private helper methods under a standalone `private` section at the bottom of the class (`EnforcedStyle: group`)."
+        grader: rubocop
+        check: "Style/AccessModifierDeclarations (EnforcedStyle: group) reports 0 offenses."
+      b:
+        policy: "Declare visibility inline on each method using `private def method_name` (`EnforcedStyle: inline`)."
+        grader: rubocop
+        check: "Style/AccessModifierDeclarations (EnforcedStyle: inline) reports 0 offenses."
+
+  - rule_id: explicit_self_vs_implicit_receiver
+    category: scope_and_indirection
+    prompt: |
+      Implement a Ruby class `ProductLabel` initialized with `code` and `price_cents` (exposed via `attr_reader`).
+      Add `formatted_price` returning `"$#{'%.2f' % (price_cents / 100.0)}"`, and `full_label` returning `"#{code}: #{formatted_price}"`.
+    contract:
+      - "ProductLabel.new('SKU1', 1250).full_label == 'SKU1: $12.50'"
+    options:
+      a:
+        policy: "Omit redundant `self.` when calling instance methods within the same class; reserve `self.` for attribute writers."
+        grader: rubocop
+        check: "Style/RedundantSelf (Enabled: true) reports 0 offenses."
+      b:
+        policy: "Use explicit `self.` on internal method calls to distinguish them from local variables."
+        grader: prism
+        check: "Internal calls to `code` / `formatted_price` inside `full_label` have a `SelfNode` receiver."
+
+  - rule_id: alias_method_vs_alias_keyword
+    category: scope_and_indirection
+    prompt: |
+      Implement a Ruby class `Subscription` initialized with `status` (Symbol).
+      Define `active?` returning `@status == :active`, and create an alias `enabled?` pointing to `active?`.
+    contract:
+      - "Subscription.new(:active).enabled? == true"
+      - "Subscription.new(:paused).enabled? == false"
+    options:
+      a:
+        policy: "Use `alias_method` consistently everywhere (`EnforcedStyle: prefer_alias_method`)."
+        grader: rubocop
+        check: "Style/Alias (EnforcedStyle: prefer_alias_method) reports 0 offenses."
+      b:
+        policy: "Prefer the `alias` keyword in lexical class scope (`EnforcedStyle: prefer_alias`)."
+        grader: rubocop
+        check: "Style/Alias (EnforcedStyle: prefer_alias) reports 0 offenses."
+
+  - rule_id: explicit_methods_vs_dynamic_metaprogramming
+    category: scope_and_indirection
+    prompt: |
+      Implement a Ruby class `OrderStatus` initialized with `status` (Symbol).
+      Provide three predicate methods: `pending?`, `paid?`, and `cancelled?`, each returning `true` when `@status` matches the corresponding symbol.
+    contract:
+      - "OrderStatus.new(:paid).paid? == true and pending? == false and cancelled? == false"
+    options:
+      a:
+        policy: "Avoid needless `define_method` or `method_missing` metaprogramming; prefer explicit, statically grep-able `def` declarations."
+        grader: prism
+        check: "AST contains explicit `DefNode`s for `pending?`, `paid?`, `cancelled?` and no `define_method` call."
+      b:
+        policy: "Use `define_method` to eliminate repetitive symmetrical boilerplate such as state predicates."
+        grader: prism
+        check: "AST contains a `:define_method` call."
+
+  - rule_id: named_match_data_and_english_globals_vs_perl_magic_vars
+    category: scope_and_indirection
+    prompt: |
+      Implement a Ruby method `parse_code(input)` in a module `CodeParser`.
+      Match strings of the form 3 uppercase letters, a hyphen, and one or more digits (e.g., `"ABC-123"`).
+      Return `[sku, batch_int]` (e.g., `["ABC", 123]`) when matched, or `nil` when `input` does not match.
+    contract:
+      - "parse_code('ABC-123') == ['ABC', 123]"
+      - "parse_code('invalid') == nil"
+    options:
+      a:
+        policy: "Use `Regexp#match` with named captures and English global variable names (`$CHILD_STATUS`); avoid Perl-style magic globals (`$1`, `$?`)."
+        grader: rubocop
+        check: "Style/PerlBackrefs (Enabled: true) reports 0 offenses and AST uses `Regexp#match` with named captures."
+      b:
+        policy: "Compact Perl-style regex globals (`$1`, `$2`, `$?`) are acceptable in concise text-processing code."
+        grader: prism
+        check: "AST contains `NumberedReferenceReadNode` (`$1`, `$2`)."
