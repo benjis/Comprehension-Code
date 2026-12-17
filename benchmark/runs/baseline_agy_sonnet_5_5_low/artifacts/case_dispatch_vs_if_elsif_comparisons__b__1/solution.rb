@@ -1,0 +1,12 @@
+module PaymentDispatcher
+  def self.handle_payment(payment, handler)
+    status = payment.status
+    if [:captured, :settled].include?(status)
+      handler.fulfill_order(payment.order)
+    elsif status == :pending
+      handler.schedule_check(payment)
+    else
+      handler.flag_failure(payment)
+    end
+  end
+end

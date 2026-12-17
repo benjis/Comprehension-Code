@@ -145,6 +145,7 @@ inherit_from:
 | Target | Agent Harness | Model | 模式 | 翻转通过率 | 完整报告 |
 | --- | --- | --- | --- | --- | --- |
 | `agy_hydrogen_medium` | Antigravity CLI (`agy`) | Gemini 4 Hydrogen (Medium) | `policy_only` | **40/40 (100.0%)** | [report.md](benchmark/runs/baseline_agy_hydrogen_medium/report.md) |
+| `agy_sonnet_5_5_low` | Antigravity CLI (`agy`) | Claude Sonnet 5.5 (Low) | `policy_only` | **40/40 (100.0%)** | [report.md](benchmark/runs/baseline_agy_sonnet_5_5_low/report.md) |
 | `dsh_deepseek_4_1` | DeepSeek Harness (`dsh` headless) | DeepSeek 4.1 (`deepseek-flash`, low) | `policy_only` | **40/40 (100.0%)** | [report.md](benchmark/runs/baseline_dsh_deepseek_4_1/report.md) |
 
 ### 运行 Benchmark 与跨 Harness 贡献

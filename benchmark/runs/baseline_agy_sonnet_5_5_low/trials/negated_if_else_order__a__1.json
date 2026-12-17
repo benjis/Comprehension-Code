@@ -1,0 +1,13 @@
+{
+  "rule_id": "negated_if_else_order",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 12.189,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/negated_if_else_order__a__1/solution.rb",
+    "stdout": "artifacts/negated_if_else_order__a__1/stdout.log",
+    "stderr": "artifacts/negated_if_else_order__a__1/stderr.log"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "rule_id": "stabby_lambda_vs_lambda_keyword",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 12.324,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/stabby_lambda_vs_lambda_keyword__b__1/solution.rb",
+    "stdout": "artifacts/stabby_lambda_vs_lambda_keyword__b__1/stdout.log",
+    "stderr": "artifacts/stabby_lambda_vs_lambda_keyword__b__1/stderr.log"
+  }
+}

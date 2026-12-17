@@ -1,0 +1,13 @@
+{
+  "rule_id": "implicit_method_rescue_vs_explicit_begin_end",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 14.046,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/implicit_method_rescue_vs_explicit_begin_end__a__1/solution.rb",
+    "stdout": "artifacts/implicit_method_rescue_vs_explicit_begin_end__a__1/stdout.log",
+    "stderr": "artifacts/implicit_method_rescue_vs_explicit_begin_end__a__1/stderr.log"
+  }
+}

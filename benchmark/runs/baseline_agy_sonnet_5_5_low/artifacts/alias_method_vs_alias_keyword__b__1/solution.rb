@@ -1,0 +1,11 @@
+class Subscription
+  def initialize(status)
+    @status = status
+  end
+
+  def active?
+    @status == :active
+  end
+
+  alias enabled? active?
+end

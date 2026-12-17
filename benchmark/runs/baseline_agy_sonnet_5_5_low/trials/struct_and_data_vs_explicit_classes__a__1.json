@@ -1,0 +1,13 @@
+{
+  "rule_id": "struct_and_data_vs_explicit_classes",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 15.279,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/struct_and_data_vs_explicit_classes__a__1/solution.rb",
+    "stdout": "artifacts/struct_and_data_vs_explicit_classes__a__1/stdout.log",
+    "stderr": "artifacts/struct_and_data_vs_explicit_classes__a__1/stderr.log"
+  }
+}

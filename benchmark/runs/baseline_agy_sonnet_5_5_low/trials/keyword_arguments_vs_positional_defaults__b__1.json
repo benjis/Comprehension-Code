@@ -1,0 +1,13 @@
+{
+  "rule_id": "keyword_arguments_vs_positional_defaults",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 13.953,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/keyword_arguments_vs_positional_defaults__b__1/solution.rb",
+    "stdout": "artifacts/keyword_arguments_vs_positional_defaults__b__1/stdout.log",
+    "stderr": "artifacts/keyword_arguments_vs_positional_defaults__b__1/stderr.log"
+  }
+}
