@@ -1,0 +1,23 @@
+{
+  "id": "RUN-002",
+  "cwd": ".",
+  "output": "versions/v1/verification/1/run-002.log",
+  "command": "bundle exec rubocop",
+  "source": {
+    "kind": "git_commit",
+    "commit": "113fa9ffa4179806cd2e08bfb429f2bc5ef8ab38",
+    "scope": [
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "implementation": "versions/v1/implementation/1.json",
+  "execution_sha256": "2c3359cd5da3577b02c7d12a6829a4c0766bbf8036366c59f5ddf039d7751265",
+  "exit_code": 0,
+  "output_sha256": "968075780888f264a9705dc7a21263a2f4c6cb24e3d4a3172aedcbdc1a88ac92",
+  "passed": null,
+  "failed": null,
+  "skipped": null,
+  "counts_note": "No RSpec summary was recognized. Consult the saved output."
+}

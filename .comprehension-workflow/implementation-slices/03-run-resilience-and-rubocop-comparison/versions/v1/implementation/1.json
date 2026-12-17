@@ -1,0 +1,93 @@
+{
+  "design": {
+    "slice_id": "03-run-resilience-and-rubocop-comparison",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "78e532177ca99b3263a0bc43d6d1b6e9c3e81a4c128bbe3e9a84363e0d8d4c15"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "status": "ready_for_verification",
+  "recorded_at": "2026-12-17T11:25:40+11:00",
+  "changes": [
+    "lib/comprehension_code.rb",
+    "lib/comprehension_code/benchmark/anti_leak_sandbox.rb",
+    "lib/comprehension_code/benchmark/cli.rb",
+    "lib/comprehension_code/benchmark/probe_catalog.rb",
+    "lib/comprehension_code/benchmark/rubocop_grader.rb",
+    "lib/comprehension_code/benchmark/run_command.rb",
+    "lib/comprehension_code/benchmark/run_planner.rb",
+    "lib/comprehension_code/benchmark/run_printer.rb",
+    "lib/comprehension_code/benchmark/run_store.rb",
+    "lib/comprehension_code/benchmark/trial_executor.rb",
+    "spec/acceptance/benchmark_resilience_and_rubocop_spec.rb",
+    "spec/unit/benchmark/anti_leak_sandbox_spec.rb",
+    "spec/unit/benchmark/probe_catalog_spec.rb",
+    "spec/unit/benchmark/run_planner_spec.rb",
+    "spec/unit/benchmark/run_store_spec.rb",
+    "spec/unit/benchmark/trial_executor_spec.rb"
+  ],
+  "summary": "TDD steps: (1) Wrote executable acceptance tests in spec/acceptance/benchmark_resilience_and_rubocop_spec.rb covering BR-001..BR-007 and observed RED (5 failures). (2) Extended ProbeCatalog (#all, #find_by_category!), RubocopGrader (.build_isolated_config), AntiLeakSandbox (with_rubocop: .rubocop.yml + TASK.md hint), RunStore (#save_manifest, #load_manifest!, #load_trials), RunSummary (#to_markdown), RunPrinter (resuming/trials/skipped formatting), and Benchmark::CLI (--category, --trials, --with-rubocop, --resume, --retry-errors). (3) Split RunPlanner and TrialExecutor out of RunCommand to keep each class concise and single-purpose, ensuring run.json is persisted only after all pre-flight validations pass. (4) Added 1-to-1 unit specs for RunPlanner and TrialExecutor and expanded unit specs for ProbeCatalog, AntiLeakSandbox, and RunStore. Unit Testing Assessment: 100% of new/modified behavioral classes have dedicated public-interface unit specs under spec/unit/benchmark/; 44/44 acceptance+unit specs pass and 86/86 files pass RuboCop with 0 offenses.",
+  "structural_decisions": [
+    "Extracted RunPlanner (lib/comprehension_code/benchmark/run_planner.rb) from RunCommand to own flag validation, probe/category resolution, resume variable locking, and post-validation run.json manifest persistence.",
+    "Extracted TrialExecutor (lib/comprehension_code/benchmark/trial_executor.rb) from RunCommand to own single-slot sandbox preparation, target execution, functional gate, compliance grading, and atomic trial persistence.",
+    "Moved Markdown report rendering from RunStore into RunSummary#to_markdown so RunStore remains focused on persistence and within RuboCop class-length limits."
+  ],
+  "source": {
+    "kind": "git_commit",
+    "commit": "113fa9ffa4179806cd2e08bfb429f2bc5ef8ab38",
+    "scope": [
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "test_runs": [
+    {
+      "command": "bundle exec rspec spec/acceptance/benchmark_run_spec.rb spec/acceptance/benchmark_prism_and_composite_spec.rb spec/acceptance/benchmark_resilience_and_rubocop_spec.rb spec/unit/benchmark/",
+      "exit_code": 0,
+      "execution_sha256": "57d50211d1c5189b2d525dea8eb2dc6b6245791e04cf1b013138664636fe8529",
+      "output_sha256": "a98af18320740ea5609685aba9a5d7ee57ea4de58726e42bd79b398e6e8286b0",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-001.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "113fa9ffa4179806cd2e08bfb429f2bc5ef8ab38",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      }
+    },
+    {
+      "command": "bundle exec rubocop",
+      "exit_code": 0,
+      "execution_sha256": "57d50211d1c5189b2d525dea8eb2dc6b6245791e04cf1b013138664636fe8529",
+      "output_sha256": "968075780888f264a9705dc7a21263a2f4c6cb24e3d4a3172aedcbdc1a88ac92",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-002.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "113fa9ffa4179806cd2e08bfb429f2bc5ef8ab38",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "design": {
+    "slice_id": "03-run-resilience-and-rubocop-comparison",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "78e532177ca99b3263a0bc43d6d1b6e9c3e81a4c128bbe3e9a84363e0d8d4c15"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/1.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "113fa9ffa4179806cd2e08bfb429f2bc5ef8ab38",
+    "scope": [
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "verifier": "independent-verifier-subagent:cfb69e97-c1c2-439f-8430-8dd2483f7f7a",
+  "recorded_at": "2026-12-17T00:28:00Z",
+  "environment": "macOS (arm64-darwin25), Ruby 3.4.13 (RVM gemset 3.4.13@comprehension-code), git HEAD 113fa9ffa4179806cd2e08bfb429f2bc5ef8ab38",
+  "design_review": "已逐项核对 Approved Design（versions/v1/v1.md，SHA-256 校验一致，含可见章节与折叠 Agent Guardrails 块）、decision.json、requirements/1.json、test-plans/1.json、implementation/1.json 及提交 113fa9ffa4179806cd2e08bfb429f2bc5ef8ab38 的全部 16 个变更文件。BR-001 至 BR-007 完整覆盖设计中的核心不变量、边界条件与 Schema 约束，未发现遗漏或超出 Out of Scope 的行为（保持串行执行，未引入 pending_human/review 或全量 40 条规则 spec）。实现中拆分的 RunPlanner、TrialExecutor 及迁移至 RunSummary#to_markdown 属于兼容的本地结构重构，符合设计 Guardrails 与 RuboCop 约束且无契约冲突。验收测试（spec/acceptance/benchmark_resilience_and_rubocop_spec.rb）与单元测试（spec/unit/benchmark/）职责清晰分离，所有新增（RunPlanner、TrialExecutor）及修改（ProbeCatalog、AntiLeakSandbox、RunStore/RunSummary）的行为类均具备对应公开接口单元测试且无 private/send 耦合；独立复跑 RSpec 44/44 全绿、RuboCop 0 违规。",
+  "test_runs": [
+    {
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/run-001.log",
+      "command": "bundle exec rspec spec/acceptance/benchmark_run_spec.rb spec/acceptance/benchmark_prism_and_composite_spec.rb spec/acceptance/benchmark_resilience_and_rubocop_spec.rb spec/unit/benchmark/",
+      "source": {
+        "kind": "git_commit",
+        "commit": "113fa9ffa4179806cd2e08bfb429f2bc5ef8ab38",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "1e5e44a0805f34d5b63153467014ecaf38a02ad330d96b283506e3a0c4b11662",
+      "exit_code": 0,
+      "output_sha256": "7b00c5baec34025f9be79fa4ef6779c3b86083a7062d58b6ca01d65b7579c045",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/run-002.log",
+      "command": "bundle exec rubocop",
+      "source": {
+        "kind": "git_commit",
+        "commit": "113fa9ffa4179806cd2e08bfb429f2bc5ef8ab38",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "2c3359cd5da3577b02c7d12a6829a4c0766bbf8036366c59f5ddf039d7751265",
+      "exit_code": 0,
+      "output_sha256": "968075780888f264a9705dc7a21263a2f4c6cb24e3d4a3172aedcbdc1a88ac92",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHK-001",
+      "description": "核对 ProbeCatalog#all 与 #find_by_category! 实现及未知分类抛出 CommandError",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/probe_catalog.rb",
+        "line": 113
+      }
+    },
+    {
+      "id": "CHK-002",
+      "description": "核对 RunPlanner 参数校验、规则选择、--resume 变量锁定与校验后原子落盘 run.json",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/run_planner.rb",
+        "line": 14
+      }
+    },
+    {
+      "id": "CHK-003",
+      "description": "核对 RunCommand 串行多 Trial 调度、跳过已有终态槽位与 --retry-errors 仅重跑 agent_error",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/run_command.rb",
+        "line": 50
+      }
+    },
+    {
+      "id": "CHK-004",
+      "description": "核对 RubocopGrader.build_isolated_config 与 AntiLeakSandbox.prepare 沙箱模式隔离及空 cop 配置生成",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/anti_leak_sandbox.rb",
+        "line": 11
+      }
+    },
+    {
+      "id": "CHK-005",
+      "description": "核对 RunStore#save_manifest/#load_manifest!/#load_trials 与 RunSummary 严格 100% 双极 Flip 计算及 Markdown 渲染",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/run_store.rb",
+        "line": 52
+      }
+    },
+    {
+      "id": "CHK-006",
+      "description": "核对新增类 RunPlanner 与 TrialExecutor 均有 1 对 1 公开接口单元测试，且与验收测试清晰分离、无 private/send 耦合",
+      "result": "passed",
+      "source_location": {
+        "path": "spec/unit/benchmark/run_planner_spec.rb",
+        "line": 7
+      }
+    }
+  ],
+  "requirements_results": [
+    {
+      "requirement_id": "BR-001",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "AT-001 与 probe_catalog_spec 均通过，--category 正确过滤指定分类 Probe，未知分类快速失败并输出错误且退出非 0。"
+    },
+    {
+      "requirement_id": "BR-002",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-003",
+        "CHK-005"
+      ],
+      "summary": "AT-002 通过，--trials N 对 Option A/B 各串行执行 N 次，正确计算各选项通过率并严格要求双极 100% pass 才标记 flipped = true。"
+    },
+    {
+      "requirement_id": "BR-003",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002",
+        "CHK-005"
+      ],
+      "summary": "AT-003 与 run_planner_spec/run_store_spec 通过，运行前校验通过后原子写入含 6 个约定字段的 run.json 清单。"
+    },
+    {
+      "requirement_id": "BR-004",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002",
+        "CHK-003",
+        "CHK-005"
+      ],
+      "summary": "AT-003 通过，--resume 严格锁定原 run.json 的 target 与 with_rubocop，跳过已有终态 Trial，缺失或畸形 run.json 及变量不匹配均快速失败。"
+    },
+    {
+      "requirement_id": "BR-005",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-003"
+      ],
+      "summary": "AT-003 通过，--resume --retry-errors 仅重跑 agent_error 槽位，跳过 pass/style_fail/functional_fail，并原子更新结果与 summary.json/report.md。"
+    },
+    {
+      "requirement_id": "BR-006",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-004"
+      ],
+      "summary": "AT-004 与 anti_leak_sandbox_spec 通过，--with-rubocop 复用 RubocopGrader.build_isolated_config 写入隔离 .rubocop.yml 并在 TASK.md 追加提示；默认模式绝不生成 .rubocop.yml 且不提及 rubocop。"
+    },
+    {
+      "requirement_id": "BR-007",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "AT-005 与 run_planner_spec 通过，--rule 与 --category 冲突、单独 --retry-errors 或 --trials <= 0 均在运行前快速失败退出非 0。"
+    }
+  ],
+  "findings": [],
+  "follow_up": [],
+  "result": "conformant"
+}

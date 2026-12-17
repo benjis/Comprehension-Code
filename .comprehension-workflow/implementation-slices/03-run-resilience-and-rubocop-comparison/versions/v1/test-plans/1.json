@@ -1,0 +1,86 @@
+{
+  "design": {
+    "slice_id": "03-run-resilience-and-rubocop-comparison",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "78e532177ca99b3263a0bc43d6d1b6e9c3e81a4c128bbe3e9a84363e0d8d4c15"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "intents_recorded_at": "2026-12-17T11:20:00+11:00",
+  "prepared_at": "2026-12-17T11:20:00+11:00",
+  "cases": [
+    {
+      "id": "AT-001",
+      "requirement_ids": [
+        "BR-001"
+      ],
+      "intent": "传入 --category 仅执行该分类下的 Probe；传入未知分类 ID 时快速失败并输出错误且退出非 0。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_resilience_and_rubocop_spec.rb",
+          "case": "filters probes by --category and fails fast on unknown category"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-002",
+      "requirement_ids": [
+        "BR-002"
+      ],
+      "intent": "传入 --trials 2 对 Option A 与 Option B 各串行执行 2 次 Trial，当 Option A 为 100% 而 Option B 为 50% 时，正确输出通过率并将 flipped 标记为 false。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_resilience_and_rubocop_spec.rb",
+          "case": "executes --trials N serially per option and enforces strict 100% dual-pole Flip Rate"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-003",
+      "requirement_ids": [
+        "BR-003",
+        "BR-004",
+        "BR-005"
+      ],
+      "intent": "运行启动时持久化 run.json；--resume 校验 target 与 with_rubocop 变量锁定并跳过已完成槽位；--resume --retry-errors 仅重跑先前为 agent_error 的槽位并更新 summary.json 与 Flip Rate。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_resilience_and_rubocop_spec.rb",
+          "case": "resumes an interrupted run skipping completed trials, locks target/mode, and retries only agent_error"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-004",
+      "requirement_ids": [
+        "BR-006"
+      ],
+      "intent": "传入 --with-rubocop 时沙箱内生成仅含 DisabledByDefault: true 与当前选项 cop 的 .rubocop.yml 并在 TASK.md 提示可运行 rubocop；未传时无 .rubocop.yml。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_resilience_and_rubocop_spec.rb",
+          "case": "injects isolated .rubocop.yml and TASK.md hint only when --with-rubocop is passed"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-005",
+      "requirement_ids": [
+        "BR-007"
+      ],
+      "intent": "同时传入 --rule 与 --category、未搭配 --resume 传入 --retry-errors 或 --trials <= 0 时快速失败并退出非 0。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_resilience_and_rubocop_spec.rb",
+          "case": "fails fast on conflicting --rule/--category, --retry-errors without --resume, or non-positive --trials"
+        }
+      ],
+      "gap": null
+    }
+  ]
+}

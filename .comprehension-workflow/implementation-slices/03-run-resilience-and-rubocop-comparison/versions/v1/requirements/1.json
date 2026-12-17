@@ -1,0 +1,47 @@
+{
+  "design": {
+    "slice_id": "03-run-resilience-and-rubocop-comparison",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "78e532177ca99b3263a0bc43d6d1b6e9c3e81a4c128bbe3e9a84363e0d8d4c15"
+  },
+  "approval": "versions/v1/decision.json",
+  "recorded_at": "2026-12-17T11:19:10+11:00",
+  "requirements": [
+    {
+      "id": "BR-001",
+      "description": "`--category <id>` 仅运行属于指定分类的 Probe（`ProbeCatalog#find_by_category!`）；当传入未知分类 ID 时快速失败并输出清晰错误信息且退出非 0。",
+      "design_location": "Sketch & Data — 按 category 过滤 Probe，若分类不存在则抛出 CommandError"
+    },
+    {
+      "id": "BR-002",
+      "description": "`--trials <N>`（默认 1，必须为正整数）对每条规则的 Option A 与 Option B 分别串行执行 N 次 Trial；`summary.json` 与 `report.md` 输出各选项通过率，且仅当 Option A（N/N）与 Option B（N/N）均达到 100% pass 时标记 `flipped = true`。",
+      "design_location": "Rules & Edge Cases — 严格 Flip 定义"
+    },
+    {
+      "id": "BR-003",
+      "description": "每次 Benchmark Run 启动时通过 `RunStore#save_manifest` 原子写入 `benchmark/runs/<run_id>/run.json`（记录 `run_id`、`target`、`mode`、`with_rubocop`、`trials`、`rule_ids`），用于中断后的 `--resume <run_id>` 恢复。",
+      "design_location": "Assumptions & Trade-offs — 在 <runs_dir>/<run_id>/run.json 中持久化运行元数据清单"
+    },
+    {
+      "id": "BR-004",
+      "description": "`--resume <run_id>` 读取原运行的 `run.json` 与 `trials/*.json`，跳过所有已完成终态的 Trial 并仅补跑剩余槽位，最后重新生成 `summary.json` 与 `report.md`；若传入与原运行不一致的 `--target` 或 `--with-rubocop`（或 `run_id`/`run.json` 不存在），快速失败退出非 0。",
+      "design_location": "Rules & Edge Cases — 实验变量锁定"
+    },
+    {
+      "id": "BR-005",
+      "description": "`--resume <run_id> --retry-errors` 重跑先前记录为 `agent_error` 的 Trial，同时继续跳过 `pass`、`style_fail`、`functional_fail` 等其他终态 Trial，原子更新持久化结果并重新生成 `summary.json` 与 `report.md`。",
+      "design_location": "Rules & Edge Cases — 续跑幂等与选择性重试"
+    },
+    {
+      "id": "BR-006",
+      "description": "当传入 `--with-rubocop` 时，沙箱额外包含由 `RubocopGrader.build_isolated_config` 生成的 `.rubocop.yml`（含 `AllCops: DisabledByDefault: true, NewCops: disable` 及当前选项 cop，无 cop 的 `policy_only` 选项也生成空隔离配置），且 `TASK.md` 提示 Agent 可运行 `rubocop`；未传入 `--with-rubocop` 时（Policy-Only Mode），沙箱内绝不出现 `.rubocop.yml` 且 `TASK.md` 不提及 `rubocop`。",
+      "design_location": "Rules & Edge Cases — 沙箱模式隔离"
+    },
+    {
+      "id": "BR-007",
+      "description": "当同时传入 `--rule` 与 `--category`、未搭配 `--resume` 传入 `--retry-errors`、或 `--trials` 非正整数时，在运行前校验阶段快速失败并退出非 0。",
+      "design_location": "Rules & Edge Cases — --rule 与 --category 同时传入，或 --retry-errors 未搭配 --resume"
+    }
+  ]
+}

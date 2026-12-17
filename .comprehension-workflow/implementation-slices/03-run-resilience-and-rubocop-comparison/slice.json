@@ -1,0 +1,7 @@
+{
+  "slice_id": "03-run-resilience-and-rubocop-comparison",
+  "title": "03: Run Resilience, Filtering, Multi-Trial & --with-rubocop Comparison",
+  "goal": "Add --category filtering, --trials N serial multi-trial execution with strict 100% dual-pole Flip Rate, --resume <run_id> with locked experimental config and --retry-errors, and --with-rubocop isolated single-rule sandbox comparison mode to `comprehension-code benchmark run`.",
+  "scope": "CLI options (--rule now optional, --category, --trials N, --with-rubocop, --resume, --retry-errors), ProbeCatalog category/all queries, RunStore manifest/state persistence (`run.json`) and trial loading for resume/retry, AntiLeakSandbox isolated `.rubocop.yml` injection + TASK.md hint under --with-rubocop, and RunCommand batch orchestration.",
+  "created_at": "2026-12-17T11:16:00+11:00"
+}

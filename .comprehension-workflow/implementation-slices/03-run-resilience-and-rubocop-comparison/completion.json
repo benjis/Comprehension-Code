@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "completed_at": "2026-12-17T11:29:00+11:00",
+  "design": {
+    "slice_id": "03-run-resilience-and-rubocop-comparison",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "78e532177ca99b3263a0bc43d6d1b6e9c3e81a4c128bbe3e9a84363e0d8d4c15"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/1.json",
+  "verification": "versions/v1/verification/1.json"
+}
