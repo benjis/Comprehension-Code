@@ -2,180 +2,228 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-> **Not another style guide.**  
-> AI-generated code should adapt to how *you* read and reason—not force you to decode generic community idioms.
+> **Make AI-written code readable at first glance.**
 
-**`comprehension-code`** is a personal code comprehension compiler for AI-assisted development, and the **Implementation-phase** companion to [Comprehension-Workflow](https://github.com/benjis/Comprehension-Workflow).
+AI coding agents already write working code faster—and often more thoroughly—than humans. You still steer them, not because you think you write better code, but because **you're the one on the hook for what ships**. The moment you have to review or debug code you didn't write, **comprehension debt** kicks in. As Addy Osmani puts it: *"making code cheap to generate doesn't make understanding cheap to skip."*
 
-AI coding agents are great at producing working code, yet their default output often mirrors rigid community style guides—guard clauses that split mutually exclusive branches, inverted `unless` conditions, or terse idioms that slow down your review. Rather than asking you to live with that friction, `comprehension-code` captures how you read fastest through a short binary-choice questionnaire and compiles your preferences into two layers of protection:
+`Comprehension-Code` runs a quick binary-choice questionnaire to capture how *you* read fastest, then compiles your answers into two layers:
 
-1. **Pre-stage Guidance (`ruby_implementation_policy.md`)** — Concise, low-token instructions fed to your AI agent *before* it writes a single line, steering its output toward your mental model.
-2. **Post-stage Verification (`.rubocop_personal.yml`)** — A deterministic RuboCop configuration that verifies correctness and enforces your choices *after* generation: actively enforcing matching rules (`builtin`) and relaxing conflicting community defaults (`partial`).
-
-*Currently supports **Ruby** (with RuboCop). Under the hood, policy compilation is decoupled from linter compilation to leave room for additional languages later.*
+1. **Pre-stage guidance (`ruby_implementation_policy.md`)** — steers the agent toward your preferred style before it writes a line.
+2. **Post-stage safety net (`.rubocop_personal.yml`)** — catches style drift automatically for every rule a linter can enforce.
 
 ---
 
-## How It Works
+## Why This Isn't Another Style Guide
 
-```text
-[Static Rule Catalog]  data/rules/ruby_v1.yml          (5 categories, 40 binary choices)
-         │
-         ▼  comprehension-code onboard (records a / b / no_preference)
-[Personal Profile]     ~/.config/comprehension-workflow/policies/ruby_profile.yml
-         │
-         ▼  comprehension-code export (deterministic compilation)
-         ├──▶ ruby_implementation_policy.md            (Pre-stage AI guidance)
-         └──▶ .rubocop_personal.yml                    (Post-stage RuboCop config)
-```
+Community style guides and RuboCop's 300+ default rules were built to enforce uniformity on human-written code after the fact. They bundle two very different things together:
 
-> **Non-invasive by design:** `comprehension-code` never edits your hand-written `AGENTS.md` or project `.rubocop.yml`. You opt in explicitly via references.
+- **Formatting** (whitespace, quotes, indentation, trailing commas) — auto-formatters handle this, and it barely changes how fast you follow logic.
+- **Structural choices that slow reading down** (inverted `unless`, nested conditionals vs. guard clauses, implicit metaprogramming, in-place mutation, hidden indirection) — these are what actually make code review and debugging drag.
+
+`Comprehension-Code` ignores formatting. Its v1 Ruby catalog trims 300+ rules from the Shopify and Community Ruby Style Guides down to **40 rules that actually affect reading**, across 5 categories:
+
+1. Control Flow & Branching (11)
+2. Functional & Block Idioms (9)
+3. Data & Object Modeling (7)
+4. Error Handling & Contracts (7)
+5. Scope & Indirection (6)
 
 ---
 
-## Setup
+## Install
 
-- **Ruby**: `3.4.13`
-- **Bundler**
+- Ruby `3.4.13`
+- Bundler
 
 ```bash
-git clone <your-repo-url>
-cd comprehension-code
+git clone https://github.com/benjis/Comprehension-Code.git
+cd Comprehension-Code
 bundle install
 ```
 
 ---
 
-## Usage
+## Quick Start
 
-### 1. Build Your Profile (`onboard`)
+### 1. Generate your personal policy
 
-Walk through side-by-side Option A vs. Option B code snippets in your terminal. Every answer is saved atomically, so you can quit anytime with `q` and pick up right where you left off.
+Run the interactive binary-choice questionnaire (English or Chinese UI) to record your reading preferences and generate `ruby_implementation_policy.md` along with a matching `.rubocop_personal.yml`:
 
 ```bash
-# Default incremental mode (English): only prompts unanswered rules
+# Default incremental mode: only asks unanswered rules
 bundle exec bin/comprehension-code onboard
 
-# Run interactive onboarding in Chinese (en | zh, defaults to en)
+# Chinese UI
 bundle exec bin/comprehension-code onboard --lang zh
 
-# Re-answer all 40 rules
+# Re-answer all 40 rules / revisit a single rule
 bundle exec bin/comprehension-code onboard --all
-
-# Revisit a single rule
-bundle exec bin/comprehension-code onboard --rule mutually_exclusive_branches
+bundle exec bin/comprehension-code onboard --rule guard_clauses_vs_nested_conditionals
 ```
 
-Prompt controls:
-- `a` — Prefer Option A
-- `b` — Prefer Option B
-- `n` — No preference (`no_preference`; omitted from generated artifacts)
-- `q` — Save progress and quit
+Controls: `a` pick A, `b` pick B, `n` no preference (omitted on export), `q` save and quit. Every answer saves immediately, so you can quit and pick up where you left off. Both files compile automatically when you finish.
 
-Once you finish the target rules, `onboard` automatically compiles and exports both artifacts.
+The Chinese UI only localizes the interactive prompts—your saved profile and exported files always stay in English.
 
-> **Bilingual onboarding, English artifacts**: `--lang zh` localizes the interactive prompts, category headers, and option labels via `data/locales/ruby_v1_zh.yml`. Your saved profile (`ruby_profile.yml`) and exported policy/RuboCop artifacts always remain pure English.
-
-![Interactive onboarding terminal prompt](docs/images/onboard-screenshot.png)
-
-### 2. Re-compile Artifacts (`export`)
-
-Regenerate `ruby_implementation_policy.md` and `.rubocop_personal.yml` from your saved profile whenever you need them.
+To recompile anytime:
 
 ```bash
-# Minimal mode (default): one crisp sentence per rule to keep prompt tokens low
+# Minimal mode (default): one sentence per rule
 bundle exec bin/comprehension-code export
 
-# Example mode: include Good / Bad code snippets under each rule
+# Include Good / Bad code examples under each rule
 bundle exec bin/comprehension-code export --with-examples
 
 # Write artifacts to a custom directory
 bundle exec bin/comprehension-code export --out-dir ./tmp/policies
 ```
 
-### 3. Check Progress (`status`)
+### What the generated files look like
 
-Inspect your overall completion, per-category counts, and active file paths.
+`ruby_implementation_policy.md` stays crisp—one sentence per rule—so it doesn't bloat your prompt:
 
-```bash
-bundle exec bin/comprehension-code status
+```markdown
+<!-- Auto-generated by comprehension-code. Do not edit manually. -->
+# Ruby Implementation Policy
+
+## Control Flow & Branching Clarity
+
+- Prefer early-return guard clauses over nested `if/else` blocks to keep the happy path flat.
+- Avoid `unless`; use `if` with a positive predicate or explicit negation instead.
+...
 ```
 
-### Global Options
+`.rubocop_personal.yml` turns on built-in cops that match your choices and disables conflicting community defaults:
 
-All subcommands accept:
-- `--policies-dir DIR` — Override the default `~/.config/comprehension-workflow/policies` directory.
-- `--catalog PATH` — Override the default `data/rules/ruby_v1.yml` catalog path.
-
+```yaml
+# Auto-generated by comprehension-code. Do not edit manually.
 ---
+Style/GuardClause:
+  Enabled: true
+Style/NegatedIf:
+  Enabled: false
+...
+```
 
-## Integrating into Your Projects
+*(Illustrative examples; actual output reflects your answers.)*
 
-### Pre-stage: AI Coding Agents (`AGENTS.md` / System Prompt)
+### 2. Wire it into your project
 
-Point your agent to the generated policy file in `AGENTS.md` (or your Comprehension-Workflow setup):
+**Pre-stage: AI coding agents**
+
+Reference the generated policy in your `AGENTS.md` or system prompt:
 
 ```markdown
 ## Implementation Policy
-Follow the personal coding comprehension policy defined in:
+Follow the personal coding comprehension policy in:
 `~/.config/comprehension-workflow/policies/ruby_implementation_policy.md`
 ```
 
-### Post-stage: RuboCop (`.rubocop.yml`)
+**Post-stage: RuboCop**
 
-Inherit your personal RuboCop config in your project's `.rubocop.yml`:
+Inherit your personal config in your project's `.rubocop.yml`:
 
 ```yaml
 inherit_from:
   - ~/.config/comprehension-workflow/policies/.rubocop_personal.yml
 ```
 
-Effective precedence: `Community Defaults < Personal Policy < Project-specific .rubocop.yml`.
+Precedence is straightforward: project `.rubocop.yml` > personal config > RuboCop defaults. Nothing in your repo is modified automatically—every hook is an explicit opt-in.
+
+### 3. Check progress
+
+```bash
+bundle exec bin/comprehension-code status
+```
+
+All subcommands also accept `--policies-dir DIR` and `--catalog PATH` if you want to override the default paths.
 
 ---
 
-## Probes Benchmark & Cross-Model Compatibility
+## Does It Actually Hold Up Across Models & Harnesses?
 
-Every rule in `data/rules/ruby_v1.yml` is empirically tested with an isolated **Probes Benchmark** (`40 rules × Option A/B = 80 policy-only trials`). Each trial runs an agent in a clean temp workspace with only `POLICY.md` and a neutral prompt, then grades both **functional correctness** (RSpec contract) and **policy compliance** (isolated RuboCop, Prism AST anti-vacuous-pass checks, or human review).
+The obvious skepticism about prompt-level policies is: *"LLMs ignore style instructions and drift back to their defaults."*
 
-### Verified Baselines (Policy-Only Flip Rate)
+To test whether a rule genuinely steers the model—rather than just coinciding with its default—we built a **40 rules × 2 polarities = 80 trials** benchmark. Each trial runs in a fresh, isolated directory outside the repo with only a single-rule `POLICY.md` (no linter hints), tested once for Option A and once for Option B. Every solution must pass its RSpec functional contract first, then a compliance check: isolated single-cop RuboCop, Ruby 3.4 `Prism` AST checks, a composite of both to catch vacuous passes, or async human review for 2 purely semantic rules. A rule only counts as **flipped** when both Option A and Option B pass 100%.
 
-| Target | Agent Harness | Model | Mode | Flipped Rules | Report |
+### Verified baselines
+
+| Harness | Model | Mode | Rules | Flip Rate | Report |
 | --- | --- | --- | --- | --- | --- |
-| `agy_hydrogen_medium` | Antigravity CLI (`agy`) | Gemini 4 Hydrogen (Medium) | `policy_only` | **40/40 (100.0%)** | [report.md](benchmark/runs/baseline_agy_hydrogen_medium/report.md) |
-| `agy_sonnet_5_5_low` | Antigravity CLI (`agy`) | Claude Sonnet 5.5 (Low) | `policy_only` | **40/40 (100.0%)** | [report.md](benchmark/runs/baseline_agy_sonnet_5_5_low/report.md) |
-| `dsh_deepseek_4_1` | DeepSeek Harness (`dsh` headless) | DeepSeek 4.1 (`deepseek-flash`, low) | `policy_only` | **40/40 (100.0%)** | [report.md](benchmark/runs/baseline_dsh_deepseek_4_1/report.md) |
+| Antigravity CLI (`agy`) | Gemini 4 Hydrogen (Medium) | Policy only | 40 / 40 | **100.0%** | [report.md](benchmark/runs/baseline_agy_hydrogen_medium/report.md) |
+| Antigravity CLI (`agy`) | Claude Sonnet 5.5 (Low) | Policy only | 40 / 40 | **100.0%** | [report.md](benchmark/runs/baseline_agy_sonnet_5_5_low/report.md) |
+| DeepSeek Harness (`dsh`) | DeepSeek 4.1 Flash (Low) | Policy only | 40 / 40 | **100.0%** | [report.md](benchmark/runs/baseline_dsh_deepseek_4_1/report.md) |
 
-### Running & Contributing Benchmark Results
+Two takeaways:
 
-1. Copy `benchmark/targets.example.yml` to `benchmark/targets.yml` (gitignored) and configure your local harness CLI paths.
-2. Run a single-rule smoke test or the full 40-rule suite:
-   ```bash
-   # Single rule smoke test
-   bundle exec bin/comprehension-code benchmark run --target agy_hydrogen_medium --rule stabby_lambda_vs_lambda_keyword
+- **Define once, port anywhere:** one policy compiled from the questionnaire works across different harnesses and model families without rewriting instructions per tool.
+- **Why the linter layer still matters:** the table above measures single-rule fidelity in isolation. In large multi-file repos, long context dilutes attention—that's where `.rubocop_personal.yml` acts as a deterministic safety net.
 
-   # Full 40-rule suite
-   bundle exec bin/comprehension-code benchmark run --target agy_hydrogen_medium --timeout 180
-   ```
-3. **Proposing a policy change or adding a new harness**: Published baselines under `benchmark/runs/baseline_*` retain their `trials/*.json` so you can delete only the affected `<rule_id>__*.json` files and run `--resume baseline_<target>` to verify cross-harness compatibility incrementally. See `AGENTS.md` for the full regression workflow.
+### Run it yourself
+
+Copy `benchmark/targets.example.yml` to `benchmark/targets.yml` (gitignored) and set your local CLI paths, then run:
+
+```bash
+# Single-rule smoke test
+bundle exec bin/comprehension-code benchmark run --target agy_hydrogen_medium --rule stabby_lambda_vs_lambda_keyword
+
+# Full 40-rule suite (80 trials; add --trials 2 for 160)
+bundle exec bin/comprehension-code benchmark run --target agy_hydrogen_medium --timeout 180
+
+# Compare policy-only vs. injecting an isolated single-rule .rubocop.yml
+bundle exec bin/comprehension-code benchmark run --target agy_hydrogen_medium --with-rubocop
+
+# Resume an interrupted run / retry only agent errors
+bundle exec bin/comprehension-code benchmark run --target agy_hydrogen_medium --resume <run_id> --retry-errors
+
+# Review the 2 purely semantic rules asynchronously (never blocks batch runs)
+bundle exec bin/comprehension-code benchmark review <run_id>
+```
+
+---
+
+## Under the Hood & Contributing
+
+v1 ships with Ruby (40 rules, 40 functional specs, `Prism` + isolated RuboCop checkers, zero native dependencies), but the engine itself is language-agnostic:
+
+- Rules and benchmark probes are plain YAML.
+- Your preferences are stored as neutral binary choices and compiled independently into policy markdown and target linter configs.
+- The benchmark runner talks to checkers through a single `ComplianceGrader` interface and drives any CLI coding agent via `benchmark/targets.yml`.
+
+PRs expanding beyond Ruby are very welcome:
+
+- **New language catalogs:** distill high-impact reading-friction rules (structure, not formatting) for Python, TypeScript, Go, Rust, etc.
+- **Language graders & probes:** wire up AST/linter checkers (Ruff, ESLint/oxc, tree-sitter, etc.) behind `ComplianceGrader`.
+- **Cross-model baselines:** run the 40-rule suite on more harnesses or models and share the results (see `AGENTS.md` for the incremental regression workflow).
 
 ---
 
 ## Companion Project
 
-`comprehension-code` is designed to work standalone or alongside **[Comprehension-Workflow](https://github.com/benjis/Comprehension-Workflow)**, which governs the full design-review-implement loop so AI-generated code stays understandable from architecture down to individual lines.
+`Comprehension-Code` works standalone or alongside **[Comprehension-Workflow](https://github.com/benjis/Comprehension-Workflow)**, which handles the broader design–review–implement loop so AI-generated code stays understandable from architecture down to individual lines.
 
 ---
 
-## Development & Verification
+## Further Reading
 
-Run the benchmark and unit test suite:
+The design behind `Comprehension-Code` builds on a simple reality echoed across recent engineering write-ups and studies: AI made *generating* code cheap, so *reading and verifying* it is now the real bottleneck.
+
+1. Addy Osmani (2026). [Comprehension Debt – The Hidden Cost of AI-Generated Code](https://addyosmani.com/blog/comprehension-debt/) (also on [O'Reilly Radar](https://www.oreilly.com/radar/comprehension-debt-the-hidden-cost-of-ai-generated-code/)) — on the growing gap between how fast AI writes code and how fast humans can verify it.
+2. Wannita Takerngsaksiri et al. (2025, ICSME). [Code Readability in the Age of Large Language Models: An Industrial Case Study from Atlassian](https://arxiv.org/abs/2501.11264) — survey of 118 engineers; 81% say readability still matters for long-term maintenance and debugging in the LLM era.
+3. [Human-Aligned Code Readability Assessment with Large Language Models (CoReEval)](https://arxiv.org/abs/2510.16579) (Oct 2025) — readability is personal and subjective; lightweight developer-guided prompting personalizes output without retraining.
+4. [Characterizing Readability Issue Patterns and the Role of Prompt Design in LLM-Generated Code](https://arxiv.org/abs/2605.13280) (May 2026) — catalogs recurring readability issues in LLM output and how upfront prompt design cuts them down.
+5. Huifan Gao et al. (2026). [Towards the Readability of LLM-Generated Codes through Multitask Representation Engineering](https://arxiv.org/abs/2606.06214) — points out that mainstream coding benchmarks obsess over functional pass rates while ignoring readability, motivating our dual functional + AST/RuboCop benchmark.
+
+---
+
+## Development & Testing
 
 ```bash
 bundle exec rspec spec/acceptance/benchmark_*.rb spec/unit/benchmark/
 ```
 
-Architecture decisions, domain glossary, and specs live in:
-- `docs/spec.md`
-- `docs/requirement-discovery.md`
-- `docs/tickets/`
+---
+
+## License
+
+MIT
