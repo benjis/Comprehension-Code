@@ -1,0 +1,24 @@
+{
+  "id": "RUN-001",
+  "cwd": ".",
+  "output": "versions/v1/verification/1/run-001.log",
+  "command": "bundle exec rspec spec/acceptance/benchmark_catalog_contract_spec.rb spec/acceptance/benchmark_full_40_probe_run_spec.rb spec/acceptance/benchmark_run_spec.rb spec/acceptance/benchmark_prism_and_composite_spec.rb spec/unit/benchmark/",
+  "source": {
+    "kind": "git_commit",
+    "commit": "58c48c40fbae06b5d22d1c6a4b4de0370b78f687",
+    "scope": [
+      "Gemfile",
+      "Gemfile.lock",
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "implementation": "versions/v1/implementation/1.json",
+  "execution_sha256": "8c54861af92d49896e046e0f51030e1fbed19057303e731119decd08f78709b0",
+  "exit_code": 0,
+  "output_sha256": "2d8787a4167d81d6d7b5fe3c7bf3d877d3c54b3e9ee5ec9f1b0cc220c6e5ee0d",
+  "passed": 51,
+  "failed": 0,
+  "skipped": 0
+}

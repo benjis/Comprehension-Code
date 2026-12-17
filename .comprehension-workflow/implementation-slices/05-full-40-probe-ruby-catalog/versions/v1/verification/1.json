@@ -1,0 +1,175 @@
+{
+  "design": {
+    "slice_id": "05-full-40-probe-ruby-catalog",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "d27cfaa6a79523f32adaaad45514e88252756cc1bdcd430527dbaa1ed73028c8"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/1.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "58c48c40fbae06b5d22d1c6a4b4de0370b78f687",
+    "scope": [
+      "Gemfile",
+      "Gemfile.lock",
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "verifier": "independent-verifier-subagent-309d78cc",
+  "recorded_at": "2026-12-17T01:01:00Z",
+  "environment": "macOS, Ruby 3.4.13 (RVM gemset comprehension-code), RSpec 3.13, RuboCop 1.75",
+  "design_review": "已逐项核对已批准设计 versions/v1/v1.md（含折叠的 Agent Guardrails 区块、Out of Scope、Detailed Schemas 与 Technical-Defensive Edge Cases）、decision.json、requirements/1.json（BR-001..BR-006）、test-plans/1.json（AT-001..AT-004）及候选提交 58c48c40fbae06b5d22d1c6a4b4de0370b78f687（与 HEAD 一致且工作区无漂移）。所有 40 条规则在 data/rules/ruby_v1.yml、probes_ruby_v1.yml、benchmark/specs/*_spec.rb（40/40）与 ComplianceGrader 间 1:1 对齐；PrismCheckRegistry 聚合 5 个分类检查模块（ControlFlowChecks 16、FunctionalChecks 12、DataModelingChecks 6、ErrorHandlingChecks 7、ScopeModularityChecks 5，共 46 项 = 39 纯 Prism + 7 组合防空洞检查）与 AstHelpers，仅依赖 Ruby 3.4 标准库 Prism，Gemfile/Gemfile.lock 仅新增 Ruby 3.4 bundled stdlib gem `csv`（3.3.2）以支持 single_level_abstraction_vs_linear_methods_spec.rb，零外部原生 AST 依赖；data/rules/ruby_v1.yml 与 probes_ruby_v1.yml 未被修改，无越界行为。验收测试（spec/acceptance/）与单元测试（spec/unit/benchmark/prism_checks/）清晰分离，全部 6 个新增 PrismChecks 模块均具备 1:1 公开接口单元测试且无私有方法耦合（无 send），同时全量契约套件在正反极与空洞片段上逐一实测全部 46 项检查；Implementation Record 记录了清晰的先红后绿 TDD 过程。关于折叠清单中 immutable_transformations_vs_in_place_mutation 的 Functional Gate 说明：该静态 spec 按 probes_ruby_v1.yml 契约保持风格中立（避免误伤允许原地修改的 Option B），Option A 的非原地修改约束由 DataModelingChecks 的 no_bang_mutators 检查把关，属于与设计兼容的合理本地处理。",
+  "test_runs": [
+    {
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/run-001.log",
+      "command": "bundle exec rspec spec/acceptance/benchmark_catalog_contract_spec.rb spec/acceptance/benchmark_full_40_probe_run_spec.rb spec/acceptance/benchmark_run_spec.rb spec/acceptance/benchmark_prism_and_composite_spec.rb spec/unit/benchmark/",
+      "source": {
+        "kind": "git_commit",
+        "commit": "58c48c40fbae06b5d22d1c6a4b4de0370b78f687",
+        "scope": [
+          "Gemfile",
+          "Gemfile.lock",
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "8c54861af92d49896e046e0f51030e1fbed19057303e731119decd08f78709b0",
+      "exit_code": 0,
+      "output_sha256": "2d8787a4167d81d6d7b5fe3c7bf3d877d3c54b3e9ee5ec9f1b0cc220c6e5ee0d",
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/run-002.log",
+      "command": "bundle exec rubocop",
+      "source": {
+        "kind": "git_commit",
+        "commit": "58c48c40fbae06b5d22d1c6a4b4de0370b78f687",
+        "scope": [
+          "Gemfile",
+          "Gemfile.lock",
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "f3171d8f49eca22b5766bd66b0ecb07a80debff7f58ae6531965eced48d19250",
+      "exit_code": 0,
+      "output_sha256": "d3cccc1da1aa51ece0528809845f838d459e889af23365d73b50d9c7174307ef",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHK-001",
+      "description": "源码核查 PrismCheckRegistry 与 5 个分类检查模块 + AstHelpers：共注册 46 项检查（39 纯 Prism + 7 组合防空洞），仅使用 Ruby 3.4 标准库 Prism，且 anonymous_block_params_vs_named_params.a 同时识别 Ruby 3.4 `it` 与 `_1`。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/prism_check_registry.rb",
+        "line": 8
+      }
+    },
+    {
+      "id": "CHK-002",
+      "description": "源码核查 Gemfile / Gemfile.lock 与 git diff：仅新增 Ruby 3.4 标准库 bundled gem `csv`（3.3.2），未引入任何外部原生 AST 解析 gem，且 data/rules/ruby_v1.yml 与 data/rules/probes_ruby_v1.yml 未被改动。",
+      "result": "passed",
+      "source_location": {
+        "path": "Gemfile",
+        "line": 5
+      }
+    },
+    {
+      "id": "CHK-003",
+      "description": "单元测试审计：6 个新增 PrismChecks 模块在 spec/unit/benchmark/prism_checks/ 下均有 1:1 对应单元测试，仅测试公开接口、无 `send` 或私有方法耦合，并与 spec/acceptance/ 清晰分离。",
+      "result": "passed",
+      "source_location": {
+        "path": "spec/unit/benchmark/prism_checks/functional_checks_spec.rb",
+        "line": 6
+      }
+    },
+    {
+      "id": "CHK-004",
+      "description": "静态规格与旧测试迁移核查：benchmark/specs/ 下共 40 个静态 Functional Gate 规格文件；旧验收测试 benchmark_prism_and_composite_spec.rb 与 benchmark_run_spec.rb 已改用合成未注册规则并全部通过。",
+      "result": "passed",
+      "source_location": {
+        "path": "spec/acceptance/benchmark_prism_and_composite_spec.rb",
+        "line": 166
+      }
+    }
+  ],
+  "requirements_results": [
+    {
+      "requirement_id": "BR-001",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-004"
+      ],
+      "summary": "AT-001 通过：全部 40 条 ruby_v1.yml 规则与 probes_ruby_v1.yml、40 个静态 benchmark/specs/<rule_id>_spec.rb 及 ComplianceGrader#validate_supported! 1:1 完整对齐。"
+    },
+    {
+      "requirement_id": "BR-002",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001",
+        "CHK-002",
+        "CHK-003"
+      ],
+      "summary": "全部 39 项纯 Prism 检查与 7 项组合防空洞检查按 5 大分类模块化实现并由 PrismCheckRegistry 统一注册，仅依赖 Ruby 3.4 标准库 Prism，6 个新增模块均具备 1:1 公开接口单元测试。"
+    },
+    {
+      "requirement_id": "BR-003",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001"
+      ],
+      "summary": "AT-002 通过：40 个静态 Functional Gate 全部接受已知合格 A/B 片段，76 个自动化评分选项零假阳性/零假阴性，4 个 human 选项通过门控后返回 pending_human。"
+    },
+    {
+      "requirement_id": "BR-004",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001"
+      ],
+      "summary": "AT-003 通过：全部 7 项组合 RuboCop + Prism 选项对通过 Functional Gate 且 RuboCop 0 违规的 Vacuous Pass 片段均拒绝为 style_fail。"
+    },
+    {
+      "requirement_id": "BR-005",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001"
+      ],
+      "summary": "AT-004 通过：本地 stub Agent 完成 40-Probe（80-Trial）benchmark run（38 evaluated + 2 pending_human / 76 pass + 4 pending_human），经 benchmark review 解决全部 4 个 pending_human 后 summary.json 与 report.md 完整覆盖 40/40 规则。"
+    },
+    {
+      "requirement_id": "BR-006",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "RUN-002",
+        "CHK-004"
+      ],
+      "summary": "全仓 bundle exec rubocop 138/138 文件 0 违规，旧验收测试已迁移至合成未注册规则并在 51/51 RSpec 用例中全绿通过。"
+    }
+  ],
+  "findings": [],
+  "follow_up": [],
+  "result": "conformant"
+}

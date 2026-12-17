@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "completed_at": "2026-12-17T12:02:20+11:00",
+  "design": {
+    "slice_id": "05-full-40-probe-ruby-catalog",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "d27cfaa6a79523f32adaaad45514e88252756cc1bdcd430527dbaa1ed73028c8"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/1.json",
+  "verification": "versions/v1/verification/1.json"
+}

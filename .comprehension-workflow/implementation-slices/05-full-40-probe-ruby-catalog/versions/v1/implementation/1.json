@@ -1,0 +1,136 @@
+{
+  "design": {
+    "slice_id": "05-full-40-probe-ruby-catalog",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "d27cfaa6a79523f32adaaad45514e88252756cc1bdcd430527dbaa1ed73028c8"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "status": "ready_for_verification",
+  "recorded_at": "2026-12-17T11:57:30+11:00",
+  "changes": [
+    "Gemfile",
+    "Gemfile.lock",
+    "benchmark/specs/alias_method_vs_alias_keyword_spec.rb",
+    "benchmark/specs/anonymous_block_params_vs_named_params_spec.rb",
+    "benchmark/specs/case_dispatch_vs_if_elsif_comparisons_spec.rb",
+    "benchmark/specs/class_self_block_vs_def_self_methods_spec.rb",
+    "benchmark/specs/compound_condition_extraction_spec.rb",
+    "benchmark/specs/conditional_assignment_vs_branch_assignment_spec.rb",
+    "benchmark/specs/double_negation_vs_explicit_boolean_check_spec.rb",
+    "benchmark/specs/endless_methods_vs_standard_def_end_spec.rb",
+    "benchmark/specs/explicit_methods_vs_dynamic_metaprogramming_spec.rb",
+    "benchmark/specs/explicit_self_vs_implicit_receiver_spec.rb",
+    "benchmark/specs/extend_self_vs_module_function_spec.rb",
+    "benchmark/specs/functional_folding_vs_imperative_accumulation_spec.rb",
+    "benchmark/specs/guard_clauses_vs_nested_conditionals_spec.rb",
+    "benchmark/specs/hash_fetch_vs_bracket_access_spec.rb",
+    "benchmark/specs/hash_value_omission_vs_explicit_key_values_spec.rb",
+    "benchmark/specs/immutable_transformations_vs_in_place_mutation_spec.rb",
+    "benchmark/specs/implicit_method_rescue_vs_explicit_begin_end_spec.rb",
+    "benchmark/specs/implicit_vs_explicit_return_spec.rb",
+    "benchmark/specs/inline_rescue_modifier_vs_explicit_rescue_block_spec.rb",
+    "benchmark/specs/inline_vs_grouped_access_modifiers_spec.rb",
+    "benchmark/specs/keyword_arguments_vs_positional_defaults_spec.rb",
+    "benchmark/specs/modifier_conditionals_vs_block_conditionals_spec.rb",
+    "benchmark/specs/named_match_data_and_english_globals_vs_perl_magic_vars_spec.rb",
+    "benchmark/specs/negated_if_else_order_spec.rb",
+    "benchmark/specs/nested_namespaces_vs_compact_colon_children_spec.rb",
+    "benchmark/specs/no_double_negative_spec.rb",
+    "benchmark/specs/pattern_matching_vs_imperative_destructuring_spec.rb",
+    "benchmark/specs/raise_only_vs_semantic_fail_and_raise_spec.rb",
+    "benchmark/specs/safe_navigation_chains_vs_explicit_nil_checks_spec.rb",
+    "benchmark/specs/single_level_abstraction_vs_linear_methods_spec.rb",
+    "benchmark/specs/struct_and_data_vs_explicit_classes_spec.rb",
+    "benchmark/specs/symbolic_vs_english_boolean_operators_spec.rb",
+    "benchmark/specs/tap_and_then_pipelines_vs_intermediate_vars_spec.rb",
+    "benchmark/specs/unless_keyword_spec.rb",
+    "lib/comprehension_code.rb",
+    "lib/comprehension_code/benchmark/prism_check_registry.rb",
+    "lib/comprehension_code/benchmark/prism_checks/ast_helpers.rb",
+    "lib/comprehension_code/benchmark/prism_checks/control_flow_checks.rb",
+    "lib/comprehension_code/benchmark/prism_checks/data_modeling_checks.rb",
+    "lib/comprehension_code/benchmark/prism_checks/error_handling_checks.rb",
+    "lib/comprehension_code/benchmark/prism_checks/functional_checks.rb",
+    "lib/comprehension_code/benchmark/prism_checks/scope_modularity_checks.rb",
+    "spec/acceptance/benchmark_catalog_contract_spec.rb",
+    "spec/acceptance/benchmark_full_40_probe_run_spec.rb",
+    "spec/acceptance/benchmark_prism_and_composite_spec.rb",
+    "spec/acceptance/benchmark_run_spec.rb",
+    "spec/fixtures/probe_solutions_ruby_v1.yml",
+    "spec/unit/benchmark/prism_checks/ast_helpers_spec.rb",
+    "spec/unit/benchmark/prism_checks/control_flow_checks_spec.rb",
+    "spec/unit/benchmark/prism_checks/data_modeling_checks_spec.rb",
+    "spec/unit/benchmark/prism_checks/error_handling_checks_spec.rb",
+    "spec/unit/benchmark/prism_checks/functional_checks_spec.rb",
+    "spec/unit/benchmark/prism_checks/scope_modularity_checks_spec.rb"
+  ],
+  "summary": "TDD steps: (1) Wrote executable acceptance tests in spec/acceptance/benchmark_catalog_contract_spec.rb and spec/acceptance/benchmark_full_40_probe_run_spec.rb covering BR-001..BR-006 and observed RED. (2) Implemented modular PrismChecks (AstHelpers + 5 category modules covering all 39 pure-Prism and 7 composite anti-vacuous-pass options using Ruby 3.4 stdlib Prism only), wired into PrismCheckRegistry, with 1-to-1 unit specs under spec/unit/benchmark/prism_checks/. (3) Authored all 34 remaining static Functional Gate specs (total 40/40 in benchmark/specs/), added Ruby 3.4 bundled stdlib gem `csv` to Gemfile/Gemfile.lock for single_level_abstraction_vs_linear_methods, and created spec/fixtures/probe_solutions_ruby_v1.yml (known-good A/B, bad, and vacuous snippets). (4) Updated 2 older tests to use a synthetic unregistered prism probe now that all 40 real probes are registered. Unit Testing Assessment: All 6 new PrismChecks modules have dedicated 1-to-1 public-interface unit specs; full benchmark suite (59/59) and commit-source suite (42/42) pass and 138/138 files pass RuboCop with 0 offenses.",
+  "structural_decisions": [
+    "Added Ruby 3.4 bundled stdlib `gem \"csv\"` to Gemfile/Gemfile.lock so `require \"csv\"` works inside `bundle exec rspec` for `single_level_abstraction_vs_linear_methods_spec.rb`."
+  ],
+  "source": {
+    "kind": "git_commit",
+    "commit": "58c48c40fbae06b5d22d1c6a4b4de0370b78f687",
+    "scope": [
+      "Gemfile",
+      "Gemfile.lock",
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "test_runs": [
+    {
+      "command": "bundle exec rspec spec/acceptance/benchmark_catalog_contract_spec.rb spec/acceptance/benchmark_full_40_probe_run_spec.rb spec/unit/benchmark/",
+      "exit_code": 0,
+      "execution_sha256": "79445636cb8b9bc3ff3c7b18556637fe136e2df36d5c3516df563a0bb2f6fadb",
+      "output_sha256": "9cb4bdb1d7622765960d633120d13b98e48fb263bf67db887a6c01d8d503a667",
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-001.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "58c48c40fbae06b5d22d1c6a4b4de0370b78f687",
+        "scope": [
+          "Gemfile",
+          "Gemfile.lock",
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      }
+    },
+    {
+      "command": "bundle exec rubocop",
+      "exit_code": 0,
+      "execution_sha256": "79445636cb8b9bc3ff3c7b18556637fe136e2df36d5c3516df563a0bb2f6fadb",
+      "output_sha256": "d3cccc1da1aa51ece0528809845f838d459e889af23365d73b50d9c7174307ef",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-002.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "58c48c40fbae06b5d22d1c6a4b4de0370b78f687",
+        "scope": [
+          "Gemfile",
+          "Gemfile.lock",
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      }
+    }
+  ]
+}

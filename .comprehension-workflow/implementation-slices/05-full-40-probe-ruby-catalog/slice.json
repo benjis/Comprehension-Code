@@ -1,0 +1,7 @@
+{
+  "slice_id": "05-full-40-probe-ruby-catalog",
+  "title": "05: Full 40-Probe Ruby Catalog Gates, Graders & Contract Verification",
+  "goal": "Complete all 40 static RSpec Functional Gate specs, all 39 pure-Prism and composite anti-vacuous-pass Prism AST checks, a full 40-probe (80-option) contract verification suite proving zero false positives/negatives, and a full 40-probe end-to-end benchmark run + review acceptance test.",
+  "scope": "34 remaining static Functional Gate specs in benchmark/specs/, modular Prism check libraries by category wired into PrismCheckRegistry covering all 39 prism options + all composite RuboCop+Prism anti-vacuous-pass options, automated 40-probe contract verification suite (known-good A, known-good B, known-bad/vacuous snippets), and full 40-probe (80-trial) end-to-end benchmark run + benchmark review acceptance test.",
+  "created_at": "2026-12-17T11:41:00+11:00"
+}

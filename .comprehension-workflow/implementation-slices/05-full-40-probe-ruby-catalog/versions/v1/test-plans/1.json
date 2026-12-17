@@ -1,0 +1,73 @@
+{
+  "design": {
+    "slice_id": "05-full-40-probe-ruby-catalog",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "d27cfaa6a79523f32adaaad45514e88252756cc1bdcd430527dbaa1ed73028c8"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "intents_recorded_at": "2026-12-17T11:43:30+11:00",
+  "prepared_at": "2026-12-17T11:43:30+11:00",
+  "cases": [
+    {
+      "id": "AT-001",
+      "requirement_ids": [
+        "BR-001",
+        "BR-002"
+      ],
+      "intent": "验证 data/rules/ruby_v1.yml 全部 40 条规则均与 probes_ruby_v1.yml、benchmark/specs/<rule_id>_spec.rb 及 ComplianceGrader#validate_supported! 1:1 完整对齐。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_catalog_contract_spec.rb",
+          "case": "aligns all 40 rules in ruby_v1.yml with probes_ruby_v1.yml, static specs, and ComplianceGrader"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-002",
+      "requirement_ids": [
+        "BR-002",
+        "BR-003"
+      ],
+      "intent": "验证全部 40 个静态 Functional Gate 对已知合格 Option A/B 片段全通过，76 个自动化评分选项零假阳性/零假阴性，4 个 human 选项返回 pending_human。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_catalog_contract_spec.rb",
+          "case": "verifies all 40 Functional Gates and all 80 Compliance Grader options with zero false positives or negatives"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-003",
+      "requirement_ids": [
+        "BR-004"
+      ],
+      "intent": "验证全部 7 项组合 RuboCop + Prism 选项对通过 Functional Gate 且 RuboCop 0 违规但规避目标语法的 Vacuous Pass 片段均拒绝为 style_fail。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_catalog_contract_spec.rb",
+          "case": "rejects vacuous pass snippets on all 7 composite RuboCop + Prism options"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-004",
+      "requirement_ids": [
+        "BR-005",
+        "BR-006"
+      ],
+      "intent": "使用本地 stub Agent 执行全量 40-Probe（80-Trial）benchmark run（38 evaluated + 2 pending_human），再执行 benchmark review 解决全部 4 个 pending_human，最终生成覆盖全部 40 条规则的 summary.json 与 report.md。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_full_40_probe_run_spec.rb",
+          "case": "runs all 40 probes (80 trials) against a stub agent and resolves all 4 pending_human trials via review"
+        }
+      ],
+      "gap": null
+    }
+  ]
+}

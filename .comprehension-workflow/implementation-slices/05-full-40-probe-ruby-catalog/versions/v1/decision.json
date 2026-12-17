@@ -1,0 +1,11 @@
+{
+  "design": {
+    "slice_id": "05-full-40-probe-ruby-catalog",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "d27cfaa6a79523f32adaaad45514e88252756cc1bdcd430527dbaa1ed73028c8"
+  },
+  "decision": "approve",
+  "human_response": "Approve",
+  "recorded_at": "2026-12-17T00:42:00Z"
+}

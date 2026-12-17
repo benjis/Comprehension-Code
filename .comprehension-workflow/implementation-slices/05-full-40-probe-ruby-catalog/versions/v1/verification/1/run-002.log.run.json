@@ -1,0 +1,25 @@
+{
+  "id": "RUN-002",
+  "cwd": ".",
+  "output": "versions/v1/verification/1/run-002.log",
+  "command": "bundle exec rubocop",
+  "source": {
+    "kind": "git_commit",
+    "commit": "58c48c40fbae06b5d22d1c6a4b4de0370b78f687",
+    "scope": [
+      "Gemfile",
+      "Gemfile.lock",
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "implementation": "versions/v1/implementation/1.json",
+  "execution_sha256": "f3171d8f49eca22b5766bd66b0ecb07a80debff7f58ae6531965eced48d19250",
+  "exit_code": 0,
+  "output_sha256": "d3cccc1da1aa51ece0528809845f838d459e889af23365d73b50d9c7174307ef",
+  "passed": null,
+  "failed": null,
+  "skipped": null,
+  "counts_note": "No RSpec summary was recognized. Consult the saved output."
+}
