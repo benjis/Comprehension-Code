@@ -17,6 +17,7 @@ module ComprehensionCode
         @timeout = options.fetch(:timeout, 120)
         @paths = default_paths.merge(options.slice(:targets_path, :catalog_path, :probes_path, :specs_dir, :runs_dir))
         @printer = RunPrinter.new(output: options.fetch(:output, $stdout))
+        @grader = options.fetch(:grader, ComplianceGrader.new)
       end
 
       def call
@@ -63,33 +64,31 @@ module ComprehensionCode
 
       def load_supported_probe!
         probe = ProbeCatalog.load(@paths[:probes_path]).find!(@rule_id)
-        raise CommandError, "Rule '#{@rule_id}' requires rubocop grader" unless probe.bidirectional_rubocop?
-
+        @grader.validate_supported!(probe)
         probe
       end
 
       def execute_trials(context:, store:)
         runner = TargetRunner.new
-        grader = RubocopGrader.new
         OPTIONS.each_with_index.map do |option, idx|
-          result = run_single_trial(context, option, runner, grader, store)
+          result = run_single_trial(context, option, runner, store)
           @printer.print_trial_progress(index: idx + 1, total: OPTIONS.size, result: result)
           result
         end
       end
 
-      def run_single_trial(context, option, runner, grader, store)
+      def run_single_trial(context, option, runner, store)
         rule_opt = context[:rule].options.fetch(option)
         sandbox = AntiLeakSandbox.prepare(policy_text: rule_opt.policy, task_prompt: context[:probe].prompt)
         exec_res = runner.call(target: context[:target], sandbox_dir: sandbox.dir, timeout: @timeout)
-        result = evaluate_trial(option, sandbox, exec_res, context, grader)
+        result = evaluate_trial(option, sandbox, exec_res, context)
         store.save_trial(result)
         result
       ensure
         sandbox&.cleanup
       end
 
-      def evaluate_trial(option, sandbox, exec_res, context, grader)
+      def evaluate_trial(option, sandbox, exec_res, context)
         agent_err = agent_error_reason(exec_res, sandbox.solution_path)
         return build_trial_result(option, "agent_error", agent_err, sandbox, exec_res) unless agent_err.nil?
 
@@ -98,12 +97,14 @@ module ComprehensionCode
           return build_trial_result(option, "functional_fail", gate_res.failure_reason, sandbox, exec_res)
         end
 
-        grade_with_rubocop(option, sandbox, exec_res, context[:rule], grader)
+        grade_solution(option, sandbox, exec_res, context)
       end
 
-      def grade_with_rubocop(option, sandbox, exec_res, rule, grader)
-        cop_cfg = rule.options.fetch(option).rubocop
-        grade_res = grader.call(solution_path: sandbox.solution_path, rubocop_config: cop_cfg)
+      def grade_solution(option, sandbox, exec_res, context)
+        grade_res = @grader.call(
+          solution_path: sandbox.solution_path, rule_id: @rule_id, option: option,
+          probe_option: context[:probe].option(option), rule_option: context[:rule].options.fetch(option)
+        )
         build_trial_result(option, grade_res.status, grade_res.failure_reason, sandbox, exec_res)
       end
 

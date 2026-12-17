@@ -294,7 +294,7 @@ RSpec.describe "comprehension-code benchmark run (Single-Probe Tracer Bullet)" d
                                     "--targets-config", targets_path
                                   ])
       expect(code4).not_to eq(0)
-      expect(err4).to include("rubocop")
+      expect(err4).to include("Unsupported grader")
     end
   end
 end
