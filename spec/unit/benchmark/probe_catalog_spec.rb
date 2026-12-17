@@ -14,6 +14,11 @@ RSpec.describe ComprehensionCode::Benchmark::ProbeCatalog do
     expect(probe.prompt).to include("CouponRules")
     expect(probe.option("a").grader).to eq("rubocop")
     expect(probe.option("b").grader).to eq("rubocop")
+    expect(catalog.all.size).to eq(40)
+    expect(catalog.find_by_category!("control_flow_and_branching")).not_to be_empty
+    expect do
+      catalog.find_by_category!("unknown_cat")
+    end.to raise_error(ComprehensionCode::CommandError, /Unknown category/)
   end
 
   it "raises CommandError when file is missing, malformed, or rule_id is unknown" do

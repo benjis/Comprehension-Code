@@ -16,8 +16,28 @@ RSpec.describe ComprehensionCode::Benchmark::AntiLeakSandbox do
     expect(File.read(sandbox.task_file)).to include("Implement build_validator in CouponRules.")
     expect(File.read(sandbox.task_file)).to include("solution.rb")
     expect(File.read(sandbox.task_file)).to include("POLICY.md")
+    expect(File.read(sandbox.task_file)).not_to include("rubocop")
   ensure
     sandbox&.cleanup
     expect(Dir.exist?(sandbox.dir)).to eq(false) if sandbox
+  end
+
+  it "writes isolated .rubocop.yml and TASK.md hint when with_rubocop is true" do
+    cfg = ComprehensionCode::RubocopConfig.new(mode: "builtin",
+                                               cops: { "Style/Lambda" => { "EnforcedStyle" => "literal" } })
+    sandbox = described_class.prepare(
+      policy_text: "Use stabby lambda.",
+      task_prompt: "Implement build_validator.",
+      with_rubocop: true,
+      rubocop_config: cfg
+    )
+
+    expect(Dir.children(sandbox.dir).sort).to eq([".rubocop.yml", "POLICY.md", "TASK.md"])
+    rc = YAML.safe_load_file(File.join(sandbox.dir, ".rubocop.yml"))
+    expect(rc["AllCops"]).to include("DisabledByDefault" => true)
+    expect(rc["Style/Lambda"]).to include("Enabled" => true, "EnforcedStyle" => "literal")
+    expect(File.read(sandbox.task_file)).to include("rubocop")
+  ensure
+    sandbox&.cleanup
   end
 end

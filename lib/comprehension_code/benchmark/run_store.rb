@@ -93,6 +93,32 @@ module ComprehensionCode
           flipped_rules: @flipped_rules, flip_rate: @flip_rate, totals: @totals, rules: @rules
         }
       end
+
+      def to_markdown
+        rows = @rules.map { |rule| format_markdown_row(rule) }
+        flip_pct = format("%.1f%%", @flip_rate * 100)
+        <<~MARKDOWN
+          # Benchmark Report: #{@run_id}
+
+          - **Target**: `#{@target}`
+          - **Mode**: `#{@mode}`
+          - **Evaluated Rules**: #{@evaluated_rules}
+          - **Flipped Rules**: #{@flipped_rules}/#{@evaluated_rules} (#{flip_pct})
+
+          | Rule ID | Option A | Option B | Flipped | Failure Reasons |
+          | --- | --- | --- | --- | --- |
+          #{rows.join("\n")}
+        MARKDOWN
+      end
+
+      private
+
+      def format_markdown_row(rule)
+        rate_a = format("%.1f%%", rule[:option_a_pass_rate] * 100)
+        rate_b = format("%.1f%%", rule[:option_b_pass_rate] * 100)
+        reasons = rule[:failures].map { |f| "#{f[:option]}:#{f[:status]}(#{f[:reason]})" }.join("; ")
+        "| `#{rule[:rule_id]}` | #{rate_a} | #{rate_b} | #{rule[:flipped]} | #{reasons} |"
+      end
     end
 
     class RunStore
@@ -100,6 +126,33 @@ module ComprehensionCode
 
       def initialize(run_dir:)
         @run_dir = run_dir
+      end
+
+      def save_manifest(manifest)
+        path = File.join(@run_dir, "run.json")
+        atomic_write(path, "#{JSON.pretty_generate(manifest)}\n")
+        path
+      end
+
+      def load_manifest!
+        path = File.join(@run_dir, "run.json")
+        raise CommandError, "Run manifest not found: #{path}" unless File.file?(path)
+
+        JSON.parse(File.read(path))
+      rescue JSON::ParserError => e
+        raise CommandError, "Malformed run manifest (#{path}): #{e.message}"
+      end
+
+      def load_trials
+        trials_dir = File.join(@run_dir, "trials")
+        return {} unless Dir.exist?(trials_dir)
+
+        results = {}
+        Dir.glob(File.join(trials_dir, "*.json")).each do |file|
+          trial = parse_trial_file(file)
+          results[[trial.rule_id, trial.option, trial.trial]] = trial
+        end
+        results
       end
 
       def save_trial(trial_result)
@@ -115,11 +168,20 @@ module ComprehensionCode
         summary_path = File.join(@run_dir, "summary.json")
         report_path = File.join(@run_dir, "report.md")
         atomic_write(summary_path, "#{JSON.pretty_generate(run_summary.to_h)}\n")
-        atomic_write(report_path, render_markdown(run_summary))
+        atomic_write(report_path, run_summary.to_markdown)
         { summary_path: summary_path, report_path: report_path }
       end
 
       private
+
+      def parse_trial_file(path)
+        data = JSON.parse(File.read(path))
+        TrialResult.new(
+          rule_id: data.fetch("rule_id"), option: data.fetch("option"), trial: data.fetch("trial"),
+          status: data.fetch("status"), duration_s: data.fetch("duration_s"),
+          failure_reason: data["failure_reason"]
+        )
+      end
 
       def archive_artifacts(key, trial_result)
         rel_dir = File.join("artifacts", key)
@@ -144,34 +206,6 @@ module ComprehensionCode
           status: trial_result.status, duration_s: trial_result.duration_s,
           failure_reason: trial_result.failure_reason, artifacts: artifacts
         }
-      end
-
-      def render_markdown(summary)
-        rows = summary.rules.map { |rule| format_markdown_row(rule) }
-        markdown_template(summary, rows)
-      end
-
-      def format_markdown_row(rule)
-        rate_a = format("%.1f%%", rule[:option_a_pass_rate] * 100)
-        rate_b = format("%.1f%%", rule[:option_b_pass_rate] * 100)
-        reasons = rule[:failures].map { |f| "#{f[:option]}:#{f[:status]}(#{f[:reason]})" }.join("; ")
-        "| `#{rule[:rule_id]}` | #{rate_a} | #{rate_b} | #{rule[:flipped]} | #{reasons} |"
-      end
-
-      def markdown_template(summary, rows)
-        flip_pct = format("%.1f%%", summary.flip_rate * 100)
-        <<~MARKDOWN
-          # Benchmark Report: #{summary.run_id}
-
-          - **Target**: `#{summary.target}`
-          - **Mode**: `#{summary.mode}`
-          - **Evaluated Rules**: #{summary.evaluated_rules}
-          - **Flipped Rules**: #{summary.flipped_rules}/#{summary.evaluated_rules} (#{flip_pct})
-
-          | Rule ID | Option A | Option B | Flipped | Failure Reasons |
-          | --- | --- | --- | --- | --- |
-          #{rows.join("\n")}
-        MARKDOWN
       end
 
       def atomic_write(path, content)

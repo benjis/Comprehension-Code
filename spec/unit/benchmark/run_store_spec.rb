@@ -57,6 +57,12 @@ RSpec.describe ComprehensionCode::Benchmark::RunStore do
       summary_json = JSON.parse(File.read(paths[:summary_path]))
       expect(summary_json["flipped_rules"]).to eq(0)
       expect(File.read(paths[:report_path])).to include("stabby_lambda_vs_lambda_keyword")
+
+      store.save_manifest({ run_id: "r1", target: "stub", with_rubocop: false, trials: 1, rule_ids: ["r"] })
+      expect(store.load_manifest!).to include("run_id" => "r1", "target" => "stub")
+      loaded = store.load_trials
+      expect(loaded[["stabby_lambda_vs_lambda_keyword", "a", 1]].status).to eq("pass")
+      expect(loaded[["stabby_lambda_vs_lambda_keyword", "b", 1]].status).to eq("style_fail")
     end
   end
 end

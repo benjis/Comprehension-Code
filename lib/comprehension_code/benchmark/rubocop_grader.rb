@@ -18,25 +18,29 @@ module ComprehensionCode
     end
 
     class RubocopGrader
+      class << self
+        def build_isolated_config(rubocop_config)
+          config = { "AllCops" => { "DisabledByDefault" => true, "NewCops" => "disable" } }
+          return config if rubocop_config.nil?
+
+          rubocop_config.cops.each do |cop_name, settings|
+            cop_hash = { "Enabled" => true }
+            settings.each { |key, value| cop_hash[key.to_s] = value } if settings.is_a?(Hash)
+            config[cop_name.to_s] = cop_hash
+          end
+          config
+        end
+      end
+
       def call(solution_path:, rubocop_config:)
         Tempfile.create(["rubocop_isolated", ".yml"]) do |tmp|
-          tmp.write(YAML.dump(build_config_hash(rubocop_config)))
+          tmp.write(YAML.dump(self.class.build_isolated_config(rubocop_config)))
           tmp.flush
           return run_rubocop(solution_path, tmp.path)
         end
       end
 
       private
-
-      def build_config_hash(rubocop_config)
-        config = { "AllCops" => { "DisabledByDefault" => true, "NewCops" => "disable" } }
-        rubocop_config.cops.each do |cop_name, settings|
-          cop_hash = { "Enabled" => true }
-          settings.each { |key, value| cop_hash[key.to_s] = value } if settings.is_a?(Hash)
-          config[cop_name.to_s] = cop_hash
-        end
-        config
-      end
 
       def run_rubocop(solution_path, config_path)
         stdout, stderr, _status = Open3.capture3(

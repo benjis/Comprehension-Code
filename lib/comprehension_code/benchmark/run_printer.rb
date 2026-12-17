@@ -7,14 +7,21 @@ module ComprehensionCode
         @output = output
       end
 
-      def print_start(run_id:, target_name:)
-        @output.puts("Running benchmark: run_id=#{run_id} target=#{target_name} mode=policy_only")
+      def print_start(run_id:, target_name:, mode: "policy_only", resuming: false)
+        verb = resuming ? "Resuming" : "Running"
+        @output.puts("#{verb} benchmark: run_id=#{run_id} target=#{target_name} mode=#{mode}")
       end
 
-      def print_trial_progress(index:, total:, result:)
+      def print_trial_progress(index:, total:, result:, trials_per_option: 1)
         suffix = result.failure_reason ? " - #{result.failure_reason}" : ""
-        @output.puts("[#{index}/#{total}] #{result.rule_id} " \
-                     "(option #{result.option}) ... #{result.status} (#{result.duration_s}s#{suffix})")
+        label = trial_label(result, trials_per_option)
+        @output.puts("[#{index}/#{total}] #{result.rule_id} (#{label}) ... " \
+                     "#{result.status} (#{result.duration_s}s#{suffix})")
+      end
+
+      def print_trial_skipped(index:, total:, result:, trials_per_option: 1)
+        label = trial_label(result, trials_per_option)
+        @output.puts("[#{index}/#{total}] #{result.rule_id} (#{label}) ... skipped (existing: #{result.status})")
       end
 
       def print_summary(summary:, run_dir:, report_path:)
@@ -27,6 +34,12 @@ module ComprehensionCode
       end
 
       private
+
+      def trial_label(result, trials_per_option)
+        return "option #{result.option}" if trials_per_option <= 1
+
+        "option #{result.option}, trial #{result.trial}/#{trials_per_option}"
+      end
 
       def format_totals(totals)
         "#{totals['total']} total (pass: #{totals['pass']}, style_fail: #{totals['style_fail']}, " \

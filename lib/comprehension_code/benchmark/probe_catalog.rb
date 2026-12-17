@@ -109,6 +109,17 @@ module ComprehensionCode
 
         probe
       end
+
+      def all
+        @probes.values
+      end
+
+      def find_by_category!(category_id)
+        matches = @probes.values.select { |probe| probe.category == category_id.to_s }
+        raise CommandError, "Unknown category '#{category_id}' in #{@path}" if matches.empty?
+
+        matches
+      end
     end
   end
 end
