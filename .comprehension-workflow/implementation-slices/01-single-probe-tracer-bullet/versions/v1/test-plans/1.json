@@ -1,0 +1,89 @@
+{
+  "design": {
+    "slice_id": "01-single-probe-tracer-bullet",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "e39577f75966650cf78a7af61ad5d1d3873ac81f1d2b502b2648110c799fcb51"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "intents_recorded_at": "2026-12-17T10:52:00+11:00",
+  "prepared_at": "2026-12-17T10:52:00+11:00",
+  "cases": [
+    {
+      "id": "AT-001",
+      "requirement_ids": [
+        "BR-001",
+        "BR-003",
+        "BR-008",
+        "BR-009"
+      ],
+      "intent": "给定有效的 stub_agent 目标配置与双向 RuboCop 规则 stabby_lambda_vs_lambda_keyword，执行 benchmark run 后应串行完成 Option A 与 Option B，应用 env 覆盖，退出码为 0，并原子生成 trial JSON、归档产物及 summary.json / report.md（Flipped: 1/1）。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_run_spec.rb",
+          "case": "runs Option A and B serially, flips when both pass, and writes trial artifacts, summary.json, and report.md"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-002",
+      "requirement_ids": [
+        "BR-003",
+        "BR-004"
+      ],
+      "intent": "在执行 Trial 时，Agent 子进程的 cwd 必须位于仓库外的临时目录且仅含 POLICY.md 与 TASK.md，{{instruction}} 为单行指令，POLICY.md 不含选项编号或对照选项，且 Trial 结束后沙箱目录被清理。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_run_spec.rb",
+          "case": "isolates the agent in an out-of-repo sandbox containing only POLICY.md and TASK.md and passes single-line instruction"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-003",
+      "requirement_ids": [
+        "BR-006",
+        "BR-007"
+      ],
+      "intent": "当 solution.rb 未通过静态 RSpec Functional Gate 时必须短路为 functional_fail；当通过 Functional Gate 但违反隔离 RuboCop 单规则检查时必须记为 style_fail。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_run_spec.rb",
+          "case": "short-circuits functional failures to functional_fail and grades style failures with isolated RuboCop as style_fail"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-004",
+      "requirement_ids": [
+        "BR-005"
+      ],
+      "intent": "当 Agent 子进程超时时，应终止进程组并记为 agent_error，同时继续执行剩余 Option B Trial 且批次退出码为 0。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_run_spec.rb",
+          "case": "records agent_error on timeout, non-zero exit, or missing solution.rb without aborting remaining trials"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-005",
+      "requirement_ids": [
+        "BR-002"
+      ],
+      "intent": "当目标名称未知、规则 ID 未知、timeout 非正数或目标规则非双向 rubocop Probe 时，CLI 应快速失败输出错误信息并返回非 0 退出码。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_run_spec.rb",
+          "case": "fails fast with non-zero exit code on unknown target, unknown rule, non-positive timeout, or non-rubocop rule"
+        }
+      ],
+      "gap": null
+    }
+  ]
+}

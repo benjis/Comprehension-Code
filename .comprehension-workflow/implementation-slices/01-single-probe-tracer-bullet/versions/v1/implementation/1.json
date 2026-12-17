@@ -1,0 +1,100 @@
+{
+  "design": {
+    "slice_id": "01-single-probe-tracer-bullet",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "e39577f75966650cf78a7af61ad5d1d3873ac81f1d2b502b2648110c799fcb51"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "status": "ready_for_verification",
+  "recorded_at": "2026-12-17T10:56:30+11:00",
+  "changes": [
+    "lib/comprehension_code.rb",
+    "lib/comprehension_code/cli.rb",
+    "lib/comprehension_code/benchmark/anti_leak_sandbox.rb",
+    "lib/comprehension_code/benchmark/cli.rb",
+    "lib/comprehension_code/benchmark/functional_gate.rb",
+    "lib/comprehension_code/benchmark/probe_catalog.rb",
+    "lib/comprehension_code/benchmark/rubocop_grader.rb",
+    "lib/comprehension_code/benchmark/run_command.rb",
+    "lib/comprehension_code/benchmark/run_printer.rb",
+    "lib/comprehension_code/benchmark/run_store.rb",
+    "lib/comprehension_code/benchmark/target_runner.rb",
+    "lib/comprehension_code/benchmark/targets_config.rb",
+    "benchmark/specs/stabby_lambda_vs_lambda_keyword_spec.rb",
+    "benchmark/specs/block_delimiters_style_spec.rb",
+    "spec/acceptance/benchmark_run_spec.rb",
+    "spec/unit/benchmark/anti_leak_sandbox_spec.rb",
+    "spec/unit/benchmark/functional_gate_spec.rb",
+    "spec/unit/benchmark/probe_catalog_spec.rb",
+    "spec/unit/benchmark/rubocop_grader_spec.rb",
+    "spec/unit/benchmark/run_command_spec.rb",
+    "spec/unit/benchmark/run_printer_spec.rb",
+    "spec/unit/benchmark/run_store_spec.rb",
+    "spec/unit/benchmark/target_runner_spec.rb",
+    "spec/unit/benchmark/targets_config_spec.rb"
+  ],
+  "summary": "TDD steps: (1) Wrote executable acceptance tests in spec/acceptance/benchmark_run_spec.rb covering BR-001..BR-009 and observed RED (unrecognized 'benchmark' subcommand). (2) Implemented static RSpec Functional Gate specs for stabby_lambda_vs_lambda_keyword and block_delimiters_style, plus unit tests for all 9 behavioral classes under lib/comprehension_code/benchmark/. (3) Implemented TargetsConfig, ProbeCatalog, AntiLeakSandbox, TargetRunner, FunctionalGate, RubocopGrader, RunStore, RunPrinter, RunCommand, and Benchmark::CLI; fixed sandbox cleanup ordering so artifacts archive before cleanup and macOS EPERM handling in process-group termination. (4) Refactored to satisfy all RuboCop rules (MethodLength <= 10, ClassLength <= 100, AbcSize <= 17). Unit Testing Assessment: 100% of new behavioral classes (9/9) have dedicated 1-to-1 unit specs under spec/unit/benchmark/ testing public interfaces without private coupling; 21/21 acceptance+unit specs pass and 69/69 files pass RuboCop with 0 offenses.",
+  "structural_decisions": [
+    "Extracted RunPrinter (lib/comprehension_code/benchmark/run_printer.rb) from RunCommand to separate terminal output formatting from orchestration and keep RunCommand within RuboCop class-length and ABC limits.",
+    "Used `map 'run' => :execute_run` in Benchmark::CLI because `run` is a Thor reserved word."
+  ],
+  "source": {
+    "kind": "git_commit",
+    "commit": "ffd7bcffc74054a7c6cbabfaa50ca64cb959046e",
+    "scope": [
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "test_runs": [
+    {
+      "command": "bundle exec rspec spec/acceptance/benchmark_run_spec.rb spec/unit/benchmark/",
+      "exit_code": 0,
+      "execution_sha256": "213681ed46e2c6027fc27a6ebfe347114671ded8f9413a33db9a5dd842508a64",
+      "output_sha256": "1bf2b722f1c54d5cea87b38f20d412f2fb3de3dcf96901649cf8afc1a3899844",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-001.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "ffd7bcffc74054a7c6cbabfaa50ca64cb959046e",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      }
+    },
+    {
+      "command": "bundle exec rubocop",
+      "exit_code": 0,
+      "execution_sha256": "213681ed46e2c6027fc27a6ebfe347114671ded8f9413a33db9a5dd842508a64",
+      "output_sha256": "bc10fd1133ee1c151b6e003eb77d1fcd0f6856e12ecdadae427af4f9cacf0b96",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-002.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "ffd7bcffc74054a7c6cbabfaa50ca64cb959046e",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      }
+    }
+  ]
+}

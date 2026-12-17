@@ -1,0 +1,11 @@
+{
+  "design": {
+    "slice_id": "01-single-probe-tracer-bullet",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "e39577f75966650cf78a7af61ad5d1d3873ac81f1d2b502b2648110c799fcb51"
+  },
+  "decision": "approve",
+  "human_response": "approve",
+  "recorded_at": "2026-12-16T23:49:12Z"
+}

@@ -1,0 +1,179 @@
+{
+  "design": {
+    "slice_id": "01-single-probe-tracer-bullet",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "e39577f75966650cf78a7af61ad5d1d3873ac81f1d2b502b2648110c799fcb51"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/1.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "ffd7bcffc74054a7c6cbabfaa50ca64cb959046e",
+    "scope": [
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "verifier": "independent-verification-subagent (4fedd346-9320-4f8c-9f9a-8347d678f7bf)",
+  "recorded_at": "2026-12-17T10:59:00+11:00",
+  "environment": "Ruby 3.4.13 (RVM gemset comprehension-code), macOS, cwd: .",
+  "design_review": "已对照批准设计文档 versions/v1/v1.md（含所有可见章节及折叠的 Agent Guardrails：Out of Scope、Detailed Schemas、Technical-Defensive Edge Cases、Reversible Choices）逐项核对需求 BR-001..BR-009、验收测试 AT-001..AT-005、源码与单元测试。设计哈希与 git HEAD（ffd7bcffc74054a7c6cbabfaa50ca64cb959046e）完全一致。验收测试（spec/acceptance/benchmark_run_spec.rb）与单元测试（spec/unit/benchmark/*_spec.rb）职责分离清晰；lib/comprehension_code/benchmark/ 下全部 9 个新建行为类均具备 1 对 1 的公开接口单元测试，无私有方法耦合（无 send 调用）。Implementation Record 中记录的局部结构决策（拆分 RunPrinter 与使用 map 'run' => :execute_run 规避 Thor 保留字）与设计完全兼容，未发现越界实现或设计漂移。",
+  "test_runs": [
+    {
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/run-001.log",
+      "command": "bundle exec rspec spec/acceptance/benchmark_run_spec.rb spec/unit/benchmark/",
+      "source": {
+        "kind": "git_commit",
+        "commit": "ffd7bcffc74054a7c6cbabfaa50ca64cb959046e",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "931fe1b5b94bf8bc7764c1e1aa4900dcec7144a1af23a88bc80c7efe8fdf59e5",
+      "exit_code": 0,
+      "output_sha256": "53640f19e7f3613be57fbdbc29fdce105edf04207dd2383dc5ed8b1d5694533a",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/run-002.log",
+      "command": "bundle exec rubocop",
+      "source": {
+        "kind": "git_commit",
+        "commit": "ffd7bcffc74054a7c6cbabfaa50ca64cb959046e",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "90cb0674551ff1f55877644ca0933cf28960f805d3c8e48b022a72392cbaca8f",
+      "exit_code": 0,
+      "output_sha256": "bc10fd1133ee1c151b6e003eb77d1fcd0f6856e12ecdadae427af4f9cacf0b96",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHK-001",
+      "description": "核对设计文档 SHA-256 与 git HEAD 提交（ffd7bcffc74054a7c6cbabfaa50ca64cb959046e）及候选范围一致性。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/run_command.rb",
+        "line": 1
+      }
+    },
+    {
+      "id": "CHK-002",
+      "description": "直接审查全部 9 个基准行为类的 1 对 1 单元测试、静态 Probe RSpec 规格以及设计中 Out of Scope 护栏（未引入 Prism、--resume、review 等后续切片特性）。",
+      "result": "passed",
+      "source_location": {
+        "path": "spec/acceptance/benchmark_run_spec.rb",
+        "line": 1
+      }
+    }
+  ],
+  "requirements_results": [
+    {
+      "requirement_id": "BR-001",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "benchmark run 子命令可串行执行 Option A/B，并在批次完成后返回退出码 0 及汇总输出（AT-001）。"
+    },
+    {
+      "requirement_id": "BR-002",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "缺失/未知 target、未知 rule、非正 timeout、畸形 targets.yml、缺失静态 spec 及非 rubocop Probe 均快速失败并返回退出码 1（AT-005）。"
+    },
+    {
+      "requirement_id": "BR-003",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "TargetsConfig 加载校验配置，TargetRunner 在沙箱 cwd 下插值单行 {{instruction}} 及其他占位符并仅对子进程注入 env（AT-001、AT-002）。"
+    },
+    {
+      "requirement_id": "BR-004",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "AntiLeakSandbox 在仓库外临时目录仅写入动态 POLICY.md 与 TASK.md（无选项标签与门控文件），Trial 结束后清理（AT-002）。"
+    },
+    {
+      "requirement_id": "BR-005",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "超时（TERM/KILL 进程组）、非零退出或缺失 solution.rb 均记为 agent_error 且不中断后续 Trial（AT-004）。"
+    },
+    {
+      "requirement_id": "BR-006",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "FunctionalGate 通过 SOLUTION_PATH 执行静态 RSpec，失败（含 SyntaxError）直接短路为 functional_fail（AT-003）。"
+    },
+    {
+      "requirement_id": "BR-007",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "RubocopGrader 使用 DisabledByDefault: true 隔离配置执行单规则 --format json 检查，0 违规为 pass，否则为 style_fail（AT-003）。"
+    },
+    {
+      "requirement_id": "BR-008",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "RunStore 原子落盘 trial JSON、归档产物、summary.json 与 report.md，正确计算 flip_rate 并使用防冲突 run_id（AT-001）。"
+    },
+    {
+      "requirement_id": "BR-009",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "RUN-002",
+        "CHK-002"
+      ],
+      "summary": "已提供 stabby_lambda_vs_lambda_keyword_spec.rb 与 block_delimiters_style_spec.rb 两个双向 RuboCop Probe 静态 RSpec 规格。"
+    }
+  ],
+  "findings": [],
+  "follow_up": [],
+  "result": "conformant"
+}

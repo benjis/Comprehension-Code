@@ -1,0 +1,7 @@
+{
+  "slice_id": "01-single-probe-tracer-bullet",
+  "title": "01: End-to-End Single-Probe Tracer Bullet (Policy-Only + Isolated RuboCop)",
+  "goal": "Deliver the first complete, end-to-end vertical slice of `comprehension-code benchmark run --target <name> --rule <rule_id>` for bidirectional RuboCop probes in Policy-Only Mode inside an out-of-repo Anti-Leak Sandbox.",
+  "scope": "CLI subcommand `benchmark run --target <name> --rule <rule_id>` (--timeout), targets YAML loader and command template interpolation, out-of-repo Anti-Leak Sandbox (POLICY.md from ruby_v1.yml + TASK.md from probes_ruby_v1.yml), serial Option A/B execution with agent_error handling, static RSpec Functional Gate (1-2 bidirectional RuboCop probes), isolated single-cop RuboCop Compliance Grader, atomic Trial JSON/artifact persistence, and summary.json / report.md generation.",
+  "created_at": "2026-12-17T09:01:00+11:00"
+}

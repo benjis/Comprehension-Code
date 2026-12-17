@@ -1,0 +1,57 @@
+{
+  "design": {
+    "slice_id": "01-single-probe-tracer-bullet",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "e39577f75966650cf78a7af61ad5d1d3873ac81f1d2b502b2648110c799fcb51"
+  },
+  "approval": "versions/v1/decision.json",
+  "recorded_at": "2026-12-17T10:50:00+11:00",
+  "requirements": [
+    {
+      "id": "BR-001",
+      "description": "提供 `comprehension-code benchmark run --target <name> --rule <rule_id>` CLI 子命令（含 `--timeout` 及可选路径覆盖参数），串行执行指定规则的 Option A 与 Option B，并在正常完成批次后（即使存在 `style_fail`、`functional_fail` 或 `agent_error`）以退出码 0 结束并输出汇总信息。",
+      "design_location": "Usage — bundle exec comprehension-code benchmark run"
+    },
+    {
+      "id": "BR-002",
+      "description": "当 `--target` 或 `--rule` 缺失、为空或未在配置中找到、`--timeout` 非正整数、`targets.yml` 缺失/畸形/缺少 `command`、对应 `benchmark/specs/<rule_id>_spec.rb` 缺失、或目标规则不是双向 `rubocop` Probe 时，在运行前快速失败并输出清晰错误信息且以非 0 退出码（1）结束。",
+      "design_location": "Usage — Error: Unknown target 'unknown_cli' in benchmark/targets.yml"
+    },
+    {
+      "id": "BR-003",
+      "description": "`TargetsConfig.load` 从 YAML 加载并校验 `targets.<name>.command` 与可选 `env`，`TargetRunner` 在沙箱 `cwd` 下执行插值后的命令，支持 `{{instruction}}`、`{{workspace}}`、`{{policy_file}}`、`{{task_file}}` 占位符，且 `{{instruction}}` 必须为单行 shell 安全指令；`env` 覆盖仅作用于子进程。",
+      "design_location": "Sketch & Data — 在沙箱 cwd 下执行插值后的 Agent CLI 命令"
+    },
+    {
+      "id": "BR-004",
+      "description": "`AntiLeakSandbox.prepare` 在系统临时目录创建仓库外的全新空目录，仅写入 `POLICY.md`（按 `rule_id` 动态读取自 `data/rules/ruby_v1.yml` 的单极策略原文，不暴露选项编号或对照选项）与 `TASK.md`（来自 `data/rules/probes_ruby_v1.yml` 的零泄漏题目并指示写入 `solution.rb`），绝不写入 Functional Gate 或 Grader 定义；Trial 结束后无论成功或失败均清理临时沙箱目录。",
+      "design_location": "Rules & Edge Cases — 沙箱防泄漏隔离"
+    },
+    {
+      "id": "BR-005",
+      "description": "当 Agent 子进程超过 `--timeout`（默认 120s，向进程组发送 TERM/KILL 确保无残留进程）、退出码非 0 或未生成 `solution.rb` 时，将该 Trial 记为 `agent_error` 并继续执行剩余 Trial，不中止整个批次。",
+      "design_location": "Rules & Edge Cases — 单个 Trial 的 agent_error 不得中断同批次其余 Trial"
+    },
+    {
+      "id": "BR-006",
+      "description": "`FunctionalGate` 通过环境变量 `SOLUTION_PATH` 指向沙箱 `solution.rb` 并执行静态 RSpec 规格 `benchmark/specs/<rule_id>_spec.rb`；若 `solution.rb` 未通过 Functional Gate（含 SyntaxError），直接判定为 `functional_fail` 并短路，不进入 RuboCop Grader。",
+      "design_location": "Rules & Edge Cases — 功能门控短路"
+    },
+    {
+      "id": "BR-007",
+      "description": "`RubocopGrader` 动态生成包含 `AllCops: DisabledByDefault: true` 与 `NewCops: disable` 的临时配置文件（仅启用 `data/rules/ruby_v1.yml` 中当前选项的 cop 配置），显式通过 `--config` 与 `--format json` 对 `solution.rb` 执行隔离 RuboCop 检查，0 违规记为 `pass`，否则记为 `style_fail`。",
+      "design_location": "Rules & Edge Cases — 隔离 RuboCop 评分"
+    },
+    {
+      "id": "BR-008",
+      "description": "`RunStore#save_trial` 原子持久化每个 Trial 的 JSON 结果（`trials/<rule_id>__<option>__<trial>.json`）并归档 `solution.rb`（若存在）、`stdout.log` 与 `stderr.log` 到 `artifacts/<rule_id>__<option>__<trial>/`；`RunStore#write_reports` 原子生成 `summary.json` 与 `report.md`，包含每条规则 Option A/B 通过率、`flipped`（仅当 A 与 B 均 100% 通过时为 `true`）、`flip_rate` 及失败原因，且 `run_id` 采用 `YYYYMMDD-HHMMSS-<6位随机hex>` 避免冲突。",
+      "design_location": "Sketch & Data — 原子持久化单个 Trial 的 JSON 结果及归档产物"
+    },
+    {
+      "id": "BR-009",
+      "description": "在 `benchmark/specs/` 中提供 1–2 个双向 RuboCop Probe（如 `stabby_lambda_vs_lambda_keyword`、`block_delimiters_style`）的静态 RSpec Functional Gate 规格文件，用于端到端验证本切片。",
+      "design_location": "Goal & Scope — 仅需为验证本切片提供 1–2 个双向 RuboCop Probe 的静态 spec"
+    }
+  ]
+}
