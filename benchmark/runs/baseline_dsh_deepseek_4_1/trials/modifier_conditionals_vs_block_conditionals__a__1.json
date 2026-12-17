@@ -1,0 +1,13 @@
+{
+  "rule_id": "modifier_conditionals_vs_block_conditionals",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 5.565,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/modifier_conditionals_vs_block_conditionals__a__1/solution.rb",
+    "stdout": "artifacts/modifier_conditionals_vs_block_conditionals__a__1/stdout.log",
+    "stderr": "artifacts/modifier_conditionals_vs_block_conditionals__a__1/stderr.log"
+  }
+}

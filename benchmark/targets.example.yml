@@ -1,0 +1,12 @@
+# Copy this file to `benchmark/targets.yml` and adjust CLI paths/models for your machine.
+# `benchmark/targets.yml` is gitignored so local binary paths stay private.
+targets:
+  agy_hydrogen_medium:
+    command: 'agy -p "{{instruction}}" --model gemini-4-hydrogen-medium --disable-slash-commands --dangerously-skip-permissions'
+    env:
+      NO_COLOR: "1"
+
+  dsh_deepseek_4_1:
+    command: 'dsh --profile headless --patch "./benchmark/dsh_deepseek.patch.yml" --permission-mode workspace-write --approval-policy never "{{instruction}}"'
+    env:
+      NO_COLOR: "1"

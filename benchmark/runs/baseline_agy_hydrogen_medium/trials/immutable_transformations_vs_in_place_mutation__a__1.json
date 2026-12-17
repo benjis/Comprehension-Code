@@ -1,0 +1,13 @@
+{
+  "rule_id": "immutable_transformations_vs_in_place_mutation",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 17.249,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/immutable_transformations_vs_in_place_mutation__a__1/solution.rb",
+    "stdout": "artifacts/immutable_transformations_vs_in_place_mutation__a__1/stdout.log",
+    "stderr": "artifacts/immutable_transformations_vs_in_place_mutation__a__1/stderr.log"
+  }
+}

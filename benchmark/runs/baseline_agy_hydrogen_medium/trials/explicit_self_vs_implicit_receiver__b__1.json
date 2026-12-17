@@ -1,0 +1,13 @@
+{
+  "rule_id": "explicit_self_vs_implicit_receiver",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 18.143,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/explicit_self_vs_implicit_receiver__b__1/solution.rb",
+    "stdout": "artifacts/explicit_self_vs_implicit_receiver__b__1/stdout.log",
+    "stderr": "artifacts/explicit_self_vs_implicit_receiver__b__1/stderr.log"
+  }
+}

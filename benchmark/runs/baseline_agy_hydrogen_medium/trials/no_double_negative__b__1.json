@@ -1,0 +1,13 @@
+{
+  "rule_id": "no_double_negative",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 19.576,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/no_double_negative__b__1/solution.rb",
+    "stdout": "artifacts/no_double_negative__b__1/stdout.log",
+    "stderr": "artifacts/no_double_negative__b__1/stderr.log"
+  }
+}

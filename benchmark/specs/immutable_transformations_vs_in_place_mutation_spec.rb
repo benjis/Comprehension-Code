@@ -4,6 +4,7 @@ load ENV.fetch("SOLUTION_PATH")
 
 RSpec.describe "immutable_transformations_vs_in_place_mutation" do
   it "strips, downcases, and deduplicates tags" do
-    expect(TagNormalizer.normalize_tags([" Ruby ", "ruby", "Rails"])).to eq(%w[ruby rails])
+    tags = [" Ruby ", "ruby", "Rails"].map(&:dup)
+    expect(TagNormalizer.normalize_tags(tags)).to eq(%w[ruby rails])
   end
 end

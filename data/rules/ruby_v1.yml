@@ -134,7 +134,7 @@ rules:
           cops: {}
       b:
         label: "Allow unless ... empty? / if !...empty?"
-        policy: "Negated emptiness checks such as `unless items.empty?` are acceptable."
+        policy: "Prefer negated emptiness checks such as `unless items.empty?` over `if items.any?`."
         code: |
           unless items.empty?
             render_list(items)
@@ -163,7 +163,7 @@ rules:
               Enabled: true
       b:
         label: "Allow the negated/exception branch first when it is the primary focus"
-        policy: "Allow negated conditions in `if ... else` when the negative case is the primary business focus."
+        policy: "Prefer putting the negated condition first in `if !condition ... else` (or `unless ... else`) so the negative/exception branch is highlighted first."
         code: |
           if !user.verified?
             show_verification_banner
@@ -358,7 +358,7 @@ rules:
               Enabled: true
       b:
         label: "Symbolic &&/|| in conditions; allow low-precedence or/and for flow control"
-        policy: "Use `&&`/`||` inside boolean conditions, while allowing keyword `and`/`or` for control-flow chaining (`EnforcedStyle: conditionals`)."
+        policy: "Use `&&`/`||` inside boolean conditions, and prefer keyword `and`/`or` for control-flow chaining such as `user = find_user or return nil` (`EnforcedStyle: conditionals`)."
         code: |
           def load_profile(id)
             user = User.find_by(id: id) or return
@@ -596,8 +596,6 @@ rules:
           mode: builtin
           cops:
             Style/EachWithObject:
-              Enabled: true
-            Style/ReduceToHash:
               Enabled: true
       b:
         label: "Explicit accumulator variable with .each loop"
@@ -919,7 +917,7 @@ rules:
           cops: {}
       b:
         label: "Allow in-place bang (!) mutation to reduce allocations"
-        policy: "In-place `!` mutation methods are acceptable when transforming local collections."
+        policy: "Prefer in-place `!` mutation methods (such as `map!`, `uniq!`, `strip!`) when transforming local collections."
         code: |
           def normalize_tags!(tags)
             tags.map! { |tag| tag.strip.downcase }
@@ -1111,7 +1109,7 @@ rules:
               Enabled: true
       b:
         label: "Inline rescue modifier for concise single-line parsing fallbacks"
-        policy: "Inline `rescue` modifiers are acceptable for concise single-line fallback expressions."
+        policy: "Prefer concise single-line inline `rescue` modifiers (e.g., `expr rescue fallback`) over multi-line `rescue` blocks for simple fallback expressions."
         code: |
           def parse_host(url)
             URI.parse(url).host rescue nil

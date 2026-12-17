@@ -72,9 +72,11 @@ module ComprehensionCode
           end
 
           def extracted_condition(res)
-            ifs = AstHelpers.find_all(res, Prism::IfNode)
-            ok = !ifs.empty? && ifs.all? { |n| n.predicate.is_a?(Prism::LocalVariableReadNode) || n.predicate.is_a?(Prism::CallNode) }
-            AstHelpers.grade(ok, "Expected extracted IfNode predicate")
+            nodes = AstHelpers.find_all(res, Prism::IfNode) + AstHelpers.find_all(res, Prism::UnlessNode)
+            ok = !nodes.empty? && nodes.all? do |n|
+              n.predicate.is_a?(Prism::LocalVariableReadNode) || n.predicate.is_a?(Prism::CallNode)
+            end
+            AstHelpers.grade(ok, "Expected extracted IfNode or UnlessNode predicate")
           end
 
           def inline_compound_condition(res)

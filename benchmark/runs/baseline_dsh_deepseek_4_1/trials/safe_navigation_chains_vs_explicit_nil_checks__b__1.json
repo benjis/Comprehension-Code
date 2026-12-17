@@ -1,0 +1,13 @@
+{
+  "rule_id": "safe_navigation_chains_vs_explicit_nil_checks",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 8.37,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/safe_navigation_chains_vs_explicit_nil_checks__b__1/solution.rb",
+    "stdout": "artifacts/safe_navigation_chains_vs_explicit_nil_checks__b__1/stdout.log",
+    "stderr": "artifacts/safe_navigation_chains_vs_explicit_nil_checks__b__1/stderr.log"
+  }
+}

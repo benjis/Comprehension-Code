@@ -1,0 +1,13 @@
+{
+  "rule_id": "hash_value_omission_vs_explicit_key_values",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 19.685,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/hash_value_omission_vs_explicit_key_values__b__1/solution.rb",
+    "stdout": "artifacts/hash_value_omission_vs_explicit_key_values__b__1/stdout.log",
+    "stderr": "artifacts/hash_value_omission_vs_explicit_key_values__b__1/stderr.log"
+  }
+}

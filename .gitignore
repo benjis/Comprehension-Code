@@ -1,2 +1,6 @@
 .agents/
 .codegraph/
+benchmark/targets.yml
+benchmark/runs/*
+!benchmark/runs/baseline_*/
+benchmark/runs/baseline_*/artifacts/*/*.log

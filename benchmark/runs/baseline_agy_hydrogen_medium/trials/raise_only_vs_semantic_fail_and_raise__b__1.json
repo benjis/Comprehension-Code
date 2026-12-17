@@ -1,0 +1,13 @@
+{
+  "rule_id": "raise_only_vs_semantic_fail_and_raise",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 17.642,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/raise_only_vs_semantic_fail_and_raise__b__1/solution.rb",
+    "stdout": "artifacts/raise_only_vs_semantic_fail_and_raise__b__1/stdout.log",
+    "stderr": "artifacts/raise_only_vs_semantic_fail_and_raise__b__1/stderr.log"
+  }
+}

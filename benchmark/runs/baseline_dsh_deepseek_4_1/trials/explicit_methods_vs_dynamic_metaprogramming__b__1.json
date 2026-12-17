@@ -1,0 +1,13 @@
+{
+  "rule_id": "explicit_methods_vs_dynamic_metaprogramming",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 6.653,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/explicit_methods_vs_dynamic_metaprogramming__b__1/solution.rb",
+    "stdout": "artifacts/explicit_methods_vs_dynamic_metaprogramming__b__1/stdout.log",
+    "stderr": "artifacts/explicit_methods_vs_dynamic_metaprogramming__b__1/stderr.log"
+  }
+}

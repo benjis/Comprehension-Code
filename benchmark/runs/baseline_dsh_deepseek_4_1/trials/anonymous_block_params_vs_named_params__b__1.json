@@ -1,0 +1,13 @@
+{
+  "rule_id": "anonymous_block_params_vs_named_params",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 6.668,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/anonymous_block_params_vs_named_params__b__1/solution.rb",
+    "stdout": "artifacts/anonymous_block_params_vs_named_params__b__1/stdout.log",
+    "stderr": "artifacts/anonymous_block_params_vs_named_params__b__1/stderr.log"
+  }
+}

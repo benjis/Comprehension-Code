@@ -1,0 +1,13 @@
+{
+  "rule_id": "named_match_data_and_english_globals_vs_perl_magic_vars",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 6.581,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/named_match_data_and_english_globals_vs_perl_magic_vars__a__1/solution.rb",
+    "stdout": "artifacts/named_match_data_and_english_globals_vs_perl_magic_vars__a__1/stdout.log",
+    "stderr": "artifacts/named_match_data_and_english_globals_vs_perl_magic_vars__a__1/stderr.log"
+  }
+}

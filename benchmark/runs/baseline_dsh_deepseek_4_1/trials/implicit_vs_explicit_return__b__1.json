@@ -1,0 +1,13 @@
+{
+  "rule_id": "implicit_vs_explicit_return",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 5.14,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/implicit_vs_explicit_return__b__1/solution.rb",
+    "stdout": "artifacts/implicit_vs_explicit_return__b__1/stdout.log",
+    "stderr": "artifacts/implicit_vs_explicit_return__b__1/stderr.log"
+  }
+}

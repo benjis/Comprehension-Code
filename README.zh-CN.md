@@ -21,7 +21,7 @@
 ## 工作流一览
 
 ```text
-[静态规则库]  data/rules/ruby_v1.yml                   （5 个维度、30 道二选一）
+[静态规则库]  data/rules/ruby_v1.yml                   （5 个维度、40 道二选一）
         │
         ▼  comprehension-code onboard（记录 a / b / no_preference）
 [个人档案]    ~/.config/comprehension-workflow/policies/ruby_profile.yml
@@ -61,7 +61,7 @@ bundle exec bin/comprehension-code onboard
 # 使用中文交互界面答题（支持 en | zh，默认 en）
 bundle exec bin/comprehension-code onboard --lang zh
 
-# 重答全部 30 题
+# 重答全部 40 题
 bundle exec bin/comprehension-code onboard --all
 
 # 单独修改某一道规则的偏好
@@ -136,6 +136,32 @@ inherit_from:
 
 ---
 
+## Probes Benchmark 与跨模型兼容矩阵
+
+`data/rules/ruby_v1.yml` 中的全部 40 条规则均通过隔离环境下的 **Probes Benchmark** 实证验证（`40 条规则 × Option A/B = 80 次独立 Policy-Only 试跑`）。每次试跑仅向 Agent 注入单条 `POLICY.md` 与中性题目提示词，生成后同时校验**功能正确性**（RSpec 契约测试）与**指令遵循度**（隔离 RuboCop、Prism AST 防空过检测或人工复核）。
+
+### 已验证基准（Policy-Only 翻转率）
+
+| Target | Agent Harness | Model | 模式 | 翻转通过率 | 完整报告 |
+| --- | --- | --- | --- | --- | --- |
+| `agy_hydrogen_medium` | Antigravity CLI (`agy`) | Gemini 4 Hydrogen (Medium) | `policy_only` | **40/40 (100.0%)** | [report.md](benchmark/runs/baseline_agy_hydrogen_medium/report.md) |
+| `dsh_deepseek_4_1` | DeepSeek Harness (`dsh` headless) | DeepSeek 4.1 (`deepseek-flash`, low) | `policy_only` | **40/40 (100.0%)** | [report.md](benchmark/runs/baseline_dsh_deepseek_4_1/report.md) |
+
+### 运行 Benchmark 与跨 Harness 贡献
+
+1. 将 `benchmark/targets.example.yml` 复制为 `benchmark/targets.yml`（已加入 `.gitignore`），配置本机 Harness CLI 路径。
+2. 运行单题冒烟或全量 40 题评测：
+   ```bash
+   # 单条规则冒烟测试
+   bundle exec bin/comprehension-code benchmark run --target agy_hydrogen_medium --rule stabby_lambda_vs_lambda_keyword
+
+   # 全量 40 条规则评测
+   bundle exec bin/comprehension-code benchmark run --target agy_hydrogen_medium --timeout 180
+   ```
+3. **修改 Policy 或适配新 Harness**：`benchmark/runs/baseline_*` 中保留了完整的 `trials/*.json`；修改某条 Policy 后，只需删除各 baseline 下受影响的 `<rule_id>__*.json` 并执行 `--resume baseline_<target>` 即可完成增量跨模型回归，无需重跑全部 80 条。完整协作规范见 `AGENTS.md`。
+
+---
+
 ## 配套生态
 
 `comprehension-code` 既可独立使用，也可无缝配合 **[Comprehension-Workflow](https://github.com/benjis/Comprehension-Workflow)** 运行——前者管住代码生成与校验的「最后一公里」，后者管住需求、设计与评审的完整闭环，让 AI 写出的代码从架构到每一行都清晰可控。
@@ -144,11 +170,10 @@ inherit_from:
 
 ## 本地开发与验证
 
-运行全部测试与代码检查：
+运行基准与单元测试：
 
 ```bash
-bundle exec rspec
-bundle exec rubocop
+bundle exec rspec spec/acceptance/benchmark_*.rb spec/unit/benchmark/
 ```
 
 更多外部契约、统一术语表与架构决策记录请查阅：

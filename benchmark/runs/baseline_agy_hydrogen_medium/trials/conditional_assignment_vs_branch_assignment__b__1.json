@@ -1,0 +1,13 @@
+{
+  "rule_id": "conditional_assignment_vs_branch_assignment",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 18.982,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/conditional_assignment_vs_branch_assignment__b__1/solution.rb",
+    "stdout": "artifacts/conditional_assignment_vs_branch_assignment__b__1/stdout.log",
+    "stderr": "artifacts/conditional_assignment_vs_branch_assignment__b__1/stderr.log"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "rule_id": "alias_method_vs_alias_keyword",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 5.2,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/alias_method_vs_alias_keyword__a__1/solution.rb",
+    "stdout": "artifacts/alias_method_vs_alias_keyword__a__1/stdout.log",
+    "stderr": "artifacts/alias_method_vs_alias_keyword__a__1/stderr.log"
+  }
+}

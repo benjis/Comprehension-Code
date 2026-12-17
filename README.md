@@ -19,7 +19,7 @@ AI coding agents are great at producing working code, yet their default output o
 ## How It Works
 
 ```text
-[Static Rule Catalog]  data/rules/ruby_v1.yml          (5 categories, 30 binary choices)
+[Static Rule Catalog]  data/rules/ruby_v1.yml          (5 categories, 40 binary choices)
          │
          ▼  comprehension-code onboard (records a / b / no_preference)
 [Personal Profile]     ~/.config/comprehension-workflow/policies/ruby_profile.yml
@@ -59,7 +59,7 @@ bundle exec bin/comprehension-code onboard
 # Run interactive onboarding in Chinese (en | zh, defaults to en)
 bundle exec bin/comprehension-code onboard --lang zh
 
-# Re-answer all 30 rules
+# Re-answer all 40 rules
 bundle exec bin/comprehension-code onboard --all
 
 # Revisit a single rule
@@ -134,6 +134,32 @@ Effective precedence: `Community Defaults < Personal Policy < Project-specific .
 
 ---
 
+## Probes Benchmark & Cross-Model Compatibility
+
+Every rule in `data/rules/ruby_v1.yml` is empirically tested with an isolated **Probes Benchmark** (`40 rules × Option A/B = 80 policy-only trials`). Each trial runs an agent in a clean temp workspace with only `POLICY.md` and a neutral prompt, then grades both **functional correctness** (RSpec contract) and **policy compliance** (isolated RuboCop, Prism AST anti-vacuous-pass checks, or human review).
+
+### Verified Baselines (Policy-Only Flip Rate)
+
+| Target | Agent Harness | Model | Mode | Flipped Rules | Report |
+| --- | --- | --- | --- | --- | --- |
+| `agy_hydrogen_medium` | Antigravity CLI (`agy`) | Gemini 4 Hydrogen (Medium) | `policy_only` | **40/40 (100.0%)** | [report.md](benchmark/runs/baseline_agy_hydrogen_medium/report.md) |
+| `dsh_deepseek_4_1` | DeepSeek Harness (`dsh` headless) | DeepSeek 4.1 (`deepseek-flash`, low) | `policy_only` | **40/40 (100.0%)** | [report.md](benchmark/runs/baseline_dsh_deepseek_4_1/report.md) |
+
+### Running & Contributing Benchmark Results
+
+1. Copy `benchmark/targets.example.yml` to `benchmark/targets.yml` (gitignored) and configure your local harness CLI paths.
+2. Run a single-rule smoke test or the full 40-rule suite:
+   ```bash
+   # Single rule smoke test
+   bundle exec bin/comprehension-code benchmark run --target agy_hydrogen_medium --rule stabby_lambda_vs_lambda_keyword
+
+   # Full 40-rule suite
+   bundle exec bin/comprehension-code benchmark run --target agy_hydrogen_medium --timeout 180
+   ```
+3. **Proposing a policy change or adding a new harness**: Published baselines under `benchmark/runs/baseline_*` retain their `trials/*.json` so you can delete only the affected `<rule_id>__*.json` files and run `--resume baseline_<target>` to verify cross-harness compatibility incrementally. See `AGENTS.md` for the full regression workflow.
+
+---
+
 ## Companion Project
 
 `comprehension-code` is designed to work standalone or alongside **[Comprehension-Workflow](https://github.com/benjis/Comprehension-Workflow)**, which governs the full design-review-implement loop so AI-generated code stays understandable from architecture down to individual lines.
@@ -142,11 +168,10 @@ Effective precedence: `Community Defaults < Personal Policy < Project-specific .
 
 ## Development & Verification
 
-Run the test suite and linter:
+Run the benchmark and unit test suite:
 
 ```bash
-bundle exec rspec
-bundle exec rubocop
+bundle exec rspec spec/acceptance/benchmark_*.rb spec/unit/benchmark/
 ```
 
 Architecture decisions, domain glossary, and specs live in:

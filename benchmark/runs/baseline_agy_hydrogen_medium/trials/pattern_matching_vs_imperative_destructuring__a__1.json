@@ -1,0 +1,13 @@
+{
+  "rule_id": "pattern_matching_vs_imperative_destructuring",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 25.673,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/pattern_matching_vs_imperative_destructuring__a__1/solution.rb",
+    "stdout": "artifacts/pattern_matching_vs_imperative_destructuring__a__1/stdout.log",
+    "stderr": "artifacts/pattern_matching_vs_imperative_destructuring__a__1/stderr.log"
+  }
+}

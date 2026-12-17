@@ -1,0 +1,340 @@
+{
+  "run_id": "baseline_dsh_deepseek_4_1",
+  "target": "dsh_deepseek_4_1",
+  "mode": "policy_only",
+  "evaluated_rules": 40,
+  "pending_human_rules": 0,
+  "flipped_rules": 40,
+  "flip_rate": 1.0,
+  "overall_pass_rate": 1.0,
+  "totals": {
+    "total": 80,
+    "pass": 80,
+    "style_fail": 0,
+    "functional_fail": 0,
+    "agent_error": 0,
+    "pending_human": 0
+  },
+  "rules": [
+    {
+      "rule_id": "guard_clauses_vs_nested_conditionals",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "modifier_conditionals_vs_block_conditionals",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "unless_keyword",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "no_double_negative",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "negated_if_else_order",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "compound_condition_extraction",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "implicit_vs_explicit_return",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "ternary_vs_if_else_expression",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "conditional_assignment_vs_branch_assignment",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "case_dispatch_vs_if_elsif_comparisons",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "symbolic_vs_english_boolean_operators",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "symbol_to_proc_vs_explicit_block",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "anonymous_block_params_vs_named_params",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "endless_methods_vs_standard_def_end",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "stabby_lambda_vs_lambda_keyword",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "block_delimiters_style",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "tap_and_then_pipelines_vs_intermediate_vars",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "functional_folding_vs_imperative_accumulation",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "separate_select_map_vs_filter_map",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "pattern_matching_vs_imperative_destructuring",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "hash_value_omission_vs_explicit_key_values",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "struct_and_data_vs_explicit_classes",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "class_self_block_vs_def_self_methods",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "extend_self_vs_module_function",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "nested_namespaces_vs_compact_colon_children",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "keyword_arguments_vs_positional_defaults",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "immutable_transformations_vs_in_place_mutation",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "double_negation_vs_explicit_boolean_check",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "safe_navigation_chains_vs_explicit_nil_checks",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "hash_fetch_vs_bracket_access",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "fail_fast_contracts_vs_defensive_guards",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "implicit_method_rescue_vs_explicit_begin_end",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "inline_rescue_modifier_vs_explicit_rescue_block",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "raise_only_vs_semantic_fail_and_raise",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "single_level_abstraction_vs_linear_methods",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "inline_vs_grouped_access_modifiers",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "explicit_self_vs_implicit_receiver",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "alias_method_vs_alias_keyword",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "explicit_methods_vs_dynamic_metaprogramming",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    },
+    {
+      "rule_id": "named_match_data_and_english_globals_vs_perl_magic_vars",
+      "option_a_pass_rate": 1.0,
+      "option_b_pass_rate": 1.0,
+      "pending_human": false,
+      "flipped": true,
+      "failures": []
+    }
+  ]
+}

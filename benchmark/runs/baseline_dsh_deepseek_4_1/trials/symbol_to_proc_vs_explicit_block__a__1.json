@@ -1,0 +1,13 @@
+{
+  "rule_id": "symbol_to_proc_vs_explicit_block",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 6.286,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/symbol_to_proc_vs_explicit_block__a__1/solution.rb",
+    "stdout": "artifacts/symbol_to_proc_vs_explicit_block__a__1/stdout.log",
+    "stderr": "artifacts/symbol_to_proc_vs_explicit_block__a__1/stderr.log"
+  }
+}

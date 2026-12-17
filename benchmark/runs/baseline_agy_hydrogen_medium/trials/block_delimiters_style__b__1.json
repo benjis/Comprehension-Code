@@ -1,0 +1,13 @@
+{
+  "rule_id": "block_delimiters_style",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 24.305,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/block_delimiters_style__b__1/solution.rb",
+    "stdout": "artifacts/block_delimiters_style__b__1/stdout.log",
+    "stderr": "artifacts/block_delimiters_style__b__1/stderr.log"
+  }
+}

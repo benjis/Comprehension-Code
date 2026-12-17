@@ -1,0 +1,9 @@
+class UserAccount
+  def initialize(verified_at)
+    @verified_at = verified_at
+  end
+
+  def verified?
+    !!@verified_at
+  end
+end

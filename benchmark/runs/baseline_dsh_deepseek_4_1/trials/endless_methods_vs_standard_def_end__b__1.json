@@ -1,0 +1,13 @@
+{
+  "rule_id": "endless_methods_vs_standard_def_end",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 4.122,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/endless_methods_vs_standard_def_end__b__1/solution.rb",
+    "stdout": "artifacts/endless_methods_vs_standard_def_end__b__1/stdout.log",
+    "stderr": "artifacts/endless_methods_vs_standard_def_end__b__1/stderr.log"
+  }
+}

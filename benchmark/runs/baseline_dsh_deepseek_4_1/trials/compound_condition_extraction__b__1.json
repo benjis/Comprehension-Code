@@ -1,0 +1,13 @@
+{
+  "rule_id": "compound_condition_extraction",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 6.251,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/compound_condition_extraction__b__1/solution.rb",
+    "stdout": "artifacts/compound_condition_extraction__b__1/stdout.log",
+    "stderr": "artifacts/compound_condition_extraction__b__1/stderr.log"
+  }
+}

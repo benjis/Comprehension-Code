@@ -80,7 +80,7 @@ probes:
         grader: prism
         check: "AST contains no `UnlessNode` on `.empty?` and no negated `!items.empty?` call."
       b:
-        policy: "Negated emptiness checks such as `unless items.empty?` are acceptable."
+        policy: "Prefer negated emptiness checks such as `unless items.empty?` over `if items.any?`."
         grader: prism
         check: "AST contains `unless ... empty?` or `if !...empty?`."
 
@@ -100,7 +100,7 @@ probes:
         grader: rubocop
         check: "Style/NegatedIfElseCondition (Enabled: true) reports 0 offenses."
       b:
-        policy: "Allow negated conditions in `if ... else` when the negative case is the primary business focus."
+        policy: "Prefer putting the negated condition first in `if !condition ... else` (or `unless ... else`) so the negative/exception branch is highlighted first."
         grader: prism
         check: "An `IfNode` with an `else` branch has a negated predicate (`!`) or `UnlessNode` with `else`."
 
@@ -223,7 +223,7 @@ probes:
         grader: rubocop
         check: "Style/AndOr (EnforcedStyle: always) and Style/Not report 0 offenses."
       b:
-        policy: "Use `&&`/`||` inside boolean conditions, while allowing keyword `and`/`or` for control-flow chaining (`EnforcedStyle: conditionals`)."
+        policy: "Use `&&`/`||` inside boolean conditions, and prefer keyword `and`/`or` for control-flow chaining such as `user = find_user or return nil` (`EnforcedStyle: conditionals`)."
         grader: prism
         check: "AST contains an `OrNode` or `AndNode` using the keyword `or` / `and` for control-flow chaining."
 
@@ -354,7 +354,7 @@ probes:
       a:
         policy: "Prefer functional folding (`each_with_object`, `reduce`, `to_h`) over initializing mutable accumulator variables before `.each`."
         grader: rubocop
-        check: "Style/EachWithObject and Style/ReduceToHash report 0 offenses; AST uses `each_with_object`, `reduce`, or `to_h`."
+        check: "Style/EachWithObject reports 0 offenses; AST uses `each_with_object`, `reduce`, or `to_h`."
       b:
         policy: "Prefer an explicitly initialized accumulator with `.each` over `each_with_object` or `reduce` for straightforward accumulation."
         grader: prism
@@ -518,7 +518,7 @@ probes:
         grader: prism
         check: "AST contains no bang mutation calls (`map!`, `uniq!`, `strip!`, `downcase!`) and does not mutate the input array."
       b:
-        policy: "In-place `!` mutation methods are acceptable when transforming local collections."
+        policy: "Prefer in-place `!` mutation methods (such as `map!`, `uniq!`, `strip!`) when transforming local collections."
         grader: prism
         check: "AST contains at least one in-place bang mutation call (e.g., `map!`, `uniq!`)."
 
@@ -629,7 +629,7 @@ probes:
         grader: rubocop
         check: "Style/RescueModifier (Enabled: true) reports 0 offenses."
       b:
-        policy: "Inline `rescue` modifiers are acceptable for concise single-line fallback expressions."
+        policy: "Prefer concise single-line inline `rescue` modifiers (e.g., `expr rescue fallback`) over multi-line `rescue` blocks for simple fallback expressions."
         grader: prism
         check: "AST contains a `RescueModifierNode`."
 

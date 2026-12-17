@@ -1,0 +1,13 @@
+{
+  "rule_id": "ternary_vs_if_else_expression",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 17.891,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/ternary_vs_if_else_expression__b__1/solution.rb",
+    "stdout": "artifacts/ternary_vs_if_else_expression__b__1/stdout.log",
+    "stderr": "artifacts/ternary_vs_if_else_expression__b__1/stderr.log"
+  }
+}

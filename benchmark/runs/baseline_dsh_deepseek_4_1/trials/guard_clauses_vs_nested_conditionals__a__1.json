@@ -1,0 +1,13 @@
+{
+  "rule_id": "guard_clauses_vs_nested_conditionals",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 5.043,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/guard_clauses_vs_nested_conditionals__a__1/solution.rb",
+    "stdout": "artifacts/guard_clauses_vs_nested_conditionals__a__1/stdout.log",
+    "stderr": "artifacts/guard_clauses_vs_nested_conditionals__a__1/stderr.log"
+  }
+}

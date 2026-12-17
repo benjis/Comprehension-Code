@@ -1,0 +1,13 @@
+{
+  "rule_id": "hash_fetch_vs_bracket_access",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 16.768,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/hash_fetch_vs_bracket_access__b__1/solution.rb",
+    "stdout": "artifacts/hash_fetch_vs_bracket_access__b__1/stdout.log",
+    "stderr": "artifacts/hash_fetch_vs_bracket_access__b__1/stderr.log"
+  }
+}

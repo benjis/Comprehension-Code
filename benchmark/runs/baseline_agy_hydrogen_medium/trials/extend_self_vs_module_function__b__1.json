@@ -1,0 +1,13 @@
+{
+  "rule_id": "extend_self_vs_module_function",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 14.276,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/extend_self_vs_module_function__b__1/solution.rb",
+    "stdout": "artifacts/extend_self_vs_module_function__b__1/stdout.log",
+    "stderr": "artifacts/extend_self_vs_module_function__b__1/stderr.log"
+  }
+}

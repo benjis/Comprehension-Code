@@ -1,0 +1,13 @@
+{
+  "rule_id": "functional_folding_vs_imperative_accumulation",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 5.21,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/functional_folding_vs_imperative_accumulation__a__1/solution.rb",
+    "stdout": "artifacts/functional_folding_vs_imperative_accumulation__a__1/stdout.log",
+    "stderr": "artifacts/functional_folding_vs_imperative_accumulation__a__1/stderr.log"
+  }
+}
