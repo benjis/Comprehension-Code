@@ -8,7 +8,7 @@ module ComprehensionCode
   module Benchmark
     class TrialResult
       attr_reader :rule_id, :option, :trial, :status, :duration_s, :failure_reason,
-                  :solution_path, :stdout, :stderr
+                  :solution_path, :stdout, :stderr, :artifacts
 
       def initialize(attrs)
         @rule_id = attrs.fetch(:rule_id)
@@ -20,6 +20,7 @@ module ComprehensionCode
         @solution_path = attrs[:solution_path]
         @stdout = attrs[:stdout]
         @stderr = attrs[:stderr]
+        @artifacts = attrs[:artifacts]
       end
     end
 
@@ -28,15 +29,26 @@ module ComprehensionCode
         def build(run_id:, target:, mode:, trials:)
           totals = compute_totals(trials)
           rules = compute_rules(trials)
-          flipped_rules = rules.count { |rule| rule[:flipped] }
-          flip_rate = rules.empty? ? 0.0 : (flipped_rules.to_f / rules.size).round(4)
-          new(
-            run_id: run_id, target: target, mode: mode, evaluated_rules: rules.size,
-            flipped_rules: flipped_rules, flip_rate: flip_rate, totals: totals, rules: rules
-          )
+          new(build_attrs(run_id, target, mode, totals, rules))
         end
 
         private
+
+        def build_attrs(run_id, target, mode, totals, rules)
+          evaluated = rules.reject { |rule| rule[:pending_human] }
+          flipped = evaluated.count { |rule| rule[:flipped] }
+          {
+            run_id: run_id, target: target, mode: mode, evaluated_rules: evaluated.size,
+            pending_human_rules: rules.size - evaluated.size, flipped_rules: flipped,
+            flip_rate: ratio(flipped, evaluated.size),
+            overall_pass_rate: ratio(totals["pass"], totals["total"] - totals["pending_human"]),
+            totals: totals, rules: rules
+          }
+        end
+
+        def ratio(num, denom)
+          denom.zero? ? 0.0 : (num.to_f / denom).round(4)
+        end
 
         def compute_totals(trials)
           counts = { "total" => trials.size, "pass" => 0, "style_fail" => 0,
@@ -50,14 +62,14 @@ module ComprehensionCode
         end
 
         def summarize_rule(rule_id, rule_trials)
-          rate_a = option_pass_rate(rule_trials, "a")
-          rate_b = option_pass_rate(rule_trials, "b")
-          failures = rule_trials.reject { |t| t.status == "pass" }.map do |t|
+          pending = rule_trials.any? { |t| t.status == "pending_human" }
+          failures = rule_trials.reject { |t| %w[pass pending_human].include?(t.status) }.map do |t|
             { option: t.option, trial: t.trial, status: t.status, reason: t.failure_reason }
           end
           {
-            rule_id: rule_id, option_a_pass_rate: rate_a, option_b_pass_rate: rate_b,
-            flipped: all_passed?(rule_trials, "a") && all_passed?(rule_trials, "b"), failures: failures
+            rule_id: rule_id, option_a_pass_rate: option_pass_rate(rule_trials, "a"),
+            option_b_pass_rate: option_pass_rate(rule_trials, "b"), pending_human: pending,
+            flipped: !pending && all_passed?(rule_trials, "a") && all_passed?(rule_trials, "b"), failures: failures
           }
         end
 
@@ -67,22 +79,25 @@ module ComprehensionCode
         end
 
         def option_pass_rate(rule_trials, option)
-          subset = rule_trials.select { |trial| trial.option == option }
-          return 0.0 if subset.empty?
+          subset = rule_trials.select { |trial| trial.option == option && trial.status != "pending_human" }
+          return nil if subset.empty?
 
           (subset.count { |trial| trial.status == "pass" }.to_f / subset.size).round(4)
         end
       end
 
-      attr_reader :run_id, :target, :mode, :evaluated_rules, :flipped_rules, :flip_rate, :totals, :rules
+      attr_reader :run_id, :target, :mode, :evaluated_rules, :pending_human_rules,
+                  :flipped_rules, :flip_rate, :overall_pass_rate, :totals, :rules
 
       def initialize(attrs)
         @run_id = attrs.fetch(:run_id)
         @target = attrs.fetch(:target)
         @mode = attrs.fetch(:mode)
         @evaluated_rules = attrs.fetch(:evaluated_rules)
+        @pending_human_rules = attrs.fetch(:pending_human_rules, 0)
         @flipped_rules = attrs.fetch(:flipped_rules)
         @flip_rate = attrs.fetch(:flip_rate)
+        @overall_pass_rate = attrs.fetch(:overall_pass_rate, 0.0)
         @totals = attrs.fetch(:totals)
         @rules = attrs.fetch(:rules)
       end
@@ -90,7 +105,8 @@ module ComprehensionCode
       def to_h
         {
           run_id: @run_id, target: @target, mode: @mode, evaluated_rules: @evaluated_rules,
-          flipped_rules: @flipped_rules, flip_rate: @flip_rate, totals: @totals, rules: @rules
+          pending_human_rules: @pending_human_rules, flipped_rules: @flipped_rules,
+          flip_rate: @flip_rate, overall_pass_rate: @overall_pass_rate, totals: @totals, rules: @rules
         }
       end
 
@@ -102,7 +118,7 @@ module ComprehensionCode
 
           - **Target**: `#{@target}`
           - **Mode**: `#{@mode}`
-          - **Evaluated Rules**: #{@evaluated_rules}
+          - **Evaluated Rules**: #{@evaluated_rules} (Pending Human: #{@pending_human_rules})
           - **Flipped Rules**: #{@flipped_rules}/#{@evaluated_rules} (#{flip_pct})
 
           | Rule ID | Option A | Option B | Flipped | Failure Reasons |
@@ -114,10 +130,15 @@ module ComprehensionCode
       private
 
       def format_markdown_row(rule)
-        rate_a = format("%.1f%%", rule[:option_a_pass_rate] * 100)
-        rate_b = format("%.1f%%", rule[:option_b_pass_rate] * 100)
+        rate_a = format_rate(rule[:option_a_pass_rate])
+        rate_b = format_rate(rule[:option_b_pass_rate])
+        flipped_col = rule[:pending_human] ? "pending_human" : rule[:flipped].to_s
         reasons = rule[:failures].map { |f| "#{f[:option]}:#{f[:status]}(#{f[:reason]})" }.join("; ")
-        "| `#{rule[:rule_id]}` | #{rate_a} | #{rate_b} | #{rule[:flipped]} | #{reasons} |"
+        "| `#{rule[:rule_id]}` | #{rate_a} | #{rate_b} | #{flipped_col} | #{reasons} |"
+      end
+
+      def format_rate(rate)
+        rate.nil? ? "pending_human" : format("%.1f%%", rate * 100)
       end
     end
 
@@ -156,12 +177,23 @@ module ComprehensionCode
       end
 
       def save_trial(trial_result)
-        key = "#{trial_result.rule_id}__#{trial_result.option}__#{trial_result.trial}"
+        key = trial_key(trial_result)
         artifacts = archive_artifacts(key, trial_result)
         payload = build_trial_payload(trial_result, artifacts)
         trial_path = File.join(@run_dir, "trials", "#{key}.json")
         atomic_write(trial_path, "#{JSON.pretty_generate(payload)}\n")
         trial_path
+      end
+
+      def update_trial_status(trial_result, status:, failure_reason: nil)
+        updated = TrialResult.new(
+          rule_id: trial_result.rule_id, option: trial_result.option, trial: trial_result.trial,
+          status: status, duration_s: trial_result.duration_s, failure_reason: failure_reason,
+          artifacts: trial_result.artifacts
+        )
+        trial_path = File.join(@run_dir, "trials", "#{trial_key(updated)}.json")
+        atomic_write(trial_path, "#{JSON.pretty_generate(build_trial_payload(updated, updated.artifacts))}\n")
+        updated
       end
 
       def write_reports(run_summary)
@@ -174,12 +206,16 @@ module ComprehensionCode
 
       private
 
+      def trial_key(trial_result)
+        "#{trial_result.rule_id}__#{trial_result.option}__#{trial_result.trial}"
+      end
+
       def parse_trial_file(path)
         data = JSON.parse(File.read(path))
         TrialResult.new(
           rule_id: data.fetch("rule_id"), option: data.fetch("option"), trial: data.fetch("trial"),
           status: data.fetch("status"), duration_s: data.fetch("duration_s"),
-          failure_reason: data["failure_reason"]
+          failure_reason: data["failure_reason"], artifacts: data["artifacts"]
         )
       end
 

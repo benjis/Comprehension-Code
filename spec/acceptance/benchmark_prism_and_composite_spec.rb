@@ -160,18 +160,9 @@ RSpec.describe "comprehension-code benchmark run (Prism AST & Composite Grader)"
     end
   end
 
-  it "fails fast with non-zero exit code on human-graded or unregistered prism rules" do
+  it "fails fast with non-zero exit code on unregistered prism rules" do
     Dir.mktmpdir do |tmp|
       targets = write_targets_yml(tmp, { "stub" => { "command" => "true" } })
-
-      code1, _out, err1 = run_cli([
-                                    "benchmark", "run",
-                                    "--target", "stub",
-                                    "--rule", "fail_fast_contracts_vs_defensive_guards",
-                                    "--targets-config", targets
-                                  ])
-      expect(code1).not_to eq(0)
-      expect(err1).to include("human")
 
       code2, _out, err2 = run_cli([
                                     "benchmark", "run",

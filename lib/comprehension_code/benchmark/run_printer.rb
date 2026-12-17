@@ -25,15 +25,20 @@ module ComprehensionCode
       end
 
       def print_summary(summary:, run_dir:, report_path:)
-        flip_pct = format("%.1f%%", summary.flip_rate * 100)
         @output.puts("\nBenchmark Summary (#{summary.run_id})\n  Target:    #{summary.target} (#{summary.mode})")
-        @output.puts("  Rules:     #{summary.evaluated_rules} evaluated | " \
-                     "Flipped: #{summary.flipped_rules}/#{summary.evaluated_rules} (#{flip_pct})")
+        @output.puts("  Rules:     #{rules_summary_line(summary)}")
         @output.puts("  Trials:    #{format_totals(summary.totals)}")
         @output.puts("  Artifacts: #{run_dir}/\n  Report:    #{report_path}")
       end
 
       private
+
+      def rules_summary_line(summary)
+        flip_pct = format("%.1f%%", summary.flip_rate * 100)
+        pending = summary.pending_human_rules.positive? ? " | Pending Human: #{summary.pending_human_rules}" : ""
+        "#{summary.evaluated_rules} evaluated | " \
+          "Flipped: #{summary.flipped_rules}/#{summary.evaluated_rules} (#{flip_pct})#{pending}"
+      end
 
       def trial_label(result, trials_per_option)
         return "option #{result.option}" if trials_per_option <= 1
@@ -42,8 +47,10 @@ module ComprehensionCode
       end
 
       def format_totals(totals)
-        "#{totals['total']} total (pass: #{totals['pass']}, style_fail: #{totals['style_fail']}, " \
-          "functional_fail: #{totals['functional_fail']}, agent_error: #{totals['agent_error']})"
+        base = "#{totals['total']} total (pass: #{totals['pass']}, style_fail: #{totals['style_fail']}, " \
+               "functional_fail: #{totals['functional_fail']}, agent_error: #{totals['agent_error']}"
+        pending = totals.fetch("pending_human", 0)
+        pending.positive? ? "#{base}, pending_human: #{pending})" : "#{base})"
       end
     end
   end

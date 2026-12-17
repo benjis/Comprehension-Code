@@ -12,13 +12,16 @@ module ComprehensionCode
 
       def validate_supported!(probe)
         %w[a b].each do |opt_key|
-          probe_opt = probe.option(opt_key)
-          validate_option_supported!(probe.rule_id, opt_key, probe_opt)
+          validate_option_supported!(probe.rule_id, opt_key, probe.option(opt_key))
         end
         probe
       end
 
       def call(solution_path:, rule_id:, option:, probe_option:, rule_option:)
+        if probe_option.grader == "human"
+          return GradeResult.new(status: "pending_human", offenses_count: 0, failure_reason: nil)
+        end
+
         if probe_option.grader == "prism"
           return @prism_grader.call(solution_path: solution_path, rule_id: rule_id, option: option)
         end
@@ -30,7 +33,7 @@ module ComprehensionCode
 
       def validate_option_supported!(rule_id, opt_key, probe_opt)
         grader_type = probe_opt&.grader
-        return if grader_type == "rubocop"
+        return if %w[rubocop human].include?(grader_type)
         return if grader_type == "prism" && @registry.registered?(rule_id, opt_key)
 
         raise CommandError, "Unsupported grader '#{grader_type}' for rule '#{rule_id}' (option #{opt_key})"

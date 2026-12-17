@@ -18,16 +18,16 @@ RSpec.describe ComprehensionCode::Benchmark::ComplianceGrader do
     )
   end
 
-  it "validates supported rubocop, prism, and composite probes and rejects human or unregistered prism probes" do
+  it "validates supported rubocop, prism, composite, and human probes and rejects unregistered prism probes" do
     expect { grader.validate_supported!(build_probe("stabby_lambda_vs_lambda_keyword", "rubocop", "rubocop")) }
       .not_to raise_error
     expect { grader.validate_supported!(build_probe("separate_select_map_vs_filter_map", "prism", "prism")) }
       .not_to raise_error
     expect { grader.validate_supported!(build_probe("ternary_vs_if_else_expression", "rubocop", "prism")) }
       .not_to raise_error
-
     expect { grader.validate_supported!(build_probe("r_human", "human", "human")) }
-      .to raise_error(ComprehensionCode::CommandError, /human/)
+      .not_to raise_error
+
     expect { grader.validate_supported!(build_probe("unregistered_rule", "rubocop", "prism")) }
       .to raise_error(ComprehensionCode::CommandError, /prism/)
   end

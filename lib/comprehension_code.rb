@@ -37,6 +37,7 @@ require_relative "comprehension_code/benchmark/run_printer"
 require_relative "comprehension_code/benchmark/trial_executor"
 require_relative "comprehension_code/benchmark/run_planner"
 require_relative "comprehension_code/benchmark/run_command"
+require_relative "comprehension_code/benchmark/review_command"
 require_relative "comprehension_code/benchmark/cli"
 require_relative "comprehension_code/cli"
 

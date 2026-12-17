@@ -27,6 +27,17 @@ module ComprehensionCode
       end
       map "run" => :execute_run
 
+      desc "review RUN_ID", "Interactively review pending_human trials for a benchmark run"
+      option :runs_dir, type: :string, default: RunCommand::DEFAULT_RUNS_DIR, desc: "Directory for benchmark runs"
+      option :probes_catalog, type: :string, default: RunCommand::DEFAULT_PROBES_PATH, desc: "Path to probes YAML"
+      def review(run_id)
+        ReviewCommand.new(
+          run_id: run_id,
+          runs_dir: options[:runs_dir],
+          probes_path: options[:probes_catalog]
+        ).call
+      end
+
       private
 
       def run_command_options
