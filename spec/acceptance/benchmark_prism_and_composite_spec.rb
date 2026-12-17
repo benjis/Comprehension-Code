@@ -163,11 +163,29 @@ RSpec.describe "comprehension-code benchmark run (Prism AST & Composite Grader)"
   it "fails fast with non-zero exit code on unregistered prism rules" do
     Dir.mktmpdir do |tmp|
       targets = write_targets_yml(tmp, { "stub" => { "command" => "true" } })
+      unreg_probes = File.join(tmp, "unreg_probes.yml")
+      File.write(unreg_probes, YAML.dump(
+                                 {
+                                   "version" => 1, "language" => "ruby",
+                                   "probes" => [
+                                     {
+                                       "rule_id" => "stabby_lambda_vs_lambda_keyword",
+                                       "category" => "functional_and_block_idioms",
+                                       "prompt" => "p",
+                                       "options" => {
+                                         "a" => { "grader" => "rubocop", "check" => "" },
+                                         "b" => { "grader" => "prism", "check" => "" }
+                                       }
+                                     }
+                                   ]
+                                 }
+                               ))
 
       code2, _out, err2 = run_cli([
                                     "benchmark", "run",
                                     "--target", "stub",
-                                    "--rule", "guard_clauses_vs_nested_conditionals",
+                                    "--rule", "stabby_lambda_vs_lambda_keyword",
+                                    "--probes-catalog", unreg_probes,
                                     "--targets-config", targets
                                   ])
       expect(code2).not_to eq(0)

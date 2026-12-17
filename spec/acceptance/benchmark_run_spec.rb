@@ -288,9 +288,28 @@ RSpec.describe "comprehension-code benchmark run (Single-Probe Tracer Bullet)" d
       expect(code3).not_to eq(0)
       expect(err3).to include("timeout")
 
+      unreg_probes = File.join(tmp, "unreg_probes.yml")
+      File.write(unreg_probes, YAML.dump(
+                                 {
+                                   "version" => 1, "language" => "ruby",
+                                   "probes" => [
+                                     {
+                                       "rule_id" => "stabby_lambda_vs_lambda_keyword",
+                                       "category" => "functional_and_block_idioms",
+                                       "prompt" => "p",
+                                       "options" => {
+                                         "a" => { "grader" => "rubocop", "check" => "" },
+                                         "b" => { "grader" => "prism", "check" => "" }
+                                       }
+                                     }
+                                   ]
+                                 }
+                               ))
+
       code4, _out, err4 = run_cli([
                                     "benchmark", "run", "--target", "stub",
-                                    "--rule", "guard_clauses_vs_nested_conditionals",
+                                    "--rule", "stabby_lambda_vs_lambda_keyword",
+                                    "--probes-catalog", unreg_probes,
                                     "--targets-config", targets_path
                                   ])
       expect(code4).not_to eq(0)

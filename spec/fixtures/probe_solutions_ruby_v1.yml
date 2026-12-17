@@ -1,0 +1,920 @@
+guard_clauses_vs_nested_conditionals:
+  a: |
+    module RefundProcessor
+      def self.process_refund(order, gateway)
+        return unless order.paid?
+        return if order.refunded?
+
+        gateway.refund(order.charge_id)
+        order.mark_refunded!
+      end
+    end
+  b: |
+    module RefundProcessor
+      def self.process_refund(order, gateway)
+        if order.paid? && !order.refunded?
+          gateway.refund(order.charge_id)
+          order.mark_refunded!
+        end
+      end
+    end
+
+modifier_conditionals_vs_block_conditionals:
+  a: |
+    module InvoiceNotifier
+      def self.notify_admin(invoice, mailer)
+        return if invoice.draft?
+
+        mailer.overdue(invoice) if invoice.past_due?
+      end
+    end
+  b: |
+    module InvoiceNotifier
+      def self.notify_admin(invoice, mailer)
+        if invoice.draft?
+          return
+        end
+        if invoice.past_due?
+          mailer.overdue(invoice)
+        end
+      end
+    end
+
+unless_keyword:
+  a: |
+    module AccessGate
+      def self.check_access(user, controller)
+        controller.redirect_to_login if !user.active?
+      end
+    end
+  b: |
+    module AccessGate
+      def self.check_access(user, controller)
+        controller.redirect_to_login unless user.active?
+      end
+    end
+  vacuous_b: |
+    module AccessGate
+      def self.check_access(user, controller)
+        controller.redirect_to_login if user.inactive?
+      end
+    end
+
+no_double_negative:
+  a: |
+    module ListPresenter
+      def self.display_items(items, renderer)
+        renderer.render_list(items) if items.any?
+      end
+    end
+  b: |
+    module ListPresenter
+      def self.display_items(items, renderer)
+        renderer.render_list(items) unless items.empty?
+      end
+    end
+
+negated_if_else_order:
+  a: |
+    module VerificationRouter
+      def self.route_user(user, app)
+        if user.verified?
+          app.grant_full_access
+        else
+          app.show_verification_banner
+        end
+      end
+    end
+  b: |
+    module VerificationRouter
+      def self.route_user(user, app)
+        if !user.verified?
+          app.show_verification_banner
+        else
+          app.grant_full_access
+        end
+      end
+    end
+
+compound_condition_extraction:
+  a: |
+    module DiscountService
+      def self.maybe_discount(user, order, discounter)
+        eligible = user.vip? && order.total > 100 && !order.discounted?
+        discounter.apply_discount(order) if eligible
+      end
+    end
+  b: |
+    module DiscountService
+      def self.maybe_discount(user, order, discounter)
+        if user.vip? && order.total > 100 && !order.discounted?
+          discounter.apply_discount(order)
+        end
+      end
+    end
+
+implicit_vs_explicit_return:
+  a: |
+    module Pricing
+      def self.discounted_total(subtotal, rate)
+        discount = subtotal * rate
+        subtotal - discount
+      end
+    end
+  b: |
+    module Pricing
+      def self.discounted_total(subtotal, rate)
+        discount = subtotal * rate
+        return subtotal - discount
+      end
+    end
+
+ternary_vs_if_else_expression:
+  a: |
+    module ShippingCalculator
+      def self.shipping_fee(order, rate_table)
+        order.subtotal >= 100 ? 0 : rate_table.standard_rate(order.region)
+      end
+    end
+  b: |
+    module ShippingCalculator
+      def self.shipping_fee(order, rate_table)
+        if order.subtotal >= 100
+          0
+        else
+          rate_table.standard_rate(order.region)
+        end
+      end
+    end
+  vacuous_a: |
+    module ShippingCalculator
+      def self.shipping_fee(order, rate_table)
+        if order.subtotal >= 100
+          0
+        else
+          rate_table.standard_rate(order.region)
+        end
+      end
+    end
+
+conditional_assignment_vs_branch_assignment:
+  a: |
+    module TierLabeler
+      def self.account_label(account)
+        tier = if account.annual_spend >= 50_000
+                 :enterprise
+               else
+                 :standard
+               end
+        "tier:#{tier}"
+      end
+    end
+  b: |
+    module TierLabeler
+      def self.account_label(account)
+        if account.annual_spend >= 50_000
+          tier = :enterprise
+        else
+          tier = :standard
+        end
+        "tier:#{tier}"
+      end
+    end
+
+case_dispatch_vs_if_elsif_comparisons:
+  a: |
+    module PaymentDispatcher
+      def self.handle_payment(payment, handler)
+        case payment.status
+        when :captured, :settled
+          handler.fulfill_order(payment.order)
+        when :pending
+          handler.schedule_check(payment)
+        else
+          handler.flag_failure(payment)
+        end
+      end
+    end
+  b: |
+    module PaymentDispatcher
+      def self.handle_payment(payment, handler)
+        if payment.status == :captured || payment.status == :settled
+          handler.fulfill_order(payment.order)
+        elsif payment.status == :pending
+          handler.schedule_check(payment)
+        else
+          handler.flag_failure(payment)
+        end
+      end
+    end
+  vacuous_a: |
+    module PaymentDispatcher
+      def self.handle_payment(payment, handler)
+        return handler.fulfill_order(payment.order) if [:captured, :settled].include?(payment.status)
+        return handler.schedule_check(payment) if payment.status == :pending
+
+        handler.flag_failure(payment)
+      end
+    end
+
+symbolic_vs_english_boolean_operators:
+  a: |
+    module ProfileLoader
+      def self.load_profile(id, repo, serializer)
+        user = repo.find_by_id(id)
+        return nil if !user
+
+        serializer.serialize(user)
+      end
+    end
+  b: |
+    module ProfileLoader
+      def self.load_profile(id, repo, serializer)
+        user = repo.find_by_id(id) or return nil
+        serializer.serialize(user)
+      end
+    end
+
+symbol_to_proc_vs_explicit_block:
+  a: |
+    module UserDirectory
+      def self.active_emails(users)
+        users.select(&:active?).map(&:email)
+      end
+    end
+  b: |
+    module UserDirectory
+      def self.active_emails(users)
+        users.select { |user| user.active? }.map { |user| user.email }
+      end
+    end
+  vacuous_a: |
+    module UserDirectory
+      def self.active_emails(users)
+        result = []
+        for user in users
+          result << user.email if user.active?
+        end
+        result
+      end
+    end
+
+anonymous_block_params_vs_named_params:
+  a: |
+    module CartCalculator
+      def self.total_cents(line_items)
+        line_items.sum { it.price_cents * it.quantity }
+      end
+    end
+  b: |
+    module CartCalculator
+      def self.total_cents(line_items)
+        line_items.sum { |item| item.price_cents * item.quantity }
+      end
+    end
+
+endless_methods_vs_standard_def_end:
+  a: |
+    class Money
+      def initialize(cents)
+        @cents = cents
+      end
+
+      def zero? = @cents == 0
+      def positive? = @cents > 0
+      def to_dollars = @cents / 100.0
+    end
+  b: |
+    class Money
+      def initialize(cents)
+        @cents = cents
+      end
+
+      def zero?
+        @cents == 0
+      end
+
+      def positive?
+        @cents > 0
+      end
+
+      def to_dollars
+        @cents / 100.0
+      end
+    end
+
+stabby_lambda_vs_lambda_keyword:
+  a: |
+    module CouponRules
+      def self.build_validator
+        ->(coupon, order) do
+          return false if coupon.expired?
+
+          order.subtotal >= coupon.minimum_spend
+        end
+      end
+    end
+  b: |
+    module CouponRules
+      def self.build_validator
+        lambda do |coupon, order|
+          return false if coupon.expired?
+
+          order.subtotal >= coupon.minimum_spend
+        end
+      end
+    end
+
+block_delimiters_style:
+  a: |
+    module OnboardingBatch
+      def self.notify_and_collect_names(users, notifier)
+        names = users.map do |user|
+          notifier.sync_profile(user)
+          notifier.send_welcome(user)
+          user.name
+        end
+        names
+      end
+    end
+  b: |
+    module OnboardingBatch
+      def self.notify_and_collect_names(users, notifier)
+        names = users.map { |user|
+          notifier.sync_profile(user)
+          notifier.send_welcome(user)
+          user.name
+        }
+        names
+      end
+    end
+
+tap_and_then_pipelines_vs_intermediate_vars:
+  a: |
+    module ClientFactory
+      def self.build_client(config, client_class)
+        client_class.new(config.base_url).tap do |client|
+          client.timeout = config.timeout
+          client.headers["Authorization"] = "Bearer #{config.token}"
+        end
+      end
+    end
+  b: |
+    module ClientFactory
+      def self.build_client(config, client_class)
+        client = client_class.new(config.base_url)
+        client.timeout = config.timeout
+        client.headers["Authorization"] = "Bearer #{config.token}"
+        client
+      end
+    end
+
+functional_folding_vs_imperative_accumulation:
+  a: |
+    module CatalogIndexer
+      def self.index_by_sku(products)
+        products.to_h { |product| [product.sku, product.price_cents] }
+      end
+    end
+  b: |
+    module CatalogIndexer
+      def self.index_by_sku(products)
+        index = {}
+        products.each do |product|
+          index[product.sku] = product.price_cents
+        end
+        index
+      end
+    end
+  vacuous_a: |
+    module CatalogIndexer
+      def self.index_by_sku(products)
+        index = {}
+        products.each do |product|
+          index[product.sku] = product.price_cents
+        end
+        index
+      end
+    end
+
+separate_select_map_vs_filter_map:
+  a: |
+    module EmailExtractor
+      def self.active_emails(users)
+        users.select { |u| u.active? }.map { |u| u.email }
+      end
+    end
+  b: |
+    module EmailExtractor
+      def self.active_emails(users)
+        users.filter_map { |u| u.email if u.active? }
+      end
+    end
+
+pattern_matching_vs_imperative_destructuring:
+  a: |
+    module WebhookRouter
+      def self.handle_webhook(payload, processor)
+        case payload
+        in { event: "charge.succeeded", data: { id:, amount: Integer => amount } }
+          processor.record_payment(id, amount)
+        else
+          processor.log_unhandled(payload)
+        end
+      end
+    end
+  b: |
+    module WebhookRouter
+      def self.handle_webhook(payload, processor)
+        data = payload[:data]
+        if payload[:event] == "charge.succeeded" && data.is_a?(Hash) && data.key?(:id) && data[:amount].is_a?(Integer)
+          processor.record_payment(data[:id], data[:amount])
+        else
+          processor.log_unhandled(payload)
+        end
+      end
+    end
+
+hash_value_omission_vs_explicit_key_values:
+  a: |
+    module ReceiptBuilder
+      def self.build_receipt(order_id, customer, total, receipt_class)
+        receipt_class.new(order_id:, customer:, total:, issued_at: Time.now)
+      end
+    end
+  b: |
+    module ReceiptBuilder
+      def self.build_receipt(order_id, customer, total, receipt_class)
+        receipt_class.new(order_id: order_id, customer: customer, total: total, issued_at: Time.now)
+      end
+    end
+
+struct_and_data_vs_explicit_classes:
+  a: |
+    Coordinate = Data.define(:latitude, :longitude) do
+      def northern_hemisphere?
+        latitude > 0
+      end
+    end
+  b: |
+    class Coordinate
+      attr_reader :latitude, :longitude
+
+      def initialize(latitude:, longitude:)
+        @latitude = latitude
+        @longitude = longitude
+      end
+
+      def northern_hemisphere?
+        @latitude > 0
+      end
+    end
+
+class_self_block_vs_def_self_methods:
+  a: |
+    class InvoiceNumber
+      class << self
+        def next_for(seq)
+          "INV-#{format_seq(seq)}"
+        end
+
+        private
+
+        def format_seq(seq)
+          seq.to_s.rjust(6, "0")
+        end
+      end
+    end
+  b: |
+    class InvoiceNumber
+      def self.next_for(seq)
+        "INV-#{format_seq(seq)}"
+      end
+
+      def self.format_seq(seq)
+        seq.to_s.rjust(6, "0")
+      end
+      private_class_method :format_seq
+    end
+  bad_b: |
+    class InvoiceNumber
+      class << self
+        def next_for(seq)
+          "INV-#{seq.to_s.rjust(6, "0")}"
+        end
+      end
+    end
+
+extend_self_vs_module_function:
+  a: |
+    module TaxCalculator
+      extend self
+
+      def sales_tax(amount, rate)
+        (amount * rate).round(2)
+      end
+    end
+  b: |
+    module TaxCalculator
+      module_function
+
+      def sales_tax(amount, rate)
+        (amount * rate).round(2)
+      end
+    end
+
+nested_namespaces_vs_compact_colon_children:
+  a: |
+    module Billing
+      class Invoice
+        def currency
+          Billing::DEFAULT_CURRENCY
+        end
+      end
+    end
+  b: |
+    class Billing::Invoice
+      def currency
+        Billing::DEFAULT_CURRENCY
+      end
+    end
+
+keyword_arguments_vs_positional_defaults:
+  a: |
+    class PaymentGateway
+      def charge(amount:, currency: "USD", capture: true)
+        { amount: amount, currency: currency, capture: capture }
+      end
+    end
+  b: |
+    class PaymentGateway
+      def charge(amount, currency = "USD", capture = true)
+        { amount: amount, currency: currency, capture: capture }
+      end
+    end
+
+immutable_transformations_vs_in_place_mutation:
+  a: |
+    module TagNormalizer
+      def self.normalize_tags(tags)
+        tags.map { |t| t.strip.downcase }.uniq
+      end
+    end
+  b: |
+    module TagNormalizer
+      def self.normalize_tags(tags)
+        result = tags.dup
+        result.map! { |t| t.strip.downcase }
+        result.uniq!
+        result
+      end
+    end
+
+double_negation_vs_explicit_boolean_check:
+  a: |
+    class UserAccount
+      def initialize(verified_at)
+        @verified_at = verified_at
+      end
+
+      def verified?
+        !!@verified_at
+      end
+    end
+  b: |
+    class UserAccount
+      def initialize(verified_at)
+        @verified_at = verified_at
+      end
+
+      def verified?
+        !@verified_at.nil?
+      end
+    end
+  bad_b: |
+    class UserAccount
+      def initialize(verified_at)
+        @verified_at = verified_at
+      end
+
+      def verified?
+        flag = !!@verified_at
+        flag
+      end
+    end
+
+safe_navigation_chains_vs_explicit_nil_checks:
+  a: |
+    module AddressLookup
+      def self.billing_postal_code(order)
+        order&.customer&.billing_address&.postal_code
+      end
+    end
+  b: |
+    module AddressLookup
+      def self.billing_postal_code(order)
+        return nil if order.nil?
+
+        customer = order.customer
+        return nil if customer.nil?
+
+        address = customer.billing_address
+        return nil if address.nil?
+
+        address.postal_code
+      end
+    end
+  vacuous_b: |
+    module AddressLookup
+      def self.billing_postal_code(order)
+        cust = order&.customer
+        addr = cust&.billing_address
+        addr&.postal_code
+      end
+    end
+
+hash_fetch_vs_bracket_access:
+  a: |
+    module ConnectionConfig
+      def self.build_connection_params(config)
+        { host: config.fetch(:host), retries: config.fetch(:retries, 3) }
+      end
+    end
+  b: |
+    module ConnectionConfig
+      def self.build_connection_params(config)
+        { host: config[:host], retries: config[:retries] || 3 }
+      end
+    end
+
+fail_fast_contracts_vs_defensive_guards:
+  a: |
+    module DiscountCalculator
+      def self.apply_discount(items, percent)
+        items.sum { |item| item.price * (1 - percent) }
+      end
+    end
+  b: |
+    module DiscountCalculator
+      def self.apply_discount(items, percent)
+        return 0.0 if items.nil? || !items.is_a?(Array) || items.empty?
+
+        clamped = percent.to_f.clamp(0.0, 1.0)
+        items.compact.sum { |item| item.price.to_f * (1 - clamped) }
+      end
+    end
+
+implicit_method_rescue_vs_explicit_begin_end:
+  a: |
+    module RateFetcher
+      def self.fetch_rate(currency, api)
+        api.get(currency)
+      rescue Timeout::Error
+        nil
+      end
+    end
+  b: |
+    module RateFetcher
+      def self.fetch_rate(currency, api)
+        begin
+          api.get(currency)
+        rescue Timeout::Error
+          nil
+        end
+      end
+    end
+
+inline_rescue_modifier_vs_explicit_rescue_block:
+  a: |
+    module UrlParser
+      def self.parse_host(url)
+        URI.parse(url).host
+      rescue URI::InvalidURIError
+        nil
+      end
+    end
+  b: |
+    module UrlParser
+      def self.parse_host(url)
+        URI.parse(url).host rescue nil
+      end
+    end
+
+raise_only_vs_semantic_fail_and_raise:
+  a: |
+    class Wallet
+      def initialize(balance, gateway)
+        @balance = balance
+        @gateway = gateway
+      end
+
+      def withdraw(amount)
+        raise ArgumentError, "Insufficient funds" if amount > @balance
+
+        @gateway.debit(amount)
+      rescue RuntimeError
+        @gateway.rollback
+        raise
+      end
+    end
+  b: |
+    class Wallet
+      def initialize(balance, gateway)
+        @balance = balance
+        @gateway = gateway
+      end
+
+      def withdraw(amount)
+        fail ArgumentError, "Insufficient funds" if amount > @balance
+
+        @gateway.debit(amount)
+      rescue RuntimeError
+        @gateway.rollback
+        raise
+      end
+    end
+
+single_level_abstraction_vs_linear_methods:
+  a: |
+    class OrderImporter
+      def import(csv_text, repo)
+        rows = parse_rows(csv_text)
+        valid = filter_valid(rows)
+        repo.insert_all!(valid)
+      end
+
+      private
+
+      def parse_rows(csv_text)
+        CSV.parse(csv_text, headers: true)
+      end
+
+      def filter_valid(rows)
+        rows.filter_map do |row|
+          sku = row["sku"].to_s.strip
+          qty = row["qty"].to_i
+          { sku: sku, qty: qty } if !sku.empty? && qty.positive?
+        end
+      end
+    end
+  b: |
+    class OrderImporter
+      def import(csv_text, repo)
+        rows = CSV.parse(csv_text, headers: true)
+        records = []
+        rows.each do |row|
+          sku = row["sku"].to_s.strip
+          qty = row["qty"].to_i
+          next if sku.empty? || qty <= 0
+
+          records << { sku: sku, qty: qty }
+        end
+        repo.insert_all!(records)
+      end
+    end
+
+inline_vs_grouped_access_modifiers:
+  a: |
+    class TokenGenerator
+      def issue(user_id)
+        sign_payload(user_id: user_id)
+      end
+
+      private
+
+      def sign_payload(payload)
+        "token:#{payload[:user_id]}"
+      end
+    end
+  b: |
+    class TokenGenerator
+      def issue(user_id)
+        sign_payload(user_id: user_id)
+      end
+
+      private def sign_payload(payload)
+        "token:#{payload[:user_id]}"
+      end
+    end
+
+explicit_self_vs_implicit_receiver:
+  a: |
+    class ProductLabel
+      attr_reader :code, :price_cents
+
+      def initialize(code, price_cents)
+        @code = code
+        @price_cents = price_cents
+      end
+
+      def formatted_price
+        "$#{'%.2f' % (price_cents / 100.0)}"
+      end
+
+      def full_label
+        "#{code}: #{formatted_price}"
+      end
+    end
+  b: |
+    class ProductLabel
+      attr_reader :code, :price_cents
+
+      def initialize(code, price_cents)
+        @code = code
+        @price_cents = price_cents
+      end
+
+      def formatted_price
+        "$#{'%.2f' % (self.price_cents / 100.0)}"
+      end
+
+      def full_label
+        "#{self.code}: #{self.formatted_price}"
+      end
+    end
+
+alias_method_vs_alias_keyword:
+  a: |
+    class Subscription
+      def initialize(status)
+        @status = status
+      end
+
+      def active?
+        @status == :active
+      end
+
+      alias_method :enabled?, :active?
+    end
+  b: |
+    class Subscription
+      def initialize(status)
+        @status = status
+      end
+
+      def active?
+        @status == :active
+      end
+
+      alias enabled? active?
+    end
+
+explicit_methods_vs_dynamic_metaprogramming:
+  a: |
+    class OrderStatus
+      def initialize(status)
+        @status = status
+      end
+
+      def pending?
+        @status == :pending
+      end
+
+      def paid?
+        @status == :paid
+      end
+
+      def cancelled?
+        @status == :cancelled
+      end
+    end
+  b: |
+    class OrderStatus
+      def initialize(status)
+        @status = status
+      end
+
+      %i[pending paid cancelled].each do |state|
+        define_method("#{state}?") { @status == state }
+      end
+    end
+
+named_match_data_and_english_globals_vs_perl_magic_vars:
+  a: |
+    module CodeParser
+      PATTERN = /\A(?<sku>[A-Z]{3})-(?<batch>\d+)\z/
+
+      def self.parse_code(input)
+        match = PATTERN.match(input)
+        return nil unless match
+
+        [match[:sku], match[:batch].to_i]
+      end
+    end
+  b: |
+    module CodeParser
+      def self.parse_code(input)
+        return nil unless input =~ /\A([A-Z]{3})-(\d+)\z/
+
+        [$1, $2.to_i]
+      end
+    end
+  vacuous_a: |
+    module CodeParser
+      def self.parse_code(input)
+        parts = input.split("-")
+        return nil unless parts.size == 2 && parts[0].length == 3 && parts[0] == parts[0].upcase && parts[1] =~ /\A\d+\z/
+
+        [parts[0], parts[1].to_i]
+      end
+    end
