@@ -1,0 +1,84 @@
+{
+  "design": {
+    "slice_id": "04-async-human-verification",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "65fb25f20621515a5281e4d31144c66a73722f8bb11d9eeff4fbedeac9abd93a"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "status": "ready_for_verification",
+  "recorded_at": "2026-12-17T11:36:30+11:00",
+  "changes": [
+    "lib/comprehension_code.rb",
+    "lib/comprehension_code/benchmark/cli.rb",
+    "lib/comprehension_code/benchmark/compliance_grader.rb",
+    "lib/comprehension_code/benchmark/review_command.rb",
+    "lib/comprehension_code/benchmark/run_printer.rb",
+    "lib/comprehension_code/benchmark/run_store.rb",
+    "benchmark/specs/fail_fast_contracts_vs_defensive_guards_spec.rb",
+    "spec/acceptance/benchmark_prism_and_composite_spec.rb",
+    "spec/acceptance/benchmark_review_spec.rb",
+    "spec/unit/benchmark/compliance_grader_spec.rb",
+    "spec/unit/benchmark/review_command_spec.rb"
+  ],
+  "summary": "TDD steps: (1) Wrote executable acceptance tests in spec/acceptance/benchmark_review_spec.rb covering BR-001..BR-006 and observed RED (3 failures). (2) Implemented benchmark/specs/fail_fast_contracts_vs_defensive_guards_spec.rb, enabled grader: human -> pending_human in ComplianceGrader, added denominator hygiene (overall_pass_rate, pending_human_rules, evaluated_rules exclusion, Markdown pending_human rendering) in RunSummary, added artifacts preservation + RunStore#update_trial_status, and implemented ReviewCommand + Benchmark::CLI#review. (3) Updated Ticket 02 acceptance/unit specs that previously treated human as unsupported. (4) Added 1-to-1 unit spec spec/unit/benchmark/review_command_spec.rb. Unit Testing Assessment: ReviewCommand and all modified behavioral classes have dedicated public-interface unit specs under spec/unit/benchmark/; 49/49 acceptance+unit specs pass and 90/90 files pass RuboCop with 0 offenses.",
+  "structural_decisions": [],
+  "source": {
+    "kind": "git_commit",
+    "commit": "87178fc9ecbca882eb3ddacd46bf55cb109c1509",
+    "scope": [
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "test_runs": [
+    {
+      "command": "bundle exec rspec spec/acceptance/benchmark_run_spec.rb spec/acceptance/benchmark_prism_and_composite_spec.rb spec/acceptance/benchmark_resilience_and_rubocop_spec.rb spec/acceptance/benchmark_review_spec.rb spec/unit/benchmark/",
+      "exit_code": 0,
+      "execution_sha256": "10ab8ab3efc8f55acc7db410aec6b504f0de99f9bc72e42336174adbb6e7414f",
+      "output_sha256": "3f5561bdc71b6a9c825d478fb97844b68f307d13f2032c63134aa6c4a79ed345",
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0,
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-001.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "87178fc9ecbca882eb3ddacd46bf55cb109c1509",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      }
+    },
+    {
+      "command": "bundle exec rubocop",
+      "exit_code": 0,
+      "execution_sha256": "10ab8ab3efc8f55acc7db410aec6b504f0de99f9bc72e42336174adbb6e7414f",
+      "output_sha256": "1395b0d4997aca343a8b7ec5ed2bc7984551586a878bc57be51850b86a7c104f",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-002.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "87178fc9ecbca882eb3ddacd46bf55cb109c1509",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      }
+    }
+  ]
+}

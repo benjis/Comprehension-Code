@@ -1,0 +1,61 @@
+{
+  "design": {
+    "slice_id": "04-async-human-verification",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "65fb25f20621515a5281e4d31144c66a73722f8bb11d9eeff4fbedeac9abd93a"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "intents_recorded_at": "2026-12-17T11:33:30+11:00",
+  "prepared_at": "2026-12-17T11:33:30+11:00",
+  "cases": [
+    {
+      "id": "AT-001",
+      "requirement_ids": [
+        "BR-001",
+        "BR-002",
+        "BR-003",
+        "BR-004",
+        "BR-006"
+      ],
+      "intent": "批处理运行 fail_fast_contracts_vs_defensive_guards 时无阻塞记为 pending_human 且排除在 Pass Rate / Flip Rate 分母外；通过 benchmark review 展示 check 与 solution.rb，支持中途 q 退出保留已录决策、完整保留 artifacts 并在全部评审后更新 summary.json 与 report.md。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_review_spec.rb",
+          "case": "records passing human-graded trials as pending_human (excluding from denominators) and resolves via review"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-002",
+      "requirement_ids": [
+        "BR-001",
+        "BR-006"
+      ],
+      "intent": "当 grader: human 的 Trial 未通过静态 RSpec Functional Gate 时，直接记为 functional_fail 而非 pending_human。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_review_spec.rb",
+          "case": "records functional_fail (never pending_human) when a human-graded trial fails the Functional Gate"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-003",
+      "requirement_ids": [
+        "BR-005"
+      ],
+      "intent": "benchmark review 传入未知 run_id 时快速失败输出清晰错误并返回非 0 退出码。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_review_spec.rb",
+          "case": "exits non-zero with clear error when benchmark review is given an unknown run_id"
+        }
+      ],
+      "gap": null
+    }
+  ]
+}

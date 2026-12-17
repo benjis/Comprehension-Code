@@ -1,0 +1,42 @@
+{
+  "design": {
+    "slice_id": "04-async-human-verification",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "65fb25f20621515a5281e4d31144c66a73722f8bb11d9eeff4fbedeac9abd93a"
+  },
+  "approval": "versions/v1/decision.json",
+  "recorded_at": "2026-12-17T11:32:40+11:00",
+  "requirements": [
+    {
+      "id": "BR-001",
+      "description": "`ComplianceGrader` 放行并支持 `grader: human`：在 `benchmark run` 中，通过 Functional Gate 的 `grader: human` Trial 零阻塞直接记为 `pending_human` 并归档 `solution.rb`；未通过 Functional Gate 时直接记为 `functional_fail`（绝不记为 `pending_human`）。",
+      "design_location": "Rules & Edge Cases — 功能门控优先"
+    },
+    {
+      "id": "BR-002",
+      "description": "`RunSummary` 保证分母洁净：未评审的 `pending_human` Trial 单独统计（`totals.pending_human`、`pending_human_rules`、规则行 `pending_human: true`），并排除在 `overall_pass_rate`、`evaluated_rules` 与 `flip_rate` 分母之外；`report.md` 清晰展示待评审项。",
+      "design_location": "Rules & Edge Cases — 分母洁净（Denominator Hygiene）"
+    },
+    {
+      "id": "BR-003",
+      "description": "提供 `comprehension-code benchmark review <run_id>` 交互命令（`ReviewCommand`），逐条展示每个 `pending_human` Trial 的 `rule_id`、option、`check` 评审标准与归档 `solution.rb` 内容，接受 `p`（pass）、`f`（style_fail）、`s`（skip）、`q`（quit）（忽略大小写与空白，非法输入提示重输）。",
+      "design_location": "Usage — 交互式人工评审（benchmark review <run_id>）"
+    },
+    {
+      "id": "BR-004",
+      "description": "`RunStore#update_trial_status` 原子更新 Trial JSON 的 `status` 与 `failure_reason` 并完整保留原有 `artifacts` 归档路径；`ReviewCommand` 在决策录入或中途 `q`/EOF 退出后保留已录入决策、重新生成 `summary.json` 与 `report.md`（已解决项计入 Pass Rate 与 Flip Rate）并以退出码 0 结束；无待评审项时直接提示并退出 0。",
+      "design_location": "Rules & Edge Cases — 中途退出安全"
+    },
+    {
+      "id": "BR-005",
+      "description": "`comprehension-code benchmark review <run_id>` 传入未知或缺少 `run.json` 的 `run_id` 时快速失败，输出清晰错误信息并以非 0 退出码结束。",
+      "design_location": "Usage — 未知 run_id：立即报错退出非 0"
+    },
+    {
+      "id": "BR-006",
+      "description": "提供 `benchmark/specs/fail_fast_contracts_vs_defensive_guards_spec.rb` 静态 RSpec Functional Gate 规格文件用于端到端验证 `grader: human` 与 `benchmark review` 流程。",
+      "design_location": "Goal & Scope — 本切片提供 1 个 grader: human Probe 的静态 spec"
+    }
+  ]
+}

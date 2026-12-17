@@ -1,0 +1,22 @@
+{
+  "command": "bundle exec rspec spec/acceptance/benchmark_run_spec.rb spec/acceptance/benchmark_prism_and_composite_spec.rb spec/acceptance/benchmark_resilience_and_rubocop_spec.rb spec/acceptance/benchmark_review_spec.rb spec/unit/benchmark/",
+  "exit_code": 0,
+  "execution_sha256": "10ab8ab3efc8f55acc7db410aec6b504f0de99f9bc72e42336174adbb6e7414f",
+  "output_sha256": "3f5561bdc71b6a9c825d478fb97844b68f307d13f2032c63134aa6c4a79ed345",
+  "passed": 49,
+  "failed": 0,
+  "skipped": 0,
+  "id": "RUN-001",
+  "cwd": ".",
+  "output": "versions/v1/implementation/1/run-001.log",
+  "implementation": "versions/v1/implementation/1.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "87178fc9ecbca882eb3ddacd46bf55cb109c1509",
+    "scope": [
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "design": {
+    "slice_id": "04-async-human-verification",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "65fb25f20621515a5281e4d31144c66a73722f8bb11d9eeff4fbedeac9abd93a"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/1.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "87178fc9ecbca882eb3ddacd46bf55cb109c1509",
+    "scope": [
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "verifier": "independent-verifier-subagent-2b1e4320-3610-481d-b888-7616b29569d9",
+  "recorded_at": "2026-12-17T00:39:30Z",
+  "environment": "macOS (arm64-darwin25), Ruby 3.4.13 (RVM gemset comprehension-code), RSpec 3.13.7, RuboCop 1.93.0",
+  "design_review": "已直接对照经批准的原始设计文档 versions/v1/v1.md（含所有可见章节与折叠的 Agent Guardrails 块）完成核对：v1.md 的 SHA-256 哈希与 decision.json 一致，候选提交 87178fc9ecbca882eb3ddacd46bf55cb109c1509 与当前 HEAD 严格匹配且验证前后未发生漂移。BR-001 至 BR-006 完整覆盖了设计中所有核心不变量、边界条件与 schema 扩展，未发现未授权的越界特性（未引入 LLM-as-a-Judge，仅新增 1 个 grader: human 静态 spec）。测试义务检查通过：验收测试（spec/acceptance/benchmark_review_spec.rb 覆盖 AT-001..AT-003，以及回归更新的 benchmark_prism_and_composite_spec.rb）与单元测试（spec/unit/benchmark/）目录清晰分离；新增核心类 ReviewCommand 具备 1-to-1 公开接口单元测试 review_command_spec.rb，修改的既有类（ComplianceGrader、RunStore/RunSummary、RunPrinter）均有对应单元测试且无 private 方法耦合（未使用 send）；实现记录包含完整的 TDD RED/GREEN 摘要；ReviewCommand 构造注入 input/output 与设计中局部实现约定完全一致。",
+  "test_runs": [
+    {
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/run-001.log",
+      "command": "bundle exec rspec spec/acceptance/benchmark_run_spec.rb spec/acceptance/benchmark_prism_and_composite_spec.rb spec/acceptance/benchmark_resilience_and_rubocop_spec.rb spec/acceptance/benchmark_review_spec.rb spec/unit/benchmark/",
+      "source": {
+        "kind": "git_commit",
+        "commit": "87178fc9ecbca882eb3ddacd46bf55cb109c1509",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "24d896b902e3326e46e390ce1c83d3f5c16cfa7d26ecbcbd4a3fe4335ca5ea73",
+      "exit_code": 0,
+      "output_sha256": "bf503729e01a6bf06638c3aaa4b919ad56496e49631fb27c33505650fce955a7",
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/run-002.log",
+      "command": "bundle exec rubocop",
+      "source": {
+        "kind": "git_commit",
+        "commit": "87178fc9ecbca882eb3ddacd46bf55cb109c1509",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "814dac89913413865fada34f68330bdfe8021da2dc2c398a69064b70856571b8",
+      "exit_code": 0,
+      "output_sha256": "1395b0d4997aca343a8b7ec5ed2bc7984551586a878bc57be51850b86a7c104f",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHK-001",
+      "description": "核查 ComplianceGrader 放行 grader: human 并返回 pending_human（零阻塞），且 TrialExecutor 先执行 FunctionalGate 门控，失败时直接返回 functional_fail。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/compliance_grader.rb",
+        "line": 20
+      }
+    },
+    {
+      "id": "CHK-002",
+      "description": "核查 RunSummary 分母洁净实现（pending_human_rules、overall_pass_rate、evaluated_rules 与 flip_rate 排除 pending_human、Markdown 展示 pending_human）以及 RunStore#update_trial_status 原子写入并完整保留 artifacts。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/run_store.rb",
+        "line": 37
+      }
+    },
+    {
+      "id": "CHK-003",
+      "description": "核查 ReviewCommand 交互循环（p/f/s/q、大小写与空白规范化、非法输入重试、EOF 等同 q、每条原子落盘、退出重建报告、无待评审项提示退出 0）及 CLI#review 子命令接线。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/review_command.rb",
+        "line": 16
+      }
+    },
+    {
+      "id": "CHK-004",
+      "description": "核查 fail_fast_contracts_vs_defensive_guards 静态 RSpec Functional Gate 文件存在且测试 DiscountCalculator.apply_discount 契约。",
+      "result": "passed",
+      "source_location": {
+        "path": "benchmark/specs/fail_fast_contracts_vs_defensive_guards_spec.rb",
+        "line": 5
+      }
+    }
+  ],
+  "requirements_results": [
+    {
+      "requirement_id": "BR-001",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "ComplianceGrader 放行 human 并零阻塞返回 pending_human；Functional Gate 失败时直接记为 functional_fail（AT-001、AT-002 与 compliance_grader_spec 通过）。"
+    },
+    {
+      "requirement_id": "BR-002",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002"
+      ],
+      "summary": "RunSummary 将 pending_human 单独统计并排除在 overall_pass_rate、evaluated_rules 与 flip_rate 分母外，report.md 与终端摘要清晰展示待评审项（AT-001 通过）。"
+    },
+    {
+      "requirement_id": "BR-003",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-003"
+      ],
+      "summary": "benchmark review <run_id> 与 ReviewCommand 逐条展示 check 标准与归档 solution.rb，支持 p/f/s/q（忽略空白与大小写）及非法输入重输与 EOF 安全退出（AT-001 与 review_command_spec 通过）。"
+    },
+    {
+      "requirement_id": "BR-004",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002",
+        "CHK-003"
+      ],
+      "summary": "RunStore#update_trial_status 原子更新状态并完整保留 artifacts；中途 q/EOF 退出保留已录决策并重建 summary.json/report.md 退出码 0；无待评审项直接提示退出 0（AT-001 与 review_command_spec 通过）。"
+    },
+    {
+      "requirement_id": "BR-005",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-003"
+      ],
+      "summary": "传入未知 run_id 时 RunStore#load_manifest! 抛出 CommandError，CLI 输出清晰错误并以非 0 退出码结束（AT-003 通过）。"
+    },
+    {
+      "requirement_id": "BR-006",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "RUN-002",
+        "CHK-004"
+      ],
+      "summary": "新增 benchmark/specs/fail_fast_contracts_vs_defensive_guards_spec.rb 静态 Functional Gate 规格并通过端到端验收测试与 RuboCop 检查。"
+    }
+  ],
+  "findings": [],
+  "follow_up": [],
+  "result": "conformant"
+}

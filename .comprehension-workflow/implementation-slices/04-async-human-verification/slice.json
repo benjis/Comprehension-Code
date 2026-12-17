@@ -1,0 +1,7 @@
+{
+  "slice_id": "04-async-human-verification",
+  "title": "04: Asynchronous Human Verification (benchmark review)",
+  "goal": "Support unattended batch execution for pure-semantic probes (`grader: human`) by recording Functional Gate passes as `pending_human`, excluding pending items from Pass Rate and Flip Rate denominators, and providing the interactive `comprehension-code benchmark review <run_id>` CLI command to review archived solutions and regenerate reports.",
+  "scope": "ComplianceGrader support for `grader: human` returning `pending_human`, RunSummary denominator hygiene (excluding `pending_human` from overall_pass_rate and evaluated_rules/flip_rate denominators while reporting pending_human count separately), RunStore trial update preserving archived artifact paths, ReviewCommand + Benchmark::CLI `review <run_id>` interactive workflow (`p`/`f`/`s`/`q`), and static Functional Gate spec for `fail_fast_contracts_vs_defensive_guards`.",
+  "created_at": "2026-12-17T11:30:30+11:00"
+}

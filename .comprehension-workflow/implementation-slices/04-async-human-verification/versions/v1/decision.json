@@ -1,0 +1,11 @@
+{
+  "design": {
+    "slice_id": "04-async-human-verification",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "65fb25f20621515a5281e4d31144c66a73722f8bb11d9eeff4fbedeac9abd93a"
+  },
+  "decision": "approve",
+  "human_response": "approve",
+  "recorded_at": "2026-12-17T00:32:18Z"
+}
