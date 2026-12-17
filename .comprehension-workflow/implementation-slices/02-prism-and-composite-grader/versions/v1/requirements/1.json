@@ -1,0 +1,47 @@
+{
+  "design": {
+    "slice_id": "02-prism-and-composite-grader",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "446557c7919e51712fd8cfff3e0e1392bca209cf7e1f91e3fa64d57059364d0c"
+  },
+  "approval": "versions/v1/decision.json",
+  "recorded_at": "2026-12-17T11:05:30+11:00",
+  "requirements": [
+    {
+      "id": "BR-001",
+      "description": "提供基于 Ruby 3.4 标准库 `Prism`（零外部原生 AST 依赖）的 `PrismGrader` 与 `PrismCheckRegistry`，在 `solution.rb` 通过 Functional Gate 后对 `grader: prism` 选项进行确定性 AST 评分；若文件不可读或存在解析错误则返回 `style_fail` 及清晰原因。",
+      "design_location": "Rules & Edge Cases — 零额外原生依赖"
+    },
+    {
+      "id": "BR-002",
+      "description": "提供 `CompositeGrader`，当选项需要组合评分（`grader: rubocop` 且在 `PrismCheckRegistry` 已注册存在性检查）时，先执行隔离 `RubocopGrader`，若 RuboCop 失败则短路直接返回其 `style_fail` 结果；若 RuboCop 0 违规再执行 `PrismGrader` 存在性校验，二者均通过才判定为 `pass`。",
+      "design_location": "Rules & Edge Cases — 组合评分严格双通过"
+    },
+    {
+      "id": "BR-003",
+      "description": "反空洞通过（Anti-Vacuous-Pass）：当 `solution.rb` 通过 Functional Gate 且 RuboCop 报 0 违规、但未在 AST 中使用目标语法结构（例如 `ternary_vs_if_else_expression` Option A 规避 `?:`，或 `symbol_to_proc_vs_explicit_block` Option A 规避 `&:sym`）时，必须拒绝为 `style_fail` 并给出包含 `Vacuous pass rejected` 的明确失败原因。",
+      "design_location": "Rules & Edge Cases — 反空洞通过（Anti-Vacuous-Pass）"
+    },
+    {
+      "id": "BR-004",
+      "description": "提供语言无关的 `ComplianceGrader` 抽象边界（`validate_supported!` 与 `call -> GradeResult`），`RunCommand` 仅依赖 `ComplianceGrader`（支持依赖注入）而不直接耦合 `RubocopGrader` 或 `PrismGrader`；同时回归保持 Ticket 01 双向 RuboCop 规则的正常路由与运行。",
+      "design_location": "Rules & Edge Cases — 语言无关编排边界"
+    },
+    {
+      "id": "BR-005",
+      "description": "`ComplianceGrader#validate_supported!` 在运行前校验阶段拒绝 `grader: human` 及尚未在 `PrismCheckRegistry` 注册的 `prism` 规则，抛出清晰的 `CommandError` 并使 CLI 退出非 0。",
+      "design_location": "Rules & Edge Cases — 在 RunCommand 运行前校验阶段（validate_supported!）快速失败"
+    },
+    {
+      "id": "BR-006",
+      "description": "为 3 个代表性 Probe（`separate_select_map_vs_filter_map`、`ternary_vs_if_else_expression`、`symbol_to_proc_vs_explicit_block`）实现全部 6 项 Prism AST 检查规则与对应静态 RSpec Functional Gate 规格文件，并针对每个选项用已知合格 Option A、已知合格 Option B 与已知不合格/空洞片段完成零假阳性/零假阴性契约验证。",
+      "design_location": "Sketch & Data — 本切片注册的 6 项 Prism AST 检查规则"
+    },
+    {
+      "id": "BR-007",
+      "description": "通过 `comprehension-code benchmark run` 端到端验证纯 Prism Probe（`separate_select_map_vs_filter_map`）的双向 Flip 以及组合 Probe（`ternary_vs_if_else_expression`、`symbol_to_proc_vs_explicit_block`）的 Vacuous Pass 拦截与正常 Flip。",
+      "design_location": "Usage — 正常路径：纯 Prism Probe 端到端运行"
+    }
+  ]
+}

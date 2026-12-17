@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "completed_at": "2026-12-17T11:15:00+11:00",
+  "design": {
+    "slice_id": "02-prism-and-composite-grader",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "446557c7919e51712fd8cfff3e0e1392bca209cf7e1f91e3fa64d57059364d0c"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/1.json",
+  "verification": "versions/v1/verification/1.json"
+}

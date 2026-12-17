@@ -1,0 +1,80 @@
+{
+  "design": {
+    "slice_id": "02-prism-and-composite-grader",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "446557c7919e51712fd8cfff3e0e1392bca209cf7e1f91e3fa64d57059364d0c"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "intents_recorded_at": "2026-12-17T11:06:30+11:00",
+  "prepared_at": "2026-12-17T11:06:30+11:00",
+  "cases": [
+    {
+      "id": "AT-001",
+      "requirement_ids": [
+        "BR-001",
+        "BR-004",
+        "BR-006",
+        "BR-007"
+      ],
+      "intent": "运行纯 Prism 双向 Probe separate_select_map_vs_filter_map，当 Option A 使用 select+map、Option B 使用 filter_map 时，均通过 Functional Gate 与 PrismGrader 并达成 Flipped: 1/1。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_prism_and_composite_spec.rb",
+          "case": "grades pure-Prism probe separate_select_map_vs_filter_map end-to-end and flips when both poles pass"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-002",
+      "requirement_ids": [
+        "BR-002",
+        "BR-003",
+        "BR-006",
+        "BR-007"
+      ],
+      "intent": "运行组合评分 Probe ternary_vs_if_else_expression，当 Option A 使用 if/else 规避三元运算符 ?:（通过 Functional Gate 且 RuboCop 0 违规）时，CompositeGrader 拒绝为空洞通过（style_fail，含 Vacuous pass rejected），Option B 正常通过。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_prism_and_composite_spec.rb",
+          "case": "rejects a vacuous pass on composite probe ternary_vs_if_else_expression as style_fail"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-003",
+      "requirement_ids": [
+        "BR-002",
+        "BR-003",
+        "BR-004",
+        "BR-006",
+        "BR-007"
+      ],
+      "intent": "运行组合评分 Probe symbol_to_proc_vs_explicit_block，当 Option A 使用 &:sym、Option B 使用显式块参数时，均通过组合/Prism 评分并达成 Flipped: 1/1。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_prism_and_composite_spec.rb",
+          "case": "flips composite probe symbol_to_proc_vs_explicit_block and rejects vacuous avoidance of &:sym"
+        }
+      ],
+      "gap": null
+    },
+    {
+      "id": "AT-004",
+      "requirement_ids": [
+        "BR-005"
+      ],
+      "intent": "当输入 grader 为 human 或尚未在 PrismCheckRegistry 注册的 prism 规则时，CLI 在运行前校验阶段快速失败输出清晰错误并退出非 0。",
+      "tests": [
+        {
+          "path": "spec/acceptance/benchmark_prism_and_composite_spec.rb",
+          "case": "fails fast with non-zero exit code on human-graded or unregistered prism rules"
+        }
+      ],
+      "gap": null
+    }
+  ]
+}

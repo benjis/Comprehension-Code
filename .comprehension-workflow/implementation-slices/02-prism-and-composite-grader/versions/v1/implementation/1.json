@@ -1,0 +1,91 @@
+{
+  "design": {
+    "slice_id": "02-prism-and-composite-grader",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "446557c7919e51712fd8cfff3e0e1392bca209cf7e1f91e3fa64d57059364d0c"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "status": "ready_for_verification",
+  "recorded_at": "2026-12-17T11:09:15+11:00",
+  "changes": [
+    "lib/comprehension_code.rb",
+    "lib/comprehension_code/benchmark/run_command.rb",
+    "lib/comprehension_code/benchmark/prism_check_registry.rb",
+    "lib/comprehension_code/benchmark/prism_grader.rb",
+    "lib/comprehension_code/benchmark/composite_grader.rb",
+    "lib/comprehension_code/benchmark/compliance_grader.rb",
+    "benchmark/specs/separate_select_map_vs_filter_map_spec.rb",
+    "benchmark/specs/ternary_vs_if_else_expression_spec.rb",
+    "benchmark/specs/symbol_to_proc_vs_explicit_block_spec.rb",
+    "spec/acceptance/benchmark_run_spec.rb",
+    "spec/acceptance/benchmark_prism_and_composite_spec.rb",
+    "spec/unit/benchmark/prism_check_registry_spec.rb",
+    "spec/unit/benchmark/prism_grader_spec.rb",
+    "spec/unit/benchmark/composite_grader_spec.rb",
+    "spec/unit/benchmark/compliance_grader_spec.rb"
+  ],
+  "summary": "TDD steps: (1) Wrote executable acceptance tests in spec/acceptance/benchmark_prism_and_composite_spec.rb covering BR-001..BR-007 and observed RED (4 failures due to Ticket 01 rubocop-only gate). (2) Implemented 3 static Functional Gate specs (separate_select_map_vs_filter_map, ternary_vs_if_else_expression, symbol_to_proc_vs_explicit_block) and 4 1-to-1 unit specs under spec/unit/benchmark/ covering known-good A, known-good B, and known-bad/vacuous snippets. (3) Implemented PrismNodeCollector + PrismCheckRegistry (stdlib Prism only, zero extra native gems), PrismGrader, CompositeGrader, ComplianceGrader, and decoupled RunCommand to depend solely on ComplianceGrader (with optional `grader:` injection). (4) Updated Ticket 01 benchmark_run_spec.rb assertion for unsupported prism rule error wording and cleaned RuboCop formatting. Unit Testing Assessment: All 4 new behavioral classes (PrismCheckRegistry, PrismGrader, CompositeGrader, ComplianceGrader) have 1-to-1 unit specs exercising only public interfaces; 36/36 acceptance+unit specs pass and 81/81 files pass RuboCop with 0 offenses.",
+  "structural_decisions": [
+    "Added PrismNodeCollector (Prism::Visitor subclass inside prism_check_registry.rb) to centralize AST node collection for calls, ifs, block_args, and block_params.",
+    "ComplianceGrader#validate_supported! returns the validated Probe instance (rather than boolean true) to satisfy RuboCop Naming/PredicateMethod while keeping fail-fast exception semantics."
+  ],
+  "source": {
+    "kind": "git_commit",
+    "commit": "21c05bc847d3df3966ba4549ffa037456874d082",
+    "scope": [
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "test_runs": [
+    {
+      "command": "bundle exec rspec spec/acceptance/benchmark_run_spec.rb spec/acceptance/benchmark_prism_and_composite_spec.rb spec/unit/benchmark/",
+      "exit_code": 0,
+      "execution_sha256": "8acd6114aab8c758e2bf93b2fc77c393864f50eca334b8e7360c64f2e474e13f",
+      "output_sha256": "434e452680216dbe67c274d9bc4430cb9832cc5ae75ba7b14fb67562bbfcf713",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-001.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "21c05bc847d3df3966ba4549ffa037456874d082",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      }
+    },
+    {
+      "command": "bundle exec rubocop",
+      "exit_code": 0,
+      "execution_sha256": "8acd6114aab8c758e2bf93b2fc77c393864f50eca334b8e7360c64f2e474e13f",
+      "output_sha256": "91c380b04dbb4882b366c3ff03de6b166dcd1a58db5552a553a8f787d72eda3c",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output.",
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/implementation/1/run-002.log",
+      "implementation": "versions/v1/implementation/1.json",
+      "source": {
+        "kind": "git_commit",
+        "commit": "21c05bc847d3df3966ba4549ffa037456874d082",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      }
+    }
+  ]
+}

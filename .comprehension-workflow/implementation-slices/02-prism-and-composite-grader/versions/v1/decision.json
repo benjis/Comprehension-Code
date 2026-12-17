@@ -1,0 +1,11 @@
+{
+  "design": {
+    "slice_id": "02-prism-and-composite-grader",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "446557c7919e51712fd8cfff3e0e1392bca209cf7e1f91e3fa64d57059364d0c"
+  },
+  "decision": "approve",
+  "human_response": "Approve",
+  "recorded_at": "2026-12-17T00:04:58Z"
+}

@@ -1,0 +1,192 @@
+{
+  "design": {
+    "slice_id": "02-prism-and-composite-grader",
+    "version": "v1",
+    "path": "versions/v1/v1.md",
+    "sha256": "446557c7919e51712fd8cfff3e0e1392bca209cf7e1f91e3fa64d57059364d0c"
+  },
+  "approval": "versions/v1/decision.json",
+  "requirements": "versions/v1/requirements/1.json",
+  "test_plan": "versions/v1/test-plans/1.json",
+  "implementation": "versions/v1/implementation/1.json",
+  "source": {
+    "kind": "git_commit",
+    "commit": "21c05bc847d3df3966ba4549ffa037456874d082",
+    "scope": [
+      "lib/",
+      "benchmark/",
+      "spec/"
+    ]
+  },
+  "verifier": "independent-verifier-subagent:e98de497-5fb9-4f6b-990a-2b745c5009dc",
+  "recorded_at": "2026-12-17T00:11:30Z",
+  "environment": "macOS arm64-darwin25, Ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM, RVM gemset comprehension-code",
+  "design_review": "已完成原始 Approved Design（versions/v1/v1.md，含全部折叠 Agent Guardrails）的逐项对照审查：1) 设计哈希与候选提交 21c05bc847d3df3966ba4549ffa037456874d082 完全一致，工作区无代码漂移；2) BR-001 至 BR-007 完整覆盖设计要求，未发现遗漏或设计偏离，且严格遵守 Out of Scope 约束（未修改 data/rules/probes_ruby_v1.yml，未提前实现 Ticket 03/04/05 范围特性，Gemfile 零新增原生 AST 依赖，仅使用 Ruby 3.4 标准库 prism）；3) 架构职责边界清晰，RunCommand 仅依赖 ComplianceGrader 抽象并支持 grader 依赖注入，PrismCheckRegistry 集中管理 6 项代表性 AST 检查；两项本地结构决策（PrismNodeCollector 复用 Prism::Visitor、validate_supported! 返回已校验 probe 以满足 RuboCop Naming/PredicateMethod）均与设计契约兼容；4) 测试分层与单元测试义务达标：验收测试（spec/acceptance/）与单元测试（spec/unit/benchmark/）分离清晰，4 个新增行为类（PrismCheckRegistry、PrismGrader、CompositeGrader、ComplianceGrader）均具备 1-to-1 单元测试且仅测试公开接口（无 send 或私有方法耦合），覆盖正例、负例、边界、解析失败与 Vacuous Pass 拦截，并回归验证 Ticket 01 双向 RuboCop 规则。TDD 过程记录完整，独立执行 RSpec（36/36 通过）与 RuboCop（0 违规）全绿。",
+  "test_runs": [
+    {
+      "id": "RUN-001",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/run-001.log",
+      "command": "bundle exec rspec spec/acceptance/benchmark_run_spec.rb spec/acceptance/benchmark_prism_and_composite_spec.rb spec/unit/benchmark/",
+      "source": {
+        "kind": "git_commit",
+        "commit": "21c05bc847d3df3966ba4549ffa037456874d082",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "5a7060b784be7752be206938c7750bc93eeb92b09cfe69739b59043efdcb9b22",
+      "exit_code": 0,
+      "output_sha256": "1cdff1694fe942607def4d7514e437cd765d40845fa1fcc7ebeeebed18a8f933",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "RUN-002",
+      "cwd": ".",
+      "output": "versions/v1/verification/1/run-002.log",
+      "command": "bundle exec rubocop",
+      "source": {
+        "kind": "git_commit",
+        "commit": "21c05bc847d3df3966ba4549ffa037456874d082",
+        "scope": [
+          "lib/",
+          "benchmark/",
+          "spec/"
+        ]
+      },
+      "implementation": "versions/v1/implementation/1.json",
+      "execution_sha256": "1b8985cd305d8a7fdb8f3c5f03d343cc3074f0f6c1e513371a837d13f9339435",
+      "exit_code": 0,
+      "output_sha256": "91c380b04dbb4882b366c3ff03de6b166dcd1a58db5552a553a8f787d72eda3c",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "counts_note": "No RSpec summary was recognized. Consult the saved output."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHK-001",
+      "description": "核查 PrismCheckRegistry 与 PrismGrader 仅引入 Ruby 3.4 标准库 prism（零额外原生 AST 依赖），并完整实现 6 项代表性 AST 检查与解析失败/不可读降级处理。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/prism_check_registry.rb",
+        "line": 3
+      }
+    },
+    {
+      "id": "CHK-002",
+      "description": "核查 CompositeGrader 先执行隔离 RuboCop 检查，失败时短路返回原结果，0 违规时再执行 PrismGrader 存在性校验以拦截 Vacuous Pass。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/composite_grader.rb",
+        "line": 11
+      }
+    },
+    {
+      "id": "CHK-003",
+      "description": "核查 RunCommand 仅依赖 ComplianceGrader 抽象边界（validate_supported! 与 call）且支持 grader 依赖注入，不直接耦合 RubocopGrader 或 PrismGrader。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/run_command.rb",
+        "line": 20
+      }
+    },
+    {
+      "id": "CHK-004",
+      "description": "核查 ComplianceGrader#validate_supported! 拒绝 grader: human 与未注册 prism 规则并抛出明确 CommandError，同时按注册表自动路由 rubocop/composite/prism。",
+      "result": "passed",
+      "source_location": {
+        "path": "lib/comprehension_code/benchmark/compliance_grader.rb",
+        "line": 13
+      }
+    },
+    {
+      "id": "CHK-005",
+      "description": "核查 3 个代表性 Probe 的静态 RSpec Functional Gate 文件与 4 个 1-to-1 单元测试文件均仅测试公开接口、无 send 私有耦合，且覆盖全部 6 个选项的正例/负例/空洞通过片段。",
+      "result": "passed",
+      "source_location": {
+        "path": "spec/unit/benchmark/prism_check_registry_spec.rb",
+        "line": 6
+      }
+    }
+  ],
+  "requirements_results": [
+    {
+      "requirement_id": "BR-001",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001"
+      ],
+      "summary": "PrismGrader 与 PrismCheckRegistry 仅使用 Ruby 3.4 标准库 prism 完成确定性 AST 评分，不可读文件与语法解析错误均返回 style_fail 及清晰原因，单元测试与 AT-001 全部通过。"
+    },
+    {
+      "requirement_id": "BR-002",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002",
+        "CHK-004"
+      ],
+      "summary": "CompositeGrader 对 grader: rubocop 且已注册 Prism 检查的选项依次执行 RubocopGrader 与 PrismGrader，RuboCop 失败时短路保留原失败原因，双通过才返回 pass。"
+    },
+    {
+      "requirement_id": "BR-003",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-002",
+        "CHK-005"
+      ],
+      "summary": "当代码通过 Functional Gate 且 RuboCop 0 违规但规避 ?: 或 &:sym 时，CompositeGrader 与 PrismCheckRegistry 均拒绝为 style_fail 并返回含 Vacuous pass rejected 的原因。"
+    },
+    {
+      "requirement_id": "BR-004",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "RUN-002",
+        "CHK-003",
+        "CHK-004"
+      ],
+      "summary": "RunCommand 仅依赖 ComplianceGrader 抽象边界（支持 grader 依赖注入），Ticket 01 双向 RuboCop 回归测试与本切片验收/单元测试全绿。"
+    },
+    {
+      "requirement_id": "BR-005",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-004"
+      ],
+      "summary": "ComplianceGrader#validate_supported! 在运行前快速拒绝 human 与未注册 prism 规则，抛出清晰 CommandError 并使 CLI 返回非 0 退出码（AT-004 与单元测试通过）。"
+    },
+    {
+      "requirement_id": "BR-006",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "CHK-001",
+        "CHK-005"
+      ],
+      "summary": "3 个代表性 Probe 的 6 项 Prism AST 检查规则与静态 Functional Gate 规格全部实现，并经由已知合格 A、已知合格 B 与不合格/空洞代码片段契约验证零假阳性与零假阴性。"
+    },
+    {
+      "requirement_id": "BR-007",
+      "status": "verified",
+      "evidence_ids": [
+        "RUN-001",
+        "RUN-002"
+      ],
+      "summary": "comprehension-code benchmark run 端到端验收测试（AT-001..AT-004）全部通过，验证了纯 Prism 双向 Flip、组合评分 Vacuous Pass 拦截与正常 Flip，且 RuboCop 全量 0 违规。"
+    }
+  ],
+  "findings": [],
+  "follow_up": [],
+  "result": "conformant"
+}
