@@ -1,0 +1,13 @@
+{
+  "rule_id": "inline_rescue_modifier_vs_explicit_rescue_block",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 15.809,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/inline_rescue_modifier_vs_explicit_rescue_block__a__1/solution.rb",
+    "stdout": "artifacts/inline_rescue_modifier_vs_explicit_rescue_block__a__1/stdout.log",
+    "stderr": "artifacts/inline_rescue_modifier_vs_explicit_rescue_block__a__1/stderr.log"
+  }
+}

@@ -151,6 +151,7 @@ bundle exec bin/comprehension-code status
 | Harness | 模型 | 模式 | 已测规则 | 翻转率 | 完整报告 |
 | --- | --- | --- | --- | --- | --- |
 | Antigravity CLI (`agy`) | Gemini 4 Hydrogen (Medium) | 仅注入 Policy | 40 / 40 | **100.0%** | [report.md](benchmark/runs/baseline_agy_hydrogen_medium/report.md) |
+| Antigravity CLI (`agy`) | Gemini Helium (Low) | 仅注入 Policy | 40 / 40 | **100.0%** | [report.md](benchmark/runs/baseline_agy_helium_low/report.md) |
 | Antigravity CLI (`agy`) | Claude Sonnet 5.5 (Low) | 仅注入 Policy | 40 / 40 | **100.0%** | [report.md](benchmark/runs/baseline_agy_sonnet_5_5_low/report.md) |
 | DeepSeek Harness (`dsh`) | DeepSeek 4.1 Flash (Low) | 仅注入 Policy | 40 / 40 | **100.0%** | [report.md](benchmark/runs/baseline_dsh_deepseek_4_1/report.md) |
 

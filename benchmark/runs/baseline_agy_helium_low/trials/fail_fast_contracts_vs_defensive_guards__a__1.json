@@ -1,0 +1,13 @@
+{
+  "rule_id": "fail_fast_contracts_vs_defensive_guards",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 46.959,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/fail_fast_contracts_vs_defensive_guards__a__1/solution.rb",
+    "stdout": "artifacts/fail_fast_contracts_vs_defensive_guards__a__1/stdout.log",
+    "stderr": "artifacts/fail_fast_contracts_vs_defensive_guards__a__1/stderr.log"
+  }
+}

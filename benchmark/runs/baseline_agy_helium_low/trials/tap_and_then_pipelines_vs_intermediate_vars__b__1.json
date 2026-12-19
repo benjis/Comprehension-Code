@@ -1,0 +1,13 @@
+{
+  "rule_id": "tap_and_then_pipelines_vs_intermediate_vars",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 14.602,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/tap_and_then_pipelines_vs_intermediate_vars__b__1/solution.rb",
+    "stdout": "artifacts/tap_and_then_pipelines_vs_intermediate_vars__b__1/stdout.log",
+    "stderr": "artifacts/tap_and_then_pipelines_vs_intermediate_vars__b__1/stderr.log"
+  }
+}

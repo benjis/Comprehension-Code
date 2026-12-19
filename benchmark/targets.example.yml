@@ -6,6 +6,11 @@ targets:
     env:
       NO_COLOR: "1"
 
+  agy_helium_low:
+    command: 'agy -p "{{instruction}}" --model gemini-helium-low --disable-slash-commands --dangerously-skip-permissions'
+    env:
+      NO_COLOR: "1"
+
   agy_sonnet_5_5_low:
     command: 'agy -p "{{instruction}}" --model claude-sonnet-5-5-low --disable-slash-commands --dangerously-skip-permissions'
     env:

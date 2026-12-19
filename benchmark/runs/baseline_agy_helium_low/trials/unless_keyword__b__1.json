@@ -1,0 +1,13 @@
+{
+  "rule_id": "unless_keyword",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 12.701,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/unless_keyword__b__1/solution.rb",
+    "stdout": "artifacts/unless_keyword__b__1/stdout.log",
+    "stderr": "artifacts/unless_keyword__b__1/stderr.log"
+  }
+}

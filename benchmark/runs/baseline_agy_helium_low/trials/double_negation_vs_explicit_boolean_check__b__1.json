@@ -1,0 +1,13 @@
+{
+  "rule_id": "double_negation_vs_explicit_boolean_check",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 11.094,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/double_negation_vs_explicit_boolean_check__b__1/solution.rb",
+    "stdout": "artifacts/double_negation_vs_explicit_boolean_check__b__1/stdout.log",
+    "stderr": "artifacts/double_negation_vs_explicit_boolean_check__b__1/stderr.log"
+  }
+}

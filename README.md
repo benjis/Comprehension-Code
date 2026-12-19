@@ -151,6 +151,7 @@ To test whether a rule genuinely steers the model—rather than just coinciding 
 | Harness | Model | Mode | Rules | Flip Rate | Report |
 | --- | --- | --- | --- | --- | --- |
 | Antigravity CLI (`agy`) | Gemini 4 Hydrogen (Medium) | Policy only | 40 / 40 | **100.0%** | [report.md](benchmark/runs/baseline_agy_hydrogen_medium/report.md) |
+| Antigravity CLI (`agy`) | Gemini Helium (Low) | Policy only | 40 / 40 | **100.0%** | [report.md](benchmark/runs/baseline_agy_helium_low/report.md) |
 | Antigravity CLI (`agy`) | Claude Sonnet 5.5 (Low) | Policy only | 40 / 40 | **100.0%** | [report.md](benchmark/runs/baseline_agy_sonnet_5_5_low/report.md) |
 | DeepSeek Harness (`dsh`) | DeepSeek 4.1 Flash (Low) | Policy only | 40 / 40 | **100.0%** | [report.md](benchmark/runs/baseline_dsh_deepseek_4_1/report.md) |
 

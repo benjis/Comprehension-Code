@@ -1,0 +1,13 @@
+{
+  "rule_id": "class_self_block_vs_def_self_methods",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 13.126,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/class_self_block_vs_def_self_methods__a__1/solution.rb",
+    "stdout": "artifacts/class_self_block_vs_def_self_methods__a__1/stdout.log",
+    "stderr": "artifacts/class_self_block_vs_def_self_methods__a__1/stderr.log"
+  }
+}

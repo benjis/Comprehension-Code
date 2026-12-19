@@ -1,0 +1,13 @@
+{
+  "rule_id": "separate_select_map_vs_filter_map",
+  "option": "a",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 12.357,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/separate_select_map_vs_filter_map__a__1/solution.rb",
+    "stdout": "artifacts/separate_select_map_vs_filter_map__a__1/stdout.log",
+    "stderr": "artifacts/separate_select_map_vs_filter_map__a__1/stderr.log"
+  }
+}

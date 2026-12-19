@@ -1,0 +1,13 @@
+{
+  "rule_id": "nested_namespaces_vs_compact_colon_children",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 12.595,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/nested_namespaces_vs_compact_colon_children__b__1/solution.rb",
+    "stdout": "artifacts/nested_namespaces_vs_compact_colon_children__b__1/stdout.log",
+    "stderr": "artifacts/nested_namespaces_vs_compact_colon_children__b__1/stderr.log"
+  }
+}

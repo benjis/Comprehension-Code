@@ -1,0 +1,13 @@
+{
+  "rule_id": "symbolic_vs_english_boolean_operators",
+  "option": "b",
+  "trial": 1,
+  "status": "pass",
+  "duration_s": 12.716,
+  "failure_reason": null,
+  "artifacts": {
+    "solution": "artifacts/symbolic_vs_english_boolean_operators__b__1/solution.rb",
+    "stdout": "artifacts/symbolic_vs_english_boolean_operators__b__1/stdout.log",
+    "stderr": "artifacts/symbolic_vs_english_boolean_operators__b__1/stderr.log"
+  }
+}

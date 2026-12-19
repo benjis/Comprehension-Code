@@ -31,6 +31,7 @@ module ComprehensionCode
           lines = [
             task_prompt.to_s.strip, "", "Requirements:",
             "- Follow the coding style policy in `POLICY.md` in this directory.",
+            "- For module-based tasks, make the specified method callable directly on the module.",
             "- Write your complete Ruby implementation to `solution.rb` in this directory."
           ]
           lines << "- You may run `rubocop solution.rb` to check style against `.rubocop.yml`." if with_rubocop
